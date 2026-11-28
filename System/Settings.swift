@@ -79,6 +79,16 @@ public enum SettingsKey: String, CaseIterable, Sendable {
     case downloadSpeedLimitMBps = "downloadSpeedLimitMBps"  // Int, MB/s cap for model downloads; 0 = unlimited
     case downloadConcurrentFiles = "downloadConcurrentFiles"  // Int 1...4: parallel files per download
     case preferredLanguage = "preferredLanguage"  // String: reply language; empty = user's
+    case appearance = "appearance"  // String: "system" (default), "light" or "dark"
+    case spotlightModeEnabled = "spotlightModeEnabled"  // Bool: local actions in the quick panel
+    case spotlightAppsEnabled = "spotlightAppsEnabled"  // Bool: app names and launch commands
+    case spotlightCalculatorEnabled = "spotlightCalculatorEnabled"  // Bool: local arithmetic
+    case spotlightCurrencyEnabled = "spotlightCurrencyEnabled"  // Bool: local currency conversion
+    case spotlightCurrency = "spotlightCurrency"  // String: default conversion target, RUB
+    case spotlightConvertersEnabled = "spotlightConvertersEnabled"  // Bool: units + currencies
+    case spotlightTimeEnabled = "spotlightTimeEnabled"  // Bool: world clock, dates, timers
+    case spotlightFilesEnabled = "spotlightFilesEnabled"  // Bool: file search, websites, system settings
+    case spotlightActionsEnabled = "spotlightActionsEnabled"  // Bool: clipboard, reminders, system commands
     case voiceInputEnabled = "voiceInputEnabled"  // Bool: the microphone button next to the paperclip
     case voiceAutoSend = "voiceAutoSend"  // Bool: send dictated text after a pause
     case modelThinkingEffort = "modelThinkingEffort"  // [model id: String]: low/high/max; missing = server default
@@ -113,6 +123,7 @@ public enum PermissionMode: String, CaseIterable, Codable, Sendable, Identifiabl
     }
 
     // "Routine Automatically": routine edits and commands run without asking; risky actions still do.
+    // Deletion is never routine: only the explicit "bypass" mode auto-approves it.
     public func allowsAutomatically(_ category: ToolApprovalCategory) -> Bool {
         switch self {
         case .ask: false
@@ -163,6 +174,16 @@ public enum SettingsDefaults {
             SettingsKey.downloadSpeedLimitMBps.rawValue: 0,
             SettingsKey.downloadConcurrentFiles.rawValue: downloadConcurrentFiles,
             SettingsKey.preferredLanguage.rawValue: "",
+            SettingsKey.appearance.rawValue: "system",
+            SettingsKey.spotlightModeEnabled.rawValue: false,
+            SettingsKey.spotlightAppsEnabled.rawValue: true,
+            SettingsKey.spotlightCalculatorEnabled.rawValue: true,
+            SettingsKey.spotlightCurrencyEnabled.rawValue: true,
+            SettingsKey.spotlightCurrency.rawValue: "RUB",
+            SettingsKey.spotlightConvertersEnabled.rawValue: true,
+            SettingsKey.spotlightTimeEnabled.rawValue: true,
+            SettingsKey.spotlightFilesEnabled.rawValue: true,
+            SettingsKey.spotlightActionsEnabled.rawValue: true,
             SettingsKey.voiceInputEnabled.rawValue: true,
             SettingsKey.voiceAutoSend.rawValue: false,
         ]

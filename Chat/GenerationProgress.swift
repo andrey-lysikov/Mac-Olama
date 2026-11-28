@@ -6,11 +6,13 @@ import SwiftUI
 struct GenerationProgress: Equatable {
     struct Step: Equatable, Identifiable {
         let id: Int
+        let messageID: UUID?
         var activity: AnswerText.Activity
         var done = false
     }
 
     private(set) var steps: [Step] = []
+    private(set) var currentMessageID: UUID?
     private(set) var thinkingSince: Date? = .now
     private(set) var thinkingTokens = 0
     private(set) var firstThinkingToken: Date?
@@ -21,11 +23,20 @@ struct GenerationProgress: Equatable {
     private(set) var firstToken: Date?
     private(set) var answeringSince: Date?
 
+    mutating func messageStarted(_ id: UUID) {
+        currentMessageID = id
+    }
+
     mutating func toolStarted(_ activity: AnswerText.Activity) {
         endThinking()
         answeringSince = nil
-        steps.append(Step(id: steps.count, activity: activity))
+        steps.append(Step(id: steps.count, messageID: currentMessageID, activity: activity))
     }
+
+    func steps(for messageID: UUID) -> [Step] { steps.filter { $0.messageID == messageID } }
+
+    // Defensive fallback for a stream restored without its initial message event.
+    var unplacedSteps: [Step] { steps.filter { $0.messageID == nil } }
 
     mutating func toolFinished(detail: String? = nil) {
         if let last = steps.indices.last {
@@ -122,16 +133,8 @@ struct GenerationProgressView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // Steps stay visible through the answer too: a running tool must keep its spinner,
-            // even while the model is already typing code or text below.
-            ForEach(progress.steps) { step in
-                HStack(spacing: 8) {
-                    if step.done { Image(systemName: "checkmark").frame(width: 16) } else { ProgressView().controlSize(.small) }
-                    // A finished step keeps its wording, without the ellipsis that says it is still running.
-                    Text(step.done ? step.activity.text.replacingOccurrences(of: "…", with: "") : step.activity.text)
-                        .lineLimit(2).truncationMode(.middle)
-                }
-            }
+            // Tool steps are anchored to their own messages in the transcript.
+            // Only the current activity belongs at the bottom of the stream.
             if case .loading(_, let fraction) = engineState {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
@@ -142,6 +145,24 @@ struct GenerationProgressView: View {
             } else if let since = progress.answeringSince {
                 // The counter continues through the answer.
                 LiveLine(thinking: false, since: since, tokens: progress.tokens, firstToken: progress.firstToken)
+            }
+        }
+        .font(.callout).foregroundStyle(.secondary)
+    }
+}
+
+struct GenerationProgressStepsView: View {
+    let steps: [GenerationProgress.Step]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(steps) { step in
+                HStack(spacing: 8) {
+                    if step.done { Image(systemName: "checkmark").frame(width: 16) } else { ProgressView().controlSize(.small) }
+                    // A finished step keeps its wording, without the ellipsis that says it is still running.
+                    Text(step.done ? step.activity.text.replacingOccurrences(of: "…", with: "") : step.activity.text)
+                        .lineLimit(2).truncationMode(.middle)
+                }
             }
         }
         .font(.callout).foregroundStyle(.secondary)

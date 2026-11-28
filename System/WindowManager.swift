@@ -18,6 +18,16 @@ final class WindowManager: NSObject, NSWindowDelegate {
         self.container = container
     }
 
+    // Theme: "system" follows macOS, "light" and "dark" force it everywhere.
+    // `NSApp.appearance` covers every window at once, including the panel.
+    func applyAppearance() {
+        switch container?.settings.appearance {
+        case "light": NSApp.appearance = NSAppearance(named: .aqua)
+        case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: NSApp.appearance = nil
+        }
+    }
+
     func openModels() {
         container?.section = .models
         open(.chats)
@@ -85,7 +95,13 @@ final class WindowManager: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         // Normal window level; the status item brings it front.
         window.level = .normal
-        window.collectionBehavior = [.fullScreenAuxiliary, .participatesInCycle, .managed]
+        // The green button gives the chat window a real full-screen space:
+        // `.primary` lets it own the space instead of only joining one.
+        window.collectionBehavior = [.fullScreenPrimary, .participatesInCycle, .managed]
+        // Full-screen menu and window-menu entries stay available; the app is
+        // an accessory, so the system needs an explicit hint that this window
+        // supports a full-screen space.
+        window.tabbingMode = .disallowed
         let hosting = NSHostingView(rootView: root)
         hosting.sceneBridgingOptions = [.toolbars]  // SwiftUI toolbar goes into this window
         hosting.sizingOptions = []  // keep the saved size

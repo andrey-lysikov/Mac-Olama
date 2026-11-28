@@ -43,7 +43,12 @@ struct TranscriptTail<Streaming: View>: View {
 
     var body: some View {
         streaming()
-        // Progress below the text, where the eye stays.
+        // Normally every step has a message anchor; do not lose one if an
+        // unusual restored stream did not provide its initial message event.
+        if let progress, !progress.unplacedSteps.isEmpty {
+            GenerationProgressStepsView(steps: progress.unplacedSteps)
+        }
+        // Only the current timer/spinner remains below the streaming text.
         if let progress {
             GenerationProgressView(progress: progress, engineState: engineState)
         }
@@ -60,6 +65,25 @@ struct TranscriptTail<Streaming: View>: View {
                     .buttonStyle(.plain).foregroundStyle(.secondary)
                 }
             }
+        }
+    }
+}
+
+// LiveToolSteps
+
+/// A small independent view: tool updates do not re-render the message body.
+/// Empty tool-only messages are folded by `TranscriptRow`, but their live steps
+/// still appear here in exactly the same chronological position.
+struct LiveToolSteps: View {
+    @Environment(AppContainer.self) private var container
+    let chatID: UUID
+    let messageID: UUID
+
+    private var steps: [GenerationProgress.Step]? { container.liveProgress[chatID]?.steps(for: messageID) }
+
+    var body: some View {
+        if let steps, !steps.isEmpty {
+            GenerationProgressStepsView(steps: steps)
         }
     }
 }
@@ -109,19 +133,19 @@ struct ToolApprovalHistoryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Label(record.request.title, systemImage: record.allowed ? "checkmark.shield" : "xmark.shield")
+            HStack(alignment: .firstTextBaseline) {
+                // String interpolation keeps the status colored without the
+                // deprecated Text + Text concatenation.
+                let status = Text(record.allowed
+                    ? String(localized: record.automatic ? "Allowed Automatically" : "Allowed")
+                    : String(localized: "Denied"))
+                    .foregroundStyle(record.allowed ? .green : .red)
+                Text("\(record.request.title) — \(status)")
                     .font(.callout.weight(.semibold))
                 Spacer()
                 Text(record.decidedAt.formatted(date: .abbreviated, time: .shortened))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Text(
-                record.allowed
-                    ? String(localized: record.automatic ? "Allowed Automatically" : "Allowed")
-                    : String(localized: "Denied")
-            )
-            .font(.callout.weight(.medium)).foregroundStyle(record.allowed ? .green : .red)
             if record.request.isDiff {
                 ScrollView {
                     Text(record.request.detail)

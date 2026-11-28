@@ -4,6 +4,16 @@
     "" : {
       "shouldTranslate" : false
     },
+    "%@ — %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ — %2$@"
+          }
+        }
+      }
+    },
     "%@ does not hold prediction heads for %@." : {
       "localizations" : {
         "ru" : {
@@ -64,6 +74,16 @@
         }
       }
     },
+    "%@ is up" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время вышло: %@"
+          }
+        }
+      }
+    },
     "%@ rejected the credentials. Sign in again." : {
       "localizations" : {
         "ru" : {
@@ -115,6 +135,16 @@
       },
       "shouldTranslate" : false
     },
+    "%lld days" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дней: %lld"
+          }
+        }
+      }
+    },
     "↑ %@ + %@ cached · ↓ %@ · %lld calls" : {
       "localizations" : {
         "ru" : {
@@ -124,6 +154,9 @@
           }
         }
       }
+    },
+    "=" : {
+      "shouldTranslate" : false
     },
     "1 hour" : {
       "localizations" : {
@@ -265,16 +298,6 @@
         }
       }
     },
-    "Access to the models API" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступ к API моделей"
-          }
-        }
-      }
-    },
     "Access token" : {
       "localizations" : {
         "ru" : {
@@ -291,6 +314,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Аккаунт"
+          }
+        }
+      }
+    },
+    "Actions" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Действия"
           }
         }
       }
@@ -535,6 +568,26 @@
         }
       }
     },
+    "Applications" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения"
+          }
+        }
+      }
+    },
+    "Applies to the chats window and the quick panel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применяется к окну чатов и быстрой панели"
+          }
+        }
+      }
+    },
     "Apply changes to %@?" : {
       "localizations" : {
         "ru" : {
@@ -561,6 +614,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Применяю патч…"
+          }
+        }
+      }
+    },
+    "Arithmetic appears as you type; Enter copies the result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результат вычислений появляется при вводе; Enter копирует его"
           }
         }
       }
@@ -655,6 +718,16 @@
         }
       }
     },
+    "Bank of Russia rate for %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курс Банка России на %@"
+          }
+        }
+      }
+    },
     "Base API" : {
       "localizations" : {
         "ru" : {
@@ -741,16 +814,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Считаю…"
-          }
-        }
-      }
-    },
-    "Calculations" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Расчёты"
           }
         }
       }
@@ -1335,6 +1398,16 @@
         }
       }
     },
+    "Complete an app name; Enter opens it, Tab accepts the completion" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дополняет название приложения; Enter запускает его, Tab принимает подсказку"
+          }
+        }
+      }
+    },
     "Connect" : {
       "localizations" : {
         "ru" : {
@@ -1391,6 +1464,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Контакты"
+          }
+        }
+      }
+    },
+    "Contains %lld item(s): %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Contains %1$lld item(s): %2$@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Содержит %1$lld элемент(ов): %2$@"
           }
         }
       }
@@ -1455,6 +1544,36 @@
         }
       }
     },
+    "Convert to" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертировать в"
+          }
+        }
+      }
+    },
+    "Converters" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конвертеры"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
+        }
+      }
+    },
     "Copy" : {
       "localizations" : {
         "ru" : {
@@ -1471,6 +1590,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скопировать изображение"
+          }
+        }
+      }
+    },
+    "Copy result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать результат"
+          }
+        }
+      }
+    },
+    "Copy text, add reminders and run system commands (lock, volume, sleep)" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копирование текста, напоминания и системные команды (блокировка, громкость, сон)"
           }
         }
       }
@@ -1541,6 +1680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Создание и запуск Python, sh и bash в проекте или временной папке чата"
+          }
+        }
+      }
+    },
+    "Create folder %@?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать папку %@?"
           }
         }
       }
@@ -1655,6 +1804,16 @@
         }
       }
     },
+    "Dark" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тёмная"
+          }
+        }
+      }
+    },
     "Default (%@)" : {
       "localizations" : {
         "ru" : {
@@ -1671,6 +1830,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Delete file %@?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить файл %@?"
+          }
+        }
+      }
+    },
+    "Delete folder %@ and its contents?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить папку %@ и все содержимое?"
           }
         }
       }
@@ -1815,6 +1994,16 @@
         }
       }
     },
+    "Due %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок: %@"
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "ru" : {
@@ -1911,6 +2100,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите этот код"
+          }
+        }
+      }
+    },
+    "Enter to copy the result" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — скопировать результат"
+          }
+        }
+      }
+    },
+    "Enter to copy to the clipboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — скопировать в буфер"
+          }
+        }
+      }
+    },
+    "Enter to open" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — открыть"
+          }
+        }
+      }
+    },
+    "Enter to open · Tab to complete" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — открыть · Tab — дополнить"
+          }
+        }
+      }
+    },
+    "Enter to open in the browser" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — открыть в браузере"
+          }
+        }
+      }
+    },
+    "Enter to search “%@”" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — найти «%@»"
+          }
+        }
+      }
+    },
+    "Enter to set a %@ timer" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — таймер на %@"
           }
         }
       }
@@ -2035,6 +2294,16 @@
         }
       }
     },
+    "Files and sites" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы и сайты"
+          }
+        }
+      }
+    },
     "Filled: %@" : {
       "localizations" : {
         "ru" : {
@@ -2051,6 +2320,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск и чтение SKILL.md и связанных файлов в проекте"
+          }
+        }
+      }
+    },
+    "Find files, open websites and System Settings panes" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск файлов, открытие сайтов и разделов Системных настроек"
           }
         }
       }
@@ -2221,6 +2500,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Получить API-ключ"
+          }
+        }
+      }
+    },
+    "Getting Bank of Russia rates…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получаю курсы Банка России…"
           }
         }
       }
@@ -2419,6 +2708,48 @@
         }
       }
     },
+    "Language" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык"
+          }
+        }
+      }
+    },
+    "Language: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Язык: %@"
+          }
+        }
+      }
+    },
+    "Launching…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускаю…"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Светлая"
+          }
+        }
+      }
+    },
     "Loading model %@… %@" : {
       "localizations" : {
         "ru" : {
@@ -2485,6 +2816,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Службы геолокации"
+          }
+        }
+      }
+    },
+    "Lock screen" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокировать экран"
           }
         }
       }
@@ -2933,16 +3274,6 @@
         }
       }
     },
-    "Model downloads" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Загрузка моделей"
-          }
-        }
-      }
-    },
     "Model Library…" : {
       "localizations" : {
         "ru" : {
@@ -3019,6 +3350,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Модели"
+          }
+        }
+      }
+    },
+    "Models and API" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели и API"
           }
         }
       }
@@ -3113,6 +3454,16 @@
         }
       }
     },
+    "Mute" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без звука"
+          }
+        }
+      }
+    },
     "Muting the sound…" : {
       "localizations" : {
         "ru" : {
@@ -3149,6 +3500,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Новый чат"
+          }
+        }
+      }
+    },
+    "No access to Reminders. Allow it in System Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет доступа к Напоминаниям. Разрешите его в Системных настройках."
+          }
+        }
+      }
+    },
+    "No due date" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без срока"
           }
         }
       }
@@ -3303,6 +3674,36 @@
         }
       }
     },
+    "Notification in %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомление через %@"
+          }
+        }
+      }
+    },
+    "Notification when it ends" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомление по окончании"
+          }
+        }
+      }
+    },
+    "Notifications are off. Allow them in System Settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления выключены. Разрешите их в Системных настройках."
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "ru" : {
@@ -3453,6 +3854,16 @@
         }
       }
     },
+    "Opens the first result; ⌘Enter shows in Finder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает первый результат; ⌘Enter — показать в Finder"
+          }
+        }
+      }
+    },
     "Optional" : {
       "localizations" : {
         "ru" : {
@@ -3499,16 +3910,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прочитано страниц: %lld"
-          }
-        }
-      }
-    },
-    "Panel behaviour" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Поведение панели"
           }
         }
       }
@@ -3683,6 +4084,16 @@
         }
       }
     },
+    "Preferences" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предпочтения"
+          }
+        }
+      }
+    },
     "Preferred language" : {
       "localizations" : {
         "ru" : {
@@ -3823,6 +4234,16 @@
         }
       }
     },
+    "Quick panel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрая панель"
+          }
+        }
+      }
+    },
     "Quit" : {
       "localizations" : {
         "ru" : {
@@ -3839,6 +4260,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Квота"
+          }
+        }
+      }
+    },
+    "Rates unavailable. Check the connection and try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы недоступны. Проверьте подключение и попробуйте ещё раз."
           }
         }
       }
@@ -4093,6 +4524,16 @@
         }
       }
     },
+    "Reminder added" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание добавлено"
+          }
+        }
+      }
+    },
     "Reminders" : {
       "localizations" : {
         "ru" : {
@@ -4139,16 +4580,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заменить"
-          }
-        }
-      }
-    },
-    "Replies" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ответы"
           }
         }
       }
@@ -4203,6 +4634,16 @@
         }
       }
     },
+    "Restart" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезагрузить"
+          }
+        }
+      }
+    },
     "Reviewing the Git diff…" : {
       "localizations" : {
         "ru" : {
@@ -4239,6 +4680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рутинные действия автоматически"
+          }
+        }
+      }
+    },
+    "Run apps, calculate and convert currencies in the quick panel without a model" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускайте приложения, считайте и конвертируйте валюты в быстрой панели без модели"
           }
         }
       }
@@ -4623,6 +5074,16 @@
         }
       }
     },
+    "Shut down" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить"
+          }
+        }
+      }
+    },
     "Sign in with Browser…" : {
       "localizations" : {
         "ru" : {
@@ -4663,6 +5124,16 @@
         }
       }
     },
+    "Sleep" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спящий режим"
+          }
+        }
+      }
+    },
     "Speech recognition did not start: %@" : {
       "localizations" : {
         "ru" : {
@@ -4689,6 +5160,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ограничение скорости"
+          }
+        }
+      }
+    },
+    "Spotlight mode" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим Spotlight"
           }
         }
       }
@@ -4783,12 +5264,32 @@
         }
       }
     },
+    "System" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Система"
+          }
+        }
+      }
+    },
     "System Control" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Управление системой"
+          }
+        }
+      }
+    },
+    "System Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системные настройки"
           }
         }
       }
@@ -4895,6 +5396,16 @@
         }
       }
     },
+    "The application could not be opened." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть приложение."
+          }
+        }
+      }
+    },
     "The authorization code expired. Start signing in again." : {
       "localizations" : {
         "ru" : {
@@ -4951,6 +5462,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Средства DeepSeek закончились. Пополните баланс, чтобы продолжить."
+          }
+        }
+      }
+    },
+    "The destination for entries such as 100aed; official Bank of Russia rates" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Валюта результата для запросов вида 100aed; официальные курсы Банка России"
           }
         }
       }
@@ -5275,6 +5796,16 @@
         }
       }
     },
+    "The reminder could not be saved." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить напоминание."
+          }
+        }
+      }
+    },
     "The repository lists an unsafe file path (%@) and cannot be installed." : {
       "localizations" : {
         "ru" : {
@@ -5331,6 +5862,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На сервере нет модели «%1$@». Есть: %2$@"
+          }
+        }
+      }
+    },
+    "Theme" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тема"
           }
         }
       }
@@ -5455,12 +5996,52 @@
         }
       }
     },
+    "Time and dates" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время и даты"
+          }
+        }
+      }
+    },
     "Time and Tasks" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Время и дела"
+          }
+        }
+      }
+    },
+    "Time in %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время — %@"
+          }
+        }
+      }
+    },
+    "Timer" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таймер"
+          }
+        }
+      }
+    },
+    "Timer set" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таймер установлен"
           }
         }
       }
@@ -5615,6 +6196,16 @@
         }
       }
     },
+    "Units (10 km in miles) and currencies (100aed) at official Bank of Russia rates" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Единицы (10 км в мили) и валюты (100aed) по официальным курсам Банка России"
+          }
+        }
+      }
+    },
     "Unlimited" : {
       "localizations" : {
         "ru" : {
@@ -5631,16 +6222,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выгрузить сейчас"
-          }
-        }
-      }
-    },
-    "Unload the model automatically" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Автоматически выгружать модель"
           }
         }
       }
@@ -5811,12 +6392,32 @@
         }
       }
     },
-    "Voice input" : {
+    "Volume %@" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Голосовой ввод"
+            "value" : "Громкость %@"
+          }
+        }
+      }
+    },
+    "Volume down" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тише"
+          }
+        }
+      }
+    },
+    "Volume up" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Громче"
           }
         }
       }
@@ -5881,6 +6482,16 @@
         }
       }
     },
+    "Website" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт"
+          }
+        }
+      }
+    },
     "What a model may use while it answers. Each plugin is off until you turn it on." : {
       "localizations" : {
         "ru" : {
@@ -5907,6 +6518,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не поместится: нужно около %@, а %@ может отдать модели не больше %@."
+          }
+        }
+      }
+    },
+    "World clock (time in Tokyo), dates and timers" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мировое время (время в Токио), даты и таймеры"
           }
         }
       }

@@ -45,6 +45,7 @@ final class AppContainer {
     var liveProgress: [UUID: GenerationProgress] = [:]
     var toolSpecs: [ToolSpec] = []
     let draft = ComposerDraft()
+    let spotlightApps = SpotlightApplicationIndex()
 
     func openInChats(_ chatID: UUID?) {
         section = .chat

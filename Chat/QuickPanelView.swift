@@ -17,6 +17,7 @@ struct QuickPanelView: View {
     @State private var previewedImage: ConversationStreamCoordinator.PendingImage?
     @State private var previewedDocument: DocumentInput?
     @FocusState private var inputFocused: Bool
+    @State private var composerHeight: CGFloat = 24
 
     var body: some View {
         // Transcript above, newest exchange right over the field.
@@ -39,6 +40,10 @@ struct QuickPanelView: View {
                         .padding(.horizontal, 16).padding(.top, 10)
                 }
                 if !viewModel.pendingImages.isEmpty || !viewModel.pendingDocuments.isEmpty { attachmentsRow }
+                if viewModel.hasSpotlightResult {
+                    SpotlightResultView(viewModel: viewModel)
+                        .padding(.horizontal, 16).padding(.top, 8)
+                }
                 inputRow
             }
             .onGeometryChange(for: CGFloat.self) {
@@ -75,13 +80,23 @@ struct QuickPanelView: View {
             inputFocused = true
             FieldCaret.moveToEnd()
         }
+        // A result disappears as soon as its feature or the whole mode is switched off.
+        .onChange(of: container.settings.spotlightModeEnabled) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.settings.spotlightAppsEnabled) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.settings.spotlightCalculatorEnabled) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.settings.spotlightCurrencyEnabled) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.settings.spotlightCurrency) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.spotlightApps.applications) { _, _ in viewModel.refreshSpotlight() }
         .focusOnNewAttachment(count: viewModel.pendingImages.count + viewModel.pendingDocuments.count) {
             onMakeKey()
             inputFocused = true
             FieldCaret.moveToEnd()
         }
         .onKeyPress(.escape) {
-            onClose(); return .handled
+            if viewModel.hasSpotlightResult {
+                viewModel.dismissSpotlight()
+            } else { onClose() }
+            return .handled
         }
     }
 
@@ -111,20 +126,22 @@ struct QuickPanelView: View {
                 Image(systemName: "paperclip")
             }
             .buttonStyle(.plain).font(.system(size: 16)).foregroundStyle(.secondary)
-            TextField(String(localized: "Ask a question…"), text: $viewModel.input, axis: .vertical)
-                .textFieldStyle(.plain)
-                // Follows ⌘+ / ⌘−, slightly larger than the transcript as before (15 at the base 13).
-                .font(.system(size: container.settings.chatFontSize + 2, weight: .regular))
-                .lineLimit(1...6)
-                .padding(.horizontal, 10).padding(.vertical, 8)  // air around the typed text, equal above and below
-                .focused($inputFocused)
-                .disabled(viewModel.quotaBlocked)
-                .onSubmit { viewModel.send() }
-                .onKeyPress(.return, phases: .down) { press in
-                    if press.modifiers.contains(.shift) { return .ignored }  // Shift+Enter inserts a newline
-                    viewModel.send()
-                    return .handled
-                }
+            SpotlightComposer(
+                text: $viewModel.input,
+                completion: viewModel.spotlightCompletion,
+                fontSize: container.settings.chatFontSize + 2,
+                isEnabled: !viewModel.quotaBlocked || viewModel.hasSpotlightResult,
+                focusToken: viewModel.focusToken,
+                onSubmit: viewModel.send,
+                onSendToModel: viewModel.sendToModel,
+                onAcceptCompletion: viewModel.acceptSpotlightCompletion,
+                onDismiss: {
+                    if viewModel.hasSpotlightResult { viewModel.dismissSpotlight() } else { onClose() }
+                },
+                onHeightChange: { composerHeight = $0 }
+            )
+            .frame(height: composerHeight)
+            .padding(.horizontal, 8).padding(.vertical, 8)
             HStack(spacing: 12) {
                 modelPicker
                 ContextPermissionControl(
@@ -263,6 +280,74 @@ struct QuickPanelView: View {
     }
 }
 
+// SpotlightResultView
+
+private struct SpotlightResultView: View {
+    @Bindable var viewModel: QuickPanelViewModel
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let app = viewModel.spotlightApplication {
+                Image(nsImage: app.icon)
+                    .resizable().frame(width: 32, height: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(app.name).font(.system(size: 15, weight: .medium)).lineLimit(1)
+                    if viewModel.spotlightIsLaunching {
+                        HStack(spacing: 6) {
+                            ProgressView().controlSize(.small)
+                            Text(String(localized: "Launching…"))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                    } else {
+                        Text(String(localized: "Enter to open · Tab to complete"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            } else if viewModel.spotlightIsLoading {
+                ProgressView().controlSize(.small)
+                Text(String(localized: "Getting Bank of Russia rates…"))
+                    .font(.callout).foregroundStyle(.secondary)
+            } else if let error = viewModel.spotlightFailure {
+                Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
+                Text(error).font(.callout).foregroundStyle(.secondary)
+            } else if let result = viewModel.spotlightResult {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text(viewModel.spotlightAmount ?? "")
+                            .foregroundStyle(.secondary).lineLimit(1)
+                        Text("=").foregroundStyle(.secondary)
+                        Text(result).font(.system(size: 20, weight: .semibold)).lineLimit(1)
+                    }
+                    Text(viewModel.spotlightSource ?? String(localized: "Enter to copy the result"))
+                        .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Button {
+                    _ = viewModel.performSpotlight()
+                } label: {
+                    Image(systemName: viewModel.showsSpotlightCopied ? "checkmark" : "doc.on.doc")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(viewModel.showsSpotlightCopied ? Color.green : Color.secondary)
+                .help(String(localized: "Copy result"))
+            }
+            if viewModel.spotlightApplication != nil || viewModel.spotlightIsLoading || viewModel.spotlightFailure != nil {
+                Spacer(minLength: 0)
+            }
+            if viewModel.showsSpotlightCopied {
+                Text(String(localized: "Copied"))
+                    .font(.caption).foregroundStyle(.green)
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 10)
+        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if viewModel.spotlightResult != nil { _ = viewModel.performSpotlight() }
+        }
+    }
+}
+
 // PanelTranscript
 
 /// The panel's transcript, split out of `QuickPanelView` so that typing in the field
@@ -314,6 +399,9 @@ private struct PanelTranscript: View {
                             thoughtSeconds: viewModel.thoughtSeconds[message.id]
                         ) { message, summary in
                             MessageView(message: message, summary: summary, maps: maps[message.id] ?? [])
+                        }
+                        if let chatID = viewModel.chat?.id {
+                            LiveToolSteps(chatID: chatID, messageID: message.id)
                         }
                     }
                 }

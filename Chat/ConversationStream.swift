@@ -92,6 +92,9 @@ final class ConversationStreamCoordinator {
         var progress: GenerationProgress?
         var errorMessage: String?
         var answerStarted = false
+        // The question is already in the history after a failed run; resending
+        // the composer text must replace that copy, not duplicate it.
+        var restoredFromHistory = false
     }
 
     private var runStates: [UUID: RunState] = [:]
@@ -364,13 +367,28 @@ final class ConversationStreamCoordinator {
     }
 
     private func consume(_ question: QueuedQuestion, chatID: UUID) async {
+        // The question of a failed run is already in the history (send() persists
+        // it before the first engine request). Resending must replace that copy —
+        // deleting it along with the partial answer — not add a duplicate user
+        // turn, which corrupts the context the model sees.
+        if runStates[chatID]?.restoredFromHistory == true {
+            runStates[chatID]?.restoredFromHistory = false
+            let history = await fetchMessages(chatID: chatID)
+            if let userIndex = history.lastIndex(where: { $0.role == .user }), history[userIndex].text == question.text {
+                for message in history[userIndex...] {
+                    try? await container.chatStore.deleteMessage(id: message.id)
+                }
+                await reloadIfDisplayed(chatID)
+            }
+        }
         do {
             let stream = try await container.conversation.send(
                 chatID: chatID, text: question.text, images: question.images, documents: question.documents,
                 modelID: question.modelID ?? delegate?.modelIDForSending())
             for await event in stream {
                 switch event {
-                case .started:
+                case .started(let messageID):
+                    runStates[chatID]?.progress?.messageStarted(messageID)
                     await reloadIfDisplayed(chatID)
                 case .token(let text):
                     runStates[chatID]?.unshownText += text
@@ -385,7 +403,8 @@ final class ConversationStreamCoordinator {
                     publishProgress(chatID: chatID)
                 case .toolCallStarted(let call):
                     showUnshown(chatID: chatID)
-                    // The call stays out of the transcript; whatever preceded it was a preamble, not the answer.
+                    // The step is attached to this round's message, rather than
+                    // collected with all the other tools at the end of the reply.
                     runStates[chatID]?.progress?.toolStarted(
                         AnswerText.activity(for: call, searchProvider: container.settings.searchProvider))
                     // The reply that preceded the calls is persisted by now. Load it into the
@@ -415,6 +434,13 @@ final class ConversationStreamCoordinator {
         } catch {
             runStates[chatID]?.errorMessage = ConversationService.describe(error)
             restoreToComposer(question, chatID: chatID)
+            // send() persists the question before the first engine request, so a
+            // failure already leaves it in the history. The text now sits in the
+            // composer: mark the trailing user message, and resending removes
+            // that copy instead of duplicating the question.
+            if let last = messages.last, last.role == .user, last.text == question.text {
+                runStates[chatID]?.restoredFromHistory = true
+            }
         }
         streamTasks[chatID] = nil
         runStates[chatID]?.streamingText = ""

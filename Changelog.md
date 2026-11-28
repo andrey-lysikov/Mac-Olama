@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1
+
+- Spotlight mode with simple tools
+- Apperance support, with auto change
+- Settings regroup
+- bugfix
 ## 1.0
 
 - Introducing cloud models! Browser sign-in (OAuth), a live model catalog, per-model context and thinking effort

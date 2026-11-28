@@ -380,6 +380,9 @@ public actor ConversationService {
                 try await store.update(assistant)
                 assistant = Message(chatID: chat.id, role: .assistant, text: "", isPartial: true, modelID: model.id)
                 try await store.insert(assistant)
+                // Every round has its own message. Live tool steps use this ID
+                // to remain between the text that preceded and followed them.
+                continuation.yield(.started(messageID: assistant.id))
             }
             assistant.isPartial = (finish == .cancelled)
             assistant.promptTokens = totalPromptTokens

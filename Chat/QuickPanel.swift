@@ -2,9 +2,12 @@
 //  SPDX-License-Identifier: Apache-2.0
 
 import AppKit
+import EventKit
+import NaturalLanguage
 import Observation
 import SwiftUI
 import UniformTypeIdentifiers
+import UserNotifications
 
 // QuickPanelController
 
@@ -123,8 +126,9 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
             onMakeKey: { [weak self] in self?.panel.makeKey() },
             onChooseFiles: { [weak self] in self?.chooseFiles() }
         )
-        .environment(container)
-        let hosting = NSHostingView(rootView: root)
+        let hosting = NSHostingView(rootView: root.environment(container))
+        viewModel.onSpotlightLaunch = { [weak self] in self?.hide() }
+        viewModel.onSpotlightLaunchFailed = { [weak self] in self?.show() }
         hosting.sizingOptions = []  // sized by `fit(contentHeight:)`
         // Drop the hidden title bar's safe area, which SwiftUI could not ignore.
         hosting.safeAreaRegions = []
@@ -376,6 +380,20 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     }
     private(set) var transcriptToken = 0
     private var storeTask: Task<Void, Never>?
+    private var spotlightTask: Task<Void, Never>?
+    private var spotlightDismissedInput: String?
+    private(set) var spotlightCopied = false
+    private(set) var spotlightFailure: String?
+    var onSpotlightLaunch: (() -> Void)?
+    var onSpotlightLaunchFailed: (() -> Void)?
+    private(set) var spotlightApplication: SpotlightApplication?
+    private(set) var spotlightCompletion = ""
+    private(set) var spotlightAmount: String?
+    private(set) var spotlightResult: String?
+    private(set) var spotlightSource: String?
+    private(set) var spotlightIsLoading = false
+    // An app launch is in flight: the panel hides at once and reopens only if it failed.
+    private(set) var spotlightIsLaunching = false
 
     // Show steps of a reply the chats window writes into the panel's chat.
     var progress: GenerationProgress? { stream.progress ?? chat.flatMap { container.liveProgress[$0.id] } }
@@ -393,11 +411,15 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         self.container = container
         self.stream = ConversationStreamCoordinator(container: container)
         stream.delegate = self
+        if container.settings.spotlightModeEnabled, container.settings.spotlightAppsEnabled {
+            container.spotlightApps.start()
+        }
         observeStore()
     }
 
     isolated deinit {
         storeTask?.cancel()
+        spotlightTask?.cancel()
     }
 
     // ConversationStreamDelegate
@@ -417,6 +439,333 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     func panelDidAppear() {
         focusToken += 1
+        if container.settings.spotlightModeEnabled, container.settings.spotlightAppsEnabled {
+            container.spotlightApps.start()
+            container.spotlightApps.refresh()
+        }
+        refreshSpotlight()
+    }
+
+    var input: String {
+        get { stream.input }
+        set {
+            stream.input = newValue
+            refreshSpotlight()
+        }
+    }
+
+    var hasSpotlightResult: Bool {
+        spotlightApplication != nil || spotlightResult != nil || spotlightIsLoading || spotlightFailure != nil
+    }
+
+    var showsSpotlightCopied: Bool { spotlightCopied }
+
+    func refreshSpotlight() {
+        spotlightTask?.cancel()
+        spotlightCopied = false
+        spotlightFailure = nil
+        spotlightApplication = nil
+        spotlightCompletion = ""
+        spotlightAmount = nil
+        spotlightResult = nil
+        spotlightSource = nil
+        spotlightIsLoading = false
+        spotlightIntent = nil
+        let settings = container.settings
+        guard settings.spotlightModeEnabled, spotlightDismissedInput != input else { return }
+        guard let intent = SpotlightInterpreter.interpret(
+            input,
+            features: SpotlightInterpreter.Features(
+                applications: settings.spotlightAppsEnabled,
+                calculator: settings.spotlightCalculatorEnabled,
+                converters: settings.spotlightConvertersEnabled,
+                time: settings.spotlightTimeEnabled,
+                files: settings.spotlightFilesEnabled,
+                actions: settings.spotlightActionsEnabled,
+                targetCurrency: settings.spotlightCurrency
+            )
+        ) else { return }
+        spotlightIntent = intent
+        switch intent {
+        case .application(let query):
+            guard let match = container.spotlightApps.match(query) else { return }
+            spotlightApplication = match.application
+            spotlightCompletion = match.completion
+        case .calculation(let expression, let value):
+            spotlightAmount = expression
+            spotlightResult = value
+        case .conversion(let amount, let from, let to):
+            spotlightAmount = Self.spotlightNumber(amount) + " " + from
+            spotlightIsLoading = true
+            spotlightTask = Task {
+                if let converted = await SpotlightRates.shared.convert(amount: amount, from: from, to: to) {
+                    guard !Task.isCancelled else { return }
+                    self.spotlightResult = Self.spotlightNumber(converted.value) + " " + to
+                    self.spotlightSource = String(localized: "Bank of Russia rate for \(converted.date)")
+                    self.spotlightIsLoading = false
+                } else {
+                    guard !Task.isCancelled else { return }
+                    self.spotlightFailure = String(localized: "Rates unavailable. Check the connection and try again.")
+                    self.spotlightIsLoading = false
+                }
+            }
+        case .unitConversion(let amount, let from, let to, let value):
+            spotlightAmount = Self.spotlightNumber(amount) + " " + from
+            spotlightResult = Self.spotlightNumber(value) + " " + to
+        case .worldClock(let zone):
+            spotlightAmount = String(localized: "Time in \(zone)")
+            spotlightResult = Self.worldClockString(zone: zone)
+        case .dateAnswer(let answer):
+            spotlightResult = answer
+        case .timer(let minutes):
+            spotlightAmount = String(localized: "Timer")
+            spotlightResult = String(localized: "Enter to set a \(Self.formatMinutes(minutes)) timer")
+            spotlightSource = String(localized: "Notification when it ends")
+        case .fileSearch(let query):
+            spotlightAmount = String(localized: "Files")
+            spotlightResult = String(localized: "Enter to search “\(query)”")
+            spotlightSource = String(localized: "Opens the first result; ⌘Enter shows in Finder")
+        case .openWebsite(let url):
+            spotlightAmount = String(localized: "Website")
+            spotlightResult = url
+            spotlightSource = String(localized: "Enter to open in the browser")
+        case .openSystemSettings(_):
+            spotlightAmount = String(localized: "System Settings")
+            spotlightResult = String(localized: "Enter to open")
+        case .copyText(let payload):
+            spotlightAmount = String(localized: "Copy")
+            spotlightResult = payload.count > 60 ? String(payload.prefix(60)) + "…" : payload
+            spotlightSource = String(localized: "Enter to copy to the clipboard")
+        case .reminder(let title, let due):
+            spotlightAmount = String(localized: "Reminder")
+            spotlightResult = title
+            spotlightSource = due.map { String(localized: "Due \($0)") } ?? String(localized: "No due date")
+        case .systemCommand(let command):
+            spotlightAmount = String(localized: "System")
+            spotlightResult = Self.systemCommandLabel(command)
+        }
+    }
+
+    private static func worldClockString(zone: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = .current
+        formatter.timeZone = TimeZone(identifier: zone)
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter.string(from: .now)
+    }
+
+    private static func formatMinutes(_ minutes: Double) -> String {
+        if minutes == minutes.rounded() {
+            return "\(Int(minutes)) min"
+        }
+        return String(format: "%.1f min", minutes)
+    }
+
+    private static func systemCommandLabel(_ command: String) -> String {
+        switch command {
+        case "shutdown": return String(localized: "Shut down")
+        case "restart": return String(localized: "Restart")
+        case "sleep": return String(localized: "Sleep")
+        case "lock": return String(localized: "Lock screen")
+        case "mute": return String(localized: "Mute")
+        case "volume:up": return String(localized: "Volume up")
+        case "volume:down": return String(localized: "Volume down")
+        case let v where v.hasPrefix("volume:"): return String(localized: "Volume \(v.dropFirst(7))")
+        default: return command
+        }
+    }
+
+    func dismissSpotlight() {
+        guard hasSpotlightResult else { return }
+        spotlightDismissedInput = input
+        refreshSpotlight()
+    }
+
+    func acceptSpotlightCompletion() {
+        guard let spotlightApplication, !spotlightCompletion.isEmpty else { return }
+        input = spotlightApplication.name
+        focusToken += 1
+    }
+
+    func performSpotlight() -> Bool {
+        let settings = container.settings
+        guard settings.spotlightModeEnabled else { return false }
+        if let spotlightApplication {
+            guard settings.spotlightAppsEnabled else { refreshSpotlight(); return false }
+            guard !spotlightIsLaunching else { return true }  // Enter twice must not launch twice
+            let query = input
+            // Instant feedback: the spinner shows and the panel hides right away,
+            // instead of waiting for the system launch callback.
+            spotlightIsLaunching = true
+            onSpotlightLaunch?()
+            container.spotlightApps.launch(spotlightApplication) { [weak self] success in
+                guard let self else { return }
+                self.spotlightIsLaunching = false
+                if success {
+                    self.input = ""
+                    self.spotlightDismissedInput = nil
+                } else {
+                    // Bring the panel back with the query restored and the reason shown.
+                    self.spotlightDismissedInput = nil
+                    self.input = query
+                    self.spotlightFailure = String(localized: "The application could not be opened.")
+                    self.onSpotlightLaunchFailed?()
+                }
+            }
+            return true
+        }
+        // Actions that run immediately on Enter, without copying a result.
+        if let intent = spotlightIntent {
+            switch intent {
+            case .timer(let minutes):
+                setSpotlightTimer(minutes: minutes)
+                return true
+            case .reminder(let title, let due):
+                addSpotlightReminder(title: title, due: due)
+                return true
+            case .fileSearch(let query):
+                searchFiles(query)
+                return true
+            case .openWebsite(let url):
+                openWebsite(url)
+                return true
+            case .openSystemSettings(let url):
+                if let url = URL(string: url) { NSWorkspace.shared.open(url) }
+                onSpotlightLaunch?()
+                return true
+            case .copyText(let payload):
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(payload, forType: .string)
+                spotlightCopied = true
+                return true
+            case .systemCommand(let command):
+                runSystemCommand(command)
+                return true
+            default:
+                break
+            }
+        }
+        guard let value = spotlightResult else { return false }
+        let featureEnabled = spotlightSource == nil ? settings.spotlightCalculatorEnabled : settings.spotlightCurrencyEnabled
+        guard featureEnabled else { refreshSpotlight(); return false }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(value, forType: .string)
+        spotlightCopied = true
+        return true
+    }
+
+    // The intent of the current input, kept for performSpotlight.
+    private var spotlightIntent: SpotlightIntent?
+
+    private func setSpotlightTimer(minutes: Double) {
+        let center = UNUserNotificationCenter.current()
+        Task {
+            guard await NotificationService.shared.ensureAllowed() else {
+                self.spotlightFailure = String(localized: "Notifications are off. Allow them in System Settings.")
+                return
+            }
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Timer")
+            content.body = String(localized: "\(Self.formatMinutes(minutes)) is up")
+            content.sound = .default
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: minutes * 60, repeats: false)
+            try? await center.add(UNNotificationRequest(identifier: "timer-\(UUID().uuidString)", content: content, trigger: trigger))
+            self.spotlightCopied = false
+            self.spotlightResult = String(localized: "Timer set")
+            self.spotlightSource = String(localized: "Notification in \(Self.formatMinutes(minutes))")
+        }
+    }
+
+    private func addSpotlightReminder(title: String, due: String?) {
+        Task {
+            guard await CalendarAccess.allowed(.reminder) else {
+                self.spotlightFailure = String(localized: "No access to Reminders. Allow it in System Settings.")
+                return
+            }
+            let reminder = EKReminder(eventStore: CalendarAccess.store)
+            reminder.title = title
+            reminder.calendar = CalendarAccess.store.defaultCalendarForNewReminders()
+            if let due, let date = Self.parseDateTime(due) {
+                reminder.dueDateComponents = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+                reminder.addAlarm(EKAlarm(absoluteDate: date))
+            }
+            do {
+                try CalendarAccess.store.save(reminder, commit: true)
+                self.spotlightResult = String(localized: "Reminder added")
+                self.spotlightSource = title
+            } catch {
+                self.spotlightFailure = String(localized: "The reminder could not be saved.")
+            }
+        }
+    }
+
+    private func searchFiles(_ query: String) {
+        let script = """
+            tell application "Finder"
+                activate
+                set w to make new Finder window
+                set target of w to home
+                set search of w to "\(query.replacingOccurrences(of: "\"", with: "\\\""))"
+            end tell
+            """
+        var error: NSDictionary?
+        NSAppleScript(source: script)?.executeAndReturnError(&error)
+        if error == nil { onSpotlightLaunch?() }
+    }
+
+    private func openWebsite(_ urlString: String) {
+        var url = urlString
+        if !url.hasPrefix("http") { url = "https://" + url }
+        if let url = URL(string: url) {
+            NSWorkspace.shared.open(url)
+            onSpotlightLaunch?()
+        }
+    }
+
+    private func runSystemCommand(_ command: String) {
+        switch command {
+        case "shutdown":
+            NSAppleScript(source: "tell application \"System Events\" to shut down")?.executeAndReturnError(nil)
+        case "restart":
+            NSAppleScript(source: "tell application \"System Events\" to restart")?.executeAndReturnError(nil)
+        case "sleep":
+            NSAppleScript(source: "tell application \"System Events\" to sleep")?.executeAndReturnError(nil)
+        case "lock":
+            // The documented way to lock the screen: CGSession -suspend.
+            let task = Process()
+            task.executableURL = URL(fileURLWithPath: "/System/Library/CoreServices/Menu Extras/User.menu/Contents/Resources/CGSession")
+            task.arguments = ["-suspend"]
+            try? task.run()
+        case "mute":
+            NSAppleScript(source: "set volume output muted true")?.executeAndReturnError(nil)
+        case "volume:up":
+            NSAppleScript(source: "set volume output volume (output volume of (get volume settings) + 10)")?.executeAndReturnError(nil)
+        case "volume:down":
+            NSAppleScript(source: "set volume output volume (output volume of (get volume settings) - 10)")?.executeAndReturnError(nil)
+        case let v where v.hasPrefix("volume:"):
+            if let level = Int(v.dropFirst(7)) {
+                NSAppleScript(source: "set volume output volume \(level)")?.executeAndReturnError(nil)
+            }
+        default: break
+        }
+        onSpotlightLaunch?()
+    }
+
+    private static func parseDateTime(_ text: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        return formatter.date(from: text)
+    }
+
+    private static func spotlightNumber(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = .current
+        formatter.maximumFractionDigits = 2
+        formatter.minimumFractionDigits = 2
+        return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 
     // Chat
@@ -425,7 +774,13 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         isLoadingChat = true
         defer { isLoadingChat = false }
         do {
-            let chat = try await container.conversation.activeChat(origin: .panel)
+            var chat = try await container.conversation.activeChat(origin: .panel)
+            // The active chat may not fit the model it will run with (e.g. the small-context
+            // model was chosen in another chat, then that chat was deleted): start a fresh chat.
+            let model = chat.modelID.flatMap { id in container.models.first { $0.id == id } } ?? container.activeModel
+            if let model, await !container.chatFits(chat, in: model) {
+                chat = try await container.conversation.newChat(origin: .panel)
+            }
             self.chat = chat
             container.setActiveChat(chat.id)
             stream.setMessages(try await container.chatStore.messages(chatID: chat.id))
@@ -437,7 +792,9 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     }
 
     func clear() {
+        spotlightDismissedInput = nil
         stream.reset()
+        refreshSpotlight()
         Task {
             let chat = try? await container.conversation.newChat(origin: .panel)
             self.chat = chat
@@ -470,13 +827,33 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     }
 
     func send() {
+        // Local actions do not need a selected or downloaded model. While rates
+        // load or an action has failed, Enter must not send its input to a model.
+        if hasSpotlightResult { _ = performSpotlight(); return }
+        if performSpotlight() { return }
         guard !quotaBlocked, !compacting else { return }
         guard container.activeModel != nil else {
             stream.errorMessage = String(localized: "No model selected. Download one from the menu.")
             return
         }
         stream.send(chatID: chat?.id)
+        spotlightDismissedInput = nil
+        refreshSpotlight()
         transcriptToken += 1
+    }
+
+    // Option+Enter: bypass the Spotlight action and ask the model directly.
+    func sendToModel() {
+        guard !quotaBlocked, !compacting else { return }
+        guard container.activeModel != nil else {
+            stream.errorMessage = String(localized: "No model selected. Download one from the menu.")
+            return
+        }
+        // Silence the Spotlight result for exactly this input, so the send below
+        // is not intercepted by it again.
+        spotlightDismissedInput = input
+        refreshSpotlight()
+        send()
     }
 
     // Store sync (the reply may have finished while the panel was closed)

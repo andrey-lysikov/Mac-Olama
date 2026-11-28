@@ -84,7 +84,9 @@ enum OpenAIResponses {
             max_output_tokens: request.sampling.maxTokens, prompt_cache_key: request.chatID?.uuidString)
         var urlRequest = URLRequest(url: endpoint.baseURL.appending(path: "responses"))
         urlRequest.httpMethod = "POST"
-        urlRequest.timeoutInterval = 600
+        // The timeout is the *inter-chunk* gap, not the total request time. 600 s
+        // is the absolute ceiling; the real stall detection lives below.
+        urlRequest.timeoutInterval = 120
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         urlRequest.setValue("responses=experimental", forHTTPHeaderField: "OpenAI-Beta")

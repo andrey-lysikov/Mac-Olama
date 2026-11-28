@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         container = AppContainer()
 
         WindowManager.shared.configure(container: container)
+        WindowManager.shared.applyAppearance()
         // The panel's shortcut: registered now and again whenever the settings change it.
         container.hotkeyChanged = { [weak self] in self?.applyHotkey() }
         NotificationService.shared.configure(container: container)

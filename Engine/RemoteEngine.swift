@@ -324,8 +324,10 @@ actor RemoteEngine: InferenceEngine {
     private static func stream(
         _ url: URL, token: String?, body: some Encodable, headers: [String: String]? = nil
     ) async throws -> URLSession.AsyncBytes {
+        // For SSE the timeout is the gap between chunks, not the total time.
+        // 120 s covers a long "thinking" pause; the stall watchdog is below.
         var request = HTTPJSON.request(
-            url, token: token, jsonBody: try JSONCoding.plainEncoder.encode(body), timeout: 600, accept: nil, userAgent: nil)
+            url, token: token, jsonBody: try JSONCoding.plainEncoder.encode(body), timeout: 120, accept: nil, userAgent: nil)
         headers?.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
         let (bytes, response) = try await URLSession.shared.bytes(for: request)
         if let http = response as? HTTPURLResponse, http.statusCode >= 400 {

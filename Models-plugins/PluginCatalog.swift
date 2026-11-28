@@ -10,7 +10,7 @@ public enum ExtraTool: String, CaseIterable, Sendable {
 }
 
 public enum PluginGroup: CaseIterable, Sendable {
-    case webSearch, browser, files, coding, time, personal, thisMac, places, calculations
+    case webSearch, browser, files, coding, time, personal, thisMac, places
 
     public var tools: [ExtraTool] {
         switch self {
@@ -22,7 +22,6 @@ public enum PluginGroup: CaseIterable, Sendable {
         case .personal: [.contacts, .notes, .mail]
         case .thisMac: [.macInfo, .network, .macControl, .music, .screen]
         case .places: [.location, .trips, .weather]
-        case .calculations: [.calculator, .currency]
         }
     }
 }

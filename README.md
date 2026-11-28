@@ -21,6 +21,8 @@ a quick panel or a chat window.
 - Built-in tools for web search, maps, tasks, Safari control, and more
 - API: Ollama-compatible and OpenAI-compatible server on `localhost:11434`
 - Models are unloaded after an idle timeout, or kept resident if you choose "Never"
+- Spotlight mode with simple tools
+- Apperance support, with auto change
 - English and Russian interface
 - Liquid Glass support
 

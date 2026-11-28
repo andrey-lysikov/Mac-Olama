@@ -76,6 +76,42 @@ final class AppSettings {
         get { string(.preferredLanguage, or: "") }
         set { set(newValue, .preferredLanguage) }
     }
+    var spotlightModeEnabled: Bool {
+        get { bool(.spotlightModeEnabled) }
+        set { set(newValue, .spotlightModeEnabled) }
+    }
+    var spotlightAppsEnabled: Bool {
+        get { bool(.spotlightAppsEnabled) }
+        set { set(newValue, .spotlightAppsEnabled) }
+    }
+    var spotlightCalculatorEnabled: Bool {
+        get { bool(.spotlightCalculatorEnabled) }
+        set { set(newValue, .spotlightCalculatorEnabled) }
+    }
+    var spotlightCurrencyEnabled: Bool {
+        get { bool(.spotlightCurrencyEnabled) }
+        set { set(newValue, .spotlightCurrencyEnabled) }
+    }
+    var spotlightCurrency: String {
+        get { string(.spotlightCurrency, or: "RUB") }
+        set { set(newValue, .spotlightCurrency) }
+    }
+    var spotlightConvertersEnabled: Bool {
+        get { bool(.spotlightConvertersEnabled) }
+        set { set(newValue, .spotlightConvertersEnabled) }
+    }
+    var spotlightTimeEnabled: Bool {
+        get { bool(.spotlightTimeEnabled) }
+        set { set(newValue, .spotlightTimeEnabled) }
+    }
+    var spotlightFilesEnabled: Bool {
+        get { bool(.spotlightFilesEnabled) }
+        set { set(newValue, .spotlightFilesEnabled) }
+    }
+    var spotlightActionsEnabled: Bool {
+        get { bool(.spotlightActionsEnabled) }
+        set { set(newValue, .spotlightActionsEnabled) }
+    }
     var downloadConcurrentFiles: Int {
         get { int(.downloadConcurrentFiles, or: SettingsDefaults.downloadConcurrentFiles) }
         set { set(newValue, .downloadConcurrentFiles) }
@@ -183,6 +219,10 @@ final class AppSettings {
     var sidebarModelsExpanded: Bool {
         get { bool(.sidebarModelsExpanded) }
         set { set(newValue, .sidebarModelsExpanded) }
+    }
+    var appearance: String {
+        get { string(.appearance, or: "system") }
+        set { set(newValue, .appearance) }
     }
     var chatFontSize: Double {
         get {

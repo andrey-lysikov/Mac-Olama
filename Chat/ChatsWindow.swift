@@ -484,15 +484,17 @@ private struct ChatsSplitView: View {
                         save: { width in
                             if Double(width) != container.settings.sidebarWidth { container.settings.sidebarWidth = Double(width) }
                         }))
-                // New Chat button in the sidebar's toolbar area.
+                // The top button belongs to the visible sidebar only.
                 .toolbar {
-                    ToolbarItem {
-                        Button {
-                            viewModel.newChat()
-                        } label: {
-                            Label(String(localized: "New Chat"), systemImage: "square.and.pencil")
+                    if columnVisibility == .all {
+                        ToolbarItem {
+                            Button {
+                                viewModel.newChat()
+                            } label: {
+                                Label(String(localized: "New Chat"), systemImage: "square.and.pencil")
+                            }
+                            .keyboardShortcut("n", modifiers: .command)
                         }
-                        .keyboardShortcut("n", modifiers: .command)
                     }
                 }
         } detail: {
@@ -828,6 +830,9 @@ private struct ChatsSplitView: View {
                                 && !viewModel.stream.isGenerating
                                 ? { viewModel.regenerate() } : nil)
                     }
+                    if let chatID = viewModel.selectedChatID {
+                        LiveToolSteps(chatID: chatID, messageID: m.id)
+                    }
                 }
                 // Its own view: streaming ticks update the tail, not this message list.
                 ChatStreamTail(viewModel: viewModel)
@@ -870,6 +875,17 @@ private struct ChatsSplitView: View {
         VStack(spacing: 0) {
             if !viewModel.pendingImages.isEmpty || !viewModel.pendingDocuments.isEmpty { pendingAttachments }
             HStack(alignment: .center, spacing: 10) {
+                // The same icon as in the quick panel and the sidebar toolbar,
+                // only when the sidebar's own New Chat button is hidden with it.
+                if columnVisibility != .all {
+                    Button(action: { viewModel.newChat() }) {
+                        Image(systemName: "square.and.pencil")
+                    }
+                    .buttonStyle(.plain).font(.system(size: 16)).foregroundStyle(.secondary)
+                    .help(String(localized: "New Chat"))
+                    .accessibilityLabel(String(localized: "New Chat"))
+                    .keyboardShortcut("n", modifiers: .command)
+                }
                 if container.settings.voiceInputEnabled {
                     VoiceInputButton(text: $viewModel.input, disabled: viewModel.isGenerating) { viewModel.send() }
                         .buttonStyle(.plain).font(.system(size: 16)).foregroundStyle(.secondary)

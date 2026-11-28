@@ -95,7 +95,7 @@ enum PrivacySettings {
 }
 
 public enum ToolApprovalCategory: String, Codable, Sendable {
-    case fileEdit, command, git, projectAccess, other
+    case fileEdit, fileDelete, command, git, projectAccess, other
 }
 
 public struct ToolApprovalRequest: Identifiable, Codable, Equatable, Sendable {

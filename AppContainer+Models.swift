@@ -117,7 +117,7 @@ extension AppContainer {
         }
     }
 
-    private func chatFits(_ chat: Chat, in model: ModelDescriptor) async -> Bool {
+    func chatFits(_ chat: Chat, in model: ModelDescriptor) async -> Bool {
         guard let limit = contextTokens(for: model) else { return true }
         let messages = (try? await chatStore.messages(chatID: chat.id)) ?? []
         let used = ConversationService.contextEstimate(

@@ -342,6 +342,9 @@ public struct CodingToolProvider: ToolProvider {
         if enabled.contains(.codingEdit) {
             result += [
                 ToolSpec(name: "edit_file", description: "Edit a project file by exact text replacement. Ambiguous replacements fail unless replace_all is true. Shows a diff for approval.", parametersJSONSchema: #"{"type":"object","properties":{"path":{"type":"string"},"old_string":{"type":"string"},"new_string":{"type":"string"},"replace_all":{"type":"boolean"}},"required":["path","old_string","new_string"]}"#),
+                ToolSpec(name: "create_folder", description: "Create a directory inside the bound project, including missing parents. Only works within the project directory. Asks for approval.", parametersJSONSchema: #"{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}"#),
+                ToolSpec(name: "delete_file", description: "Delete a file inside the bound project. Only works within the project directory. Always asks for approval.", parametersJSONSchema: #"{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}"#),
+                ToolSpec(name: "delete_folder", description: "Delete a directory and everything inside it, inside the bound project only. Always asks for approval.", parametersJSONSchema: #"{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}"#),
                 ToolSpec(name: "apply_patch", description: "Validate and apply a unified diff with git apply. Shows the patch for approval and supports multiple files.", parametersJSONSchema: #"{"type":"object","properties":{"patch":{"type":"string"}},"required":["patch"]}"#),
                 ToolSpec(name: "rollback_latest", description: "Restore the latest snapshot made by the coding agent, skipping files subsequently changed by the user.", parametersJSONSchema: #"{"type":"object","properties":{}}"#),
                 ToolSpec(
@@ -433,6 +436,9 @@ public struct CodingToolProvider: ToolProvider {
         case "list_skills": return try await listSkills(chatID: chatID)
         case "read_skill": return try await readSkill(chatID: chatID, args: args)
         case "edit_file": return try await edit(chatID: chatID, args: args)
+        case "create_folder": return try await createFolder(chatID: chatID, args: args)
+        case "delete_file": return try await deleteFile(chatID: chatID, args: args)
+        case "delete_folder": return try await deleteFolder(chatID: chatID, args: args)
         case "apply_patch": return try await applyPatch(chatID: chatID, args: args)
         case "rollback_latest": return try await rollback(chatID: chatID)
         case "verify_changes": return try await verifyChanges(chatID: chatID, args: args)
@@ -690,6 +696,99 @@ extension CodingToolProvider {
     private func approveDiff(chatID: UUID, title: String, diff: String) async throws -> Bool {
         guard let confirmation = configuration.confirmation else { return false }
         return await confirmation.confirmDiff(title: title, diff: diff, chatID: chatID, category: .fileEdit)
+    }
+
+    private func createFolder(chatID: UUID, args: ToolArguments) async throws -> String {
+        guard let path = args.string("path"), !path.isEmpty else { return toolFailure(missing: "path") }
+        let root = try await root(chatID: chatID)
+        // mustExist=false: the folder is being created. resolve() still guarantees
+        // the path stays inside the bound, allowed project directory.
+        let url = try resolve(path, root: root, mustExist: false)
+        guard url.path != root.path else { return "error: the project root already exists" }
+        var isDirectory: ObjCBool = false
+        if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+            return isDirectory.boolValue
+                ? "Folder \(relative(url, root: root)) already exists."
+                : "error: a file with this name already exists"
+        }
+        let relativePath = relative(url, root: root)
+        guard let confirmation = configuration.confirmation else { return "error: no confirmation service" }
+        guard await confirmation.confirm(
+            title: String(localized: "Create folder \(relativePath)?"), detail: url.path,
+            chatID: chatID, category: .fileEdit)
+        else {
+            return "error: the user declined the folder creation"
+        }
+        do {
+            try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+            return "Created folder \(relativePath)."
+        } catch {
+            return "error: \(error.localizedDescription)"
+        }
+    }
+
+    // Deletion is never auto-approved: the category `.fileDelete` is not in the
+    // "Routine Automatically" allowlist, so the user always sees the request.
+    private func deleteFile(chatID: UUID, args: ToolArguments) async throws -> String {
+        guard let path = args.string("path"), !path.isEmpty else { return toolFailure(missing: "path") }
+        let root = try await root(chatID: chatID)
+        let url = try resolve(path, root: root)
+        guard url.path != root.path else { return "error: the project root cannot be deleted" }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
+            return "error: no such file"
+        }
+        guard !isDirectory.boolValue else { return "error: this is a folder; use delete_folder" }
+        guard !isSecret(url) else { return "error: secret files cannot be deleted by the model" }
+        let relativePath = relative(url, root: root)
+        guard let confirmation = configuration.confirmation else { return "error: no confirmation service" }
+        guard await confirmation.confirm(
+            title: String(localized: "Delete file \(relativePath)?"), detail: url.path,
+            chatID: chatID, category: .fileDelete)
+        else {
+            return "error: the user declined the deletion"
+        }
+        let snapshot = await configuration.snapshots.begin(chatID: chatID, root: root, files: [url])
+        do {
+            try FileManager.default.removeItem(at: url)
+            await configuration.snapshots.complete(chatID: chatID, snapshotID: snapshot, root: root)
+            await configuration.projects.markEdited(chatID: chatID)
+            return "Deleted file \(relativePath)."
+        } catch {
+            await configuration.snapshots.discard(chatID: chatID, snapshotID: snapshot)
+            return "error: \(error.localizedDescription)"
+        }
+    }
+
+    private func deleteFolder(chatID: UUID, args: ToolArguments) async throws -> String {
+        guard let path = args.string("path"), !path.isEmpty else { return toolFailure(missing: "path") }
+        let root = try await root(chatID: chatID)
+        let url = try resolve(path, root: root)
+        guard url.path != root.path else { return "error: the project root cannot be deleted" }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
+            return "error: no such folder"
+        }
+        guard isDirectory.boolValue else { return "error: this is a file; use delete_file" }
+        let relativePath = relative(url, root: root)
+        // Show what will be lost: the item count makes the risk visible.
+        let contents = (try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []
+        let detail = contents.isEmpty
+            ? url.path
+            : "\(url.path)\n\(String(localized: "Contains \(contents.count) item(s): \(contents.prefix(10).joined(separator: ", "))"))"
+        guard let confirmation = configuration.confirmation else { return "error: no confirmation service" }
+        guard await confirmation.confirm(
+            title: String(localized: "Delete folder \(relativePath) and its contents?"), detail: detail,
+            chatID: chatID, category: .fileDelete)
+        else {
+            return "error: the user declined the deletion"
+        }
+        do {
+            try FileManager.default.removeItem(at: url)
+            return "Deleted folder \(relativePath)."
+        } catch {
+            return "error: \(error.localizedDescription)"
+        }
     }
 
     private func rollback(chatID: UUID) async throws -> String {

@@ -24,14 +24,11 @@ struct SettingsSectionView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                group(String(localized: "Replies")) { replies }
-                group(String(localized: "Voice input")) { voiceInput }
+                group(String(localized: "Preferences")) { preferences }
+                group(String(localized: "Quick panel")) { quickPanel }
                 group(String(localized: "Model Plugins")) { pluginGroups }
                 group(String(localized: "Web pages")) { web }
-                group(String(localized: "Unload the model automatically")) { unloading }
-                group(String(localized: "Panel behaviour")) { panel }
-                group(String(localized: "Model downloads")) { downloads }
-                group(String(localized: "Access to the models API")) { api }
+                group(String(localized: "Models and API")) { modelsAndAPI }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -58,8 +55,27 @@ struct SettingsSectionView: View {
 
     // Sections
 
-    private var voiceInput: some View {
+    private var preferences: some View {
         VStack(alignment: .leading, spacing: 12) {
+            pickerRow(
+                String(localized: "Preferred language"),
+                help: String(localized: "Every model answers in this language unless a chat asks for another"),
+                width: 160,
+                get: { container.settings.preferredLanguage }, set: { container.setPreferredLanguage($0) }
+            ) {
+                ForEach(Self.languages, id: \.1) { name, value in Text(verbatim: name).tag(value) }
+            }
+            pickerRow(
+                String(localized: "Theme"),
+                help: String(localized: "Applies to the chats window and the quick panel"),
+                width: 160,
+                get: { container.settings.appearance }, set: { container.setAppearance($0) }
+            ) {
+                Text(String(localized: "Automatic")).tag("system")
+                Text(String(localized: "Light")).tag("light")
+                Text(String(localized: "Dark")).tag("dark")
+            }
+            Divider()
             switchRow(
                 String(localized: "Microphone button"),
                 help: String(localized: "Dictate a question next to the paperclip, in the chats window and the panel"),
@@ -72,15 +88,104 @@ struct SettingsSectionView: View {
         }
     }
 
-    private var replies: some View {
-        pickerRow(
-            String(localized: "Preferred language"),
-            help: String(localized: "Every model answers in this language unless a chat asks for another"),
-            width: 160,
-            get: { container.settings.preferredLanguage }, set: { container.setPreferredLanguage($0) }
-        ) {
-            ForEach(Self.languages, id: \.1) { name, value in Text(verbatim: name).tag(value) }
+    private var quickPanel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            row(String(localized: "Open the panel with"), help: String(localized: "Double-click the field, then press the keys")) {
+                HStack(spacing: 8) {
+                    ShortcutField(combination: $draft, recording: $recording)
+                        .frame(width: 110, height: 22)
+                    Button {
+                        container.setHotkey(draft)
+                        recording = false
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .disabled(!draft.isSet || draft == container.hotkey)
+                    Button {
+                        container.setHotkey(.init(keyCode: SettingsDefaults.hotkeyKeyCode, modifiers: SettingsDefaults.hotkeyModifiers))
+                        loadDraft()
+                        recording = false
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                    }
+                }
+            }
+            row(String(localized: "Open the chats window with"), help: String(localized: "Double-click the field, then press the keys")) {
+                HStack(spacing: 8) {
+                    ShortcutField(combination: $chatsDraft, recording: $chatsRecording)
+                        .frame(width: 110, height: 22)
+                    Button {
+                        container.setChatsHotkey(chatsDraft)
+                        chatsRecording = false
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .disabled(!chatsDraft.isSet || chatsDraft == container.chatsHotkey)
+                    Button {
+                        container.setChatsHotkey(.init(keyCode: SettingsDefaults.chatsHotkeyKeyCode, modifiers: SettingsDefaults.chatsHotkeyModifiers))
+                        loadDraft()
+                        chatsRecording = false
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                    }
+                }
+            }
+            Divider()
+            switchRow(
+                String(localized: "Spotlight mode"),
+                help: String(localized: "Run apps, calculate and convert currencies in the quick panel without a model"),
+                get: { container.settings.spotlightModeEnabled }, set: { container.setSpotlightModeEnabled($0) })
+            Divider()
+            switchRow(
+                String(localized: "Applications"),
+                help: String(localized: "Complete an app name; Enter opens it, Tab accepts the completion"),
+                indented: true,
+                get: { container.settings.spotlightAppsEnabled }, set: { container.setSpotlightAppsEnabled($0) })
+                .disabled(!container.settings.spotlightModeEnabled)
+            switchRow(
+                Self.title(of: .calculator), help: String(localized: "Arithmetic appears as you type; Enter copies the result"),
+                indented: true,
+                get: { container.settings.spotlightCalculatorEnabled }, set: { container.setSpotlightCalculatorEnabled($0) })
+                .disabled(!container.settings.spotlightModeEnabled)
+            switchRow(
+                String(localized: "Converters"),
+                help: String(localized: "Units (10 km in miles) and currencies (100aed) at official Bank of Russia rates"),
+                indented: true,
+                get: { container.settings.spotlightConvertersEnabled }, set: { container.setSpotlightConvertersEnabled($0) })
+                .disabled(!container.settings.spotlightModeEnabled)
+            pickerRow(
+                String(localized: "Convert to"),
+                help: String(localized: "The destination for entries such as 100aed; official Bank of Russia rates"),
+                width: 100,
+                get: { container.settings.spotlightCurrency }, set: { container.setSpotlightCurrency($0) }
+            ) {
+                ForEach(["RUB", "USD", "EUR", "AED", "CNY", "GBP", "JPY"], id: \.self) { code in
+                    Text(verbatim: code).tag(code)
+                }
+            }
+            .padding(.leading, 18)
+            .disabled(!container.settings.spotlightModeEnabled || !container.settings.spotlightConvertersEnabled)
+            switchRow(
+                String(localized: "Time and dates"),
+                help: String(localized: "World clock (time in Tokyo), dates and timers"),
+                indented: true,
+                get: { container.settings.spotlightTimeEnabled }, set: { container.setSpotlightTimeEnabled($0) })
+                .disabled(!container.settings.spotlightModeEnabled)
+            switchRow(
+                String(localized: "Files and sites"),
+                help: String(localized: "Find files, open websites and System Settings panes"),
+                indented: true,
+                get: { container.settings.spotlightFilesEnabled }, set: { container.setSpotlightFilesEnabled($0) })
+                .disabled(!container.settings.spotlightModeEnabled)
+            switchRow(
+                String(localized: "Actions"),
+                help: String(localized: "Copy text, add reminders and run system commands (lock, volume, sleep)"),
+                indented: true,
+                get: { container.settings.spotlightActionsEnabled }, set: { container.setSpotlightActionsEnabled($0) })
+                .disabled(!container.settings.spotlightModeEnabled)
         }
+        // Keep the old plugin values persisted for compatibility with older
+        // app versions; the current model tool set no longer includes them.
     }
 
     private var pluginGroups: some View {
@@ -187,6 +292,16 @@ struct SettingsSectionView: View {
         }
     }
 
+    private var modelsAndAPI: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            unloading
+            Divider()
+            downloads
+            Divider()
+            api
+        }
+    }
+
     private var unloading: some View {
         row(String(localized: "After idling"), help: container.engineState.modelID) {
             HStack(spacing: 10) {
@@ -199,52 +314,6 @@ struct SettingsSectionView: View {
                     .buttonStyle(.glass)
                     .disabled(container.engineState.modelID == nil)
                     .fixedSize()
-            }
-        }
-    }
-
-    private var panel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            row(String(localized: "Open the panel with"), help: String(localized: "Double-click the field, then press the keys")) {
-                HStack(spacing: 8) {
-                    // Fits the combination; buttons stay at the right.
-                    ShortcutField(combination: $draft, recording: $recording)
-                        .frame(width: 110, height: 22)
-                    Button {
-                        container.setHotkey(draft)
-                        recording = false
-                    } label: {
-                        Image(systemName: "checkmark")
-                    }
-                    .disabled(!draft.isSet || draft == container.hotkey)
-                    Button {
-                        container.setHotkey(.init(keyCode: SettingsDefaults.hotkeyKeyCode, modifiers: SettingsDefaults.hotkeyModifiers))
-                        loadDraft()
-                        recording = false
-                    } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                    }
-                }
-            }
-            row(String(localized: "Open the chats window with"), help: String(localized: "Double-click the field, then press the keys")) {
-                HStack(spacing: 8) {
-                    ShortcutField(combination: $chatsDraft, recording: $chatsRecording)
-                        .frame(width: 110, height: 22)
-                    Button {
-                        container.setChatsHotkey(chatsDraft)
-                        chatsRecording = false
-                    } label: {
-                        Image(systemName: "checkmark")
-                    }
-                    .disabled(!chatsDraft.isSet || chatsDraft == container.chatsHotkey)
-                    Button {
-                        container.setChatsHotkey(.init(keyCode: SettingsDefaults.chatsHotkeyKeyCode, modifiers: SettingsDefaults.chatsHotkeyModifiers))
-                        loadDraft()
-                        chatsRecording = false
-                    } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                    }
-                }
             }
         }
     }
@@ -421,7 +490,6 @@ struct SettingsSectionView: View {
         case .personal: "person.crop.circle"
         case .thisMac: "desktopcomputer"
         case .places: "map"
-        case .calculations: "function"
         }
     }
 
@@ -435,7 +503,6 @@ struct SettingsSectionView: View {
         case .personal: String(localized: "Personal")
         case .thisMac: String(localized: "This Mac")
         case .places: String(localized: "Place and Weather")
-        case .calculations: String(localized: "Calculations")
         }
     }
 

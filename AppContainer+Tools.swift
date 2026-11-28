@@ -71,6 +71,28 @@ extension AppContainer {
     func setVoiceInputEnabled(_ enabled: Bool) { settings.voiceInputEnabled = enabled }
     func setVoiceAutoSend(_ sends: Bool) { settings.voiceAutoSend = sends }
 
+    // Theme: applied to every window at once through NSApp.appearance.
+    func setAppearance(_ appearance: String) {
+        settings.appearance = appearance
+        WindowManager.shared.applyAppearance()
+    }
+
+    func setSpotlightModeEnabled(_ enabled: Bool) {
+        settings.spotlightModeEnabled = enabled
+        if enabled, settings.spotlightAppsEnabled { spotlightApps.refresh() }
+    }
+    func setSpotlightAppsEnabled(_ enabled: Bool) {
+        settings.spotlightAppsEnabled = enabled
+        if enabled, settings.spotlightModeEnabled { spotlightApps.refresh() }
+    }
+    func setSpotlightCalculatorEnabled(_ enabled: Bool) { settings.spotlightCalculatorEnabled = enabled }
+    func setSpotlightCurrencyEnabled(_ enabled: Bool) { settings.spotlightCurrencyEnabled = enabled }
+    func setSpotlightCurrency(_ currency: String) { settings.spotlightCurrency = currency }
+    func setSpotlightConvertersEnabled(_ enabled: Bool) { settings.spotlightConvertersEnabled = enabled }
+    func setSpotlightTimeEnabled(_ enabled: Bool) { settings.spotlightTimeEnabled = enabled }
+    func setSpotlightFilesEnabled(_ enabled: Bool) { settings.spotlightFilesEnabled = enabled }
+    func setSpotlightActionsEnabled(_ enabled: Bool) { settings.spotlightActionsEnabled = enabled }
+
     func setShortcutsToolEnabled(_ enabled: Bool) { updateToolSetting(\.shortcutsToolEnabled, to: enabled) }
 
     func addAllowedFolder(_ url: URL) {
@@ -103,7 +125,10 @@ extension AppContainer {
         // Enabled tools are permitted; only file changes still ask.
         for tool in ExtraTool.allCases where isToolEnabled(tool) {
             switch tool {
-            case .calculator: providers.append(JavaScriptToolProvider())
+            case .calculator, .currency:
+                // These are local Spotlight Mode actions now, not model tools.
+                // Their old persisted values remain harmless for downgrade compatibility.
+                break
             case .macInfo: providers.append(MacInfoToolProvider())
             case .network: providers.append(NetworkToolProvider())
             case .weather:
@@ -120,7 +145,6 @@ extension AppContainer {
             case .calendar: providers.append(CalendarToolProvider())
             case .timers: providers.append(TimerToolProvider())
             case .screen: providers.append(ScreenToolProvider())
-            case .currency: providers.append(CurrencyToolProvider())
             case .contacts: providers.append(ContactsToolProvider())
             case .notes: providers.append(NotesToolProvider())
             case .mail: providers.append(MailToolProvider())
