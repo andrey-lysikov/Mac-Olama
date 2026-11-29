@@ -4,6 +4,16 @@
     "" : {
       "shouldTranslate" : false
     },
+    "%@\n\n%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@\n\n%2$@"
+          }
+        }
+      }
+    },
     "%@ — %@" : {
       "localizations" : {
         "en" : {
@@ -248,16 +258,6 @@
         }
       }
     },
-    "A local LLM assistant for the Mac: a menu bar app that runs MLX models on your machine and answers from a quick panel, a chat window. Nothing leaves the computer unless you turn web search on." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Локальный LLM-ассистент для Mac: приложение в строке меню, которое запускает MLX-модели прямо на компьютере и отвечает в быстрой панели и в окне чатов. Данные не покидают компьютер, пока не включен веб-поиск."
-          }
-        }
-      }
-    },
     "A longer page is cut to this many characters" : {
       "localizations" : {
         "ru" : {
@@ -433,7 +433,7 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Через"
+            "value" : "Выгружать модель из памяти через:"
           }
         }
       }
@@ -498,6 +498,16 @@
         }
       }
     },
+    "An LLM assistant for the Mac: run local MLX models or use Kimi, DeepSeek, Alibaba Cloud and OpenAI, as well as OpenAI-compatible API servers. Answers appear in a quick panel and a chat window. Local models run on your Mac; cloud models and online features use the services you connect or enable." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LLM-ассистент для Mac: запускайте локальные MLX-модели или используйте Kimi, DeepSeek, Alibaba Cloud и OpenAI, а также OpenAI-совместимые API-серверы. Ответы отображаются в быстрой панели и окне чатов. Локальные модели работают на вашем Mac; облачные модели и сетевые функции используют сервисы, которые вы подключили или включили."
+          }
+        }
+      }
+    },
     "An update is available" : {
       "localizations" : {
         "ru" : {
@@ -534,6 +544,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отвечает · %1$lld с · Токенов: %2$lld/с (%3$lld)"
+          }
+        }
+      }
+    },
+    "API Access" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ по API"
           }
         }
       }
@@ -639,6 +659,7 @@
       }
     },
     "Ask a question…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -908,12 +929,12 @@
         }
       }
     },
-    "Caps how fast model files are downloaded" : {
+    "Caps the download speed of all network requests" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ограничивает скорость загрузки файлов моделей"
+            "value" : "Ограничивает скорость загрузки для всех сетевых запросов"
           }
         }
       }
@@ -964,6 +985,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "История чатов недоступна (%@). Новые чаты не будут сохраняться. Создана резервная копия базы данных."
+          }
+        }
+      }
+    },
+    "Chat totals (%lld requests):" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итого по чату (%lld запросов):"
           }
         }
       }
@@ -1378,6 +1409,16 @@
         }
       }
     },
+    "Compact" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сжать"
+          }
+        }
+      }
+    },
     "Compact Chat" : {
       "localizations" : {
         "ru" : {
@@ -1428,12 +1469,33 @@
         }
       }
     },
+    "Connect via API" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключение через API"
+          }
+        }
+      }
+    },
     "Connected" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Подключено"
+          }
+        }
+      }
+    },
+    "Connected models" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключенные модели"
           }
         }
       }
@@ -1480,6 +1542,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Содержит %1$lld элемент(ов): %2$@"
+          }
+        }
+      }
+    },
+    "Context is at least 40% full. Compact it before sending?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контекст заполнен на 40% или больше. Сжать его перед отправкой?"
           }
         }
       }
@@ -1914,6 +1986,16 @@
         }
       }
     },
+    "Don't Ask Again for This Chat" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не задавать больше для этого чата"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "ru" : {
@@ -2304,16 +2386,6 @@
         }
       }
     },
-    "Filled: %@" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Заполнено: %@"
-          }
-        }
-      }
-    },
     "Find and read SKILL.md files and their supporting files in the project" : {
       "localizations" : {
         "ru" : {
@@ -2444,6 +2516,16 @@
         }
       }
     },
+    "From cache: %@ tokens" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из кеша: %@ токенов"
+          }
+        }
+      }
+    },
     "From the model (%@)" : {
       "localizations" : {
         "ru" : {
@@ -2570,16 +2652,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Бонусный остаток"
-          }
-        }
-      }
-    },
-    "How many files of one model are fetched at once" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сколько файлов одной модели загружается одновременно"
           }
         }
       }
@@ -3354,16 +3426,6 @@
         }
       }
     },
-    "Models and API" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модели и API"
-          }
-        }
-      }
-    },
     "Move %@?" : {
       "localizations" : {
         "ru" : {
@@ -3514,6 +3576,16 @@
         }
       }
     },
+    "No API models yet. Connect one above by name or add a server by link." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нет моделей по API. Подключите модель выше по имени или добавьте сервер по ссылке."
+          }
+        }
+      }
+    },
     "No due date" : {
       "localizations" : {
         "ru" : {
@@ -3640,6 +3712,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Недостаточно места на диске: нужно %1$@, доступно %2$@."
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не нужно"
           }
         }
       }
@@ -3910,16 +3992,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Прочитано страниц: %lld"
-          }
-        }
-      }
-    },
-    "Parallel files" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Параллельные файлы"
           }
         }
       }
@@ -4280,6 +4352,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Читать со страницы"
+          }
+        }
+      }
+    },
+    "Read: %@ tokens" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитано: %@ токенов"
           }
         }
       }
@@ -4875,6 +4957,7 @@
       }
     },
     "Search results per query" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -6463,6 +6546,7 @@
       }
     },
     "Web pages" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -6574,6 +6658,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пишет код…"
+          }
+        }
+      }
+    },
+    "Written: %@ tokens" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано: %@ токенов"
           }
         }
       }

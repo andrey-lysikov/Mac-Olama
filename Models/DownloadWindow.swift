@@ -388,6 +388,54 @@ final class DownloadViewModel {
 
 // ModelLibraryView
 
+// APIConnectionForm
+
+// The API section's connection form: name, server link and token in one row,
+// with a single Connect button. The first connect creates the draft, later
+// edits update it in place.
+struct APIConnectionForm: View {
+    @Bindable var viewModel: DownloadViewModel
+
+    private var draft: DownloadViewModel.RemoteDraft {
+        viewModel.remoteDrafts.first ?? DownloadViewModel.RemoteDraft(name: "")
+    }
+
+    private func update(_ mutate: (inout DownloadViewModel.RemoteDraft) -> Void) {
+        if viewModel.remoteDrafts.isEmpty { viewModel.remoteDrafts = [DownloadViewModel.RemoteDraft(name: "")] }
+        mutate(&viewModel.remoteDrafts[0])
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
+                TextField(String(localized: "Model name"), text: Binding(
+                    get: { draft.name }, set: { value in update { $0.name = value } }))
+                    .textFieldStyle(.plain).frame(maxWidth: 200).searchCapsule()
+                TextField(String(localized: "Address and port, e.g. http://localhost:8080"), text: Binding(
+                    get: { draft.address }, set: { value in update { $0.address = value } }))
+                    .textFieldStyle(.plain).searchCapsule()
+                SecureField(String(localized: "Token (optional)"), text: Binding(
+                    get: { draft.token }, set: { value in update { $0.token = value } }))
+                    .textFieldStyle(.plain).frame(maxWidth: 180).searchCapsule()
+                if draft.isSaving {
+                    ProgressView().controlSize(.small).frame(width: 24)
+                } else {
+                    Button(String(localized: "Connect")) { viewModel.saveRemote(draft.id) }
+                        .buttonStyle(.glass).buttonBorderShape(.capsule).controlSize(.large)
+                        .frame(height: 38)
+                        .disabled(
+                            draft.name.trimmingCharacters(in: .whitespaces).isEmpty
+                                || draft.address.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .keyboardShortcut(.defaultAction)
+                }
+            }
+            if let error = draft.error {
+                Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red).lineLimit(3)
+            }
+        }
+    }
+}
+
 // ModelLibraryHeader
 
 struct ModelLibraryHeader: View {
@@ -395,6 +443,8 @@ struct ModelLibraryHeader: View {
     @Environment(AppContainer.self) private var container
     @State private var showsToken = false
     @FocusState private var searchFocused: Bool
+    // Which hubs this section offers: the local library hides "Connect by API".
+    var hubs: [DownloadViewModel.Hub] = DownloadViewModel.Hub.allCases
 
     private var confirmsName: Bool { viewModel.hub == .api || viewModel.hub == .link }
 
@@ -403,7 +453,7 @@ struct ModelLibraryHeader: View {
             // Glass capsule hub menu with system check marks.
             Menu {
                 Picker(String(localized: "Hub"), selection: $viewModel.hub) {
-                    ForEach(DownloadViewModel.Hub.allCases) { hub in
+                    ForEach(hubs) { hub in
                         Label {
                             Text(verbatim: hub.title)
                         } icon: {
@@ -490,6 +540,9 @@ struct ModelLibraryView: View {
     @Environment(AppContainer.self) private var container
     @State private var drafterTarget: String?
     @State private var drafterCandidates: [String: [String]] = [:]
+    // The API section lists only remote models and connection drafts; the local
+    // library keeps everything else.
+    var apiOnly = false
 
     var body: some View {
         content(viewModel)
@@ -630,7 +683,7 @@ struct ModelLibraryView: View {
 
     private var library: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Connected Models").font(.headline).padding(.bottom, 4)
+            Text(apiOnly ? String(localized: "Connected models") : String(localized: "Connected Models")).font(.headline).padding(.bottom, 4)
             ViewThatFits(in: .vertical) {
                 libraryRows
                 ScrollView { libraryRows }
@@ -642,11 +695,16 @@ struct ModelLibraryView: View {
     }
 
     private var newDownloads: [AppContainer.ActiveDownload] {
+        guard !apiOnly else { return [] }  // API models are not downloaded.
         let installed = Set(container.models.map { $0.repoID.lowercased() })
         return container.orderedDownloads.filter { !installed.contains($0.repoID.lowercased()) }
     }
 
-    private var installedModels: [ModelDescriptor] { container.models.filter { !$0.source.isCloud } }
+    private var installedModels: [ModelDescriptor] {
+        if apiOnly { return container.models.filter { $0.source == .remote } }
+        // The local library keeps hub downloads; API models live in their own section.
+        return container.models.filter { !$0.source.isCloud && $0.source != .remote }
+    }
 
     private var libraryRows: some View {
         VStack(spacing: 0) {
@@ -660,7 +718,8 @@ struct ModelLibraryView: View {
                 installedRow(model)
             }
             // A broken model being downloaded again already has its download row above.
-            let broken = container.brokenModels.filter { model in
+            // The API section lists neither broken downloads nor drafters.
+            let broken = apiOnly ? [] : container.brokenModels.filter { model in
                 let repoID = ModelReference(directoryName: model.id)?.repoID.lowercased()
                 return !downloads.contains { $0.repoID.lowercased() == repoID }
             }
@@ -668,18 +727,19 @@ struct ModelLibraryView: View {
                 if index > 0 || !downloads.isEmpty || !installedModels.isEmpty { Divider() }
                 brokenRow(model)
             }
-            ForEach(Array(container.strayDrafters.enumerated()), id: \.element.id) { _, drafter in
-                Divider()
-                strayDrafterRow(drafter)
+            if !apiOnly {
+                ForEach(Array(container.strayDrafters.enumerated()), id: \.element.id) { _, drafter in
+                    Divider()
+                    strayDrafterRow(drafter)
+                }
             }
-            ForEach(Bindable(viewModel).remoteDrafts) { $draft in
-                Divider()
-                RemoteDraftRow(
-                    draft: $draft, onSave: { viewModel.saveRemote(draft.id) }, onCancel: { viewModel.cancelRemote(draft.id) })
-            }
-            if installedModels.isEmpty, downloads.isEmpty, broken.isEmpty, viewModel.remoteDrafts.isEmpty {
-                Text("No models yet. Click the empty search field to see recommended models, or search a hub.")
-                    .foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 16)
+            if installedModels.isEmpty, downloads.isEmpty, broken.isEmpty {
+                Text(
+                    apiOnly
+                        ? String(localized: "No API models yet. Connect one above by name or add a server by link.")
+                        : String(localized: "No models yet. Click the empty search field to see recommended models, or search a hub.")
+                )
+                .foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 16)
             }
         }
     }
@@ -745,8 +805,8 @@ struct ModelLibraryView: View {
                     }
                     reasoningButton(model)
                     if container.canSpeculate(model) { speculationButton(model) }
-                    if model.source.isRemote {
-                        // Cloud models: only availability is checked.
+                    if model.source == .remote {
+                        // API models: availability check, reasoning eye, delete.
                         if unavailable {
                             let checking = container.isCheckingAvailability
                             symbolButton("arrow.clockwise", String(localized: "Check whether the server answers")) {

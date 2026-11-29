@@ -189,7 +189,7 @@ public struct ModelScopeClient: Sendable {
     }
 
     private static func data(for request: URLRequest) async throws -> Data {
-        let (data, raw) = try await URLSession.shared.data(for: request)
+        let (data, raw) = try await NetworkSession.shared.data(for: request)
         guard let response = raw as? HTTPURLResponse, let url = request.url else { throw URLError(.badServerResponse) }
         // No tokens on this hub, so 401/403 stays a plain server error.
         try HTTPJSON.validate(status: response.statusCode, url: url, gatedOnAuth: false)

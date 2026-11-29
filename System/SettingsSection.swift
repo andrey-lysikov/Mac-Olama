@@ -12,7 +12,6 @@ struct SettingsSectionView: View {
     @State private var chatsRecording = false
 
     private static let pageSizes = [4000, 8000, 12000, 20000, 30000, 60000]
-    private static let searchCounts = [3, 5, 8, 10, 12]
     private static let toolRounds = [10, 25, 50, 75, 100, 125, 150]
     private static let idleTimeouts: [(String, TimeInterval)] = [
         (String(localized: "1 minute"), 60), (String(localized: "5 minutes"), 300), (String(localized: "15 minutes"), 900),
@@ -27,8 +26,7 @@ struct SettingsSectionView: View {
                 group(String(localized: "Preferences")) { preferences }
                 group(String(localized: "Quick panel")) { quickPanel }
                 group(String(localized: "Model Plugins")) { pluginGroups }
-                group(String(localized: "Web pages")) { web }
-                group(String(localized: "Models and API")) { modelsAndAPI }
+                group(String(localized: "API Access")) { apiAccess }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,6 +72,15 @@ struct SettingsSectionView: View {
                 Text(String(localized: "Automatic")).tag("system")
                 Text(String(localized: "Light")).tag("light")
                 Text(String(localized: "Dark")).tag("dark")
+            }
+            Divider()
+            unloading
+            pickerRow(
+                String(localized: "Speed limit"), help: String(localized: "Caps the download speed of all network requests"),
+                width: 140,
+                get: { container.settings.downloadSpeedLimitMBps }, set: { container.setDownloadSpeedLimit($0) }
+            ) {
+                ForEach(Self.speedLimits, id: \.1) { name, value in Text(name).tag(value) }
             }
             Divider()
             switchRow(
@@ -220,6 +227,7 @@ struct SettingsSectionView: View {
         }
     }
 
+    @ViewBuilder
     private var webSearch: some View {
         row(String(localized: "Web search")) {
             HStack(spacing: 10) {
@@ -234,6 +242,25 @@ struct SettingsSectionView: View {
                     }
                 }
                 smallSwitch(get: { container.settings.toolsEnabled }, set: { container.setToolsEnabled($0) })
+            }
+        }
+        pickerRow(
+            String(localized: "Read from a page"), help: String(localized: "A longer page is cut to this many characters"),
+            width: 120,
+            get: { container.settings.pageCharacters }, set: { container.setPageCharacters($0) }
+        ) {
+            ForEach(Self.pageSizes, id: \.self) { size in
+                Text(verbatim: "\(size / 1000)k").tag(size)
+            }
+        }
+        pickerRow(
+            String(localized: "Requests in a row"),
+            help: String(localized: "How many searches and pages the model may take before it answers"),
+            width: 120,
+            get: { container.settings.toolIterations }, set: { container.setToolIterations($0) }
+        ) {
+            ForEach(Self.toolRounds, id: \.self) { rounds in
+                Text(verbatim: "\(rounds)").tag(rounds)
             }
         }
     }
@@ -260,47 +287,7 @@ struct SettingsSectionView: View {
         }
     }
 
-    private var web: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            pickerRow(
-                String(localized: "Read from a page"), help: String(localized: "A longer page is cut to this many characters"),
-                width: 120,
-                get: { container.settings.pageCharacters }, set: { container.setPageCharacters($0) }
-            ) {
-                ForEach(Self.pageSizes, id: \.self) { size in
-                    Text(verbatim: "\(size / 1000)k").tag(size)
-                }
-            }
-            pickerRow(
-                String(localized: "Search results per query"), width: 120,
-                get: { container.settings.searchResults }, set: { container.setSearchResults($0) }
-            ) {
-                ForEach(Self.searchCounts, id: \.self) { count in
-                    Text(verbatim: "\(count)").tag(count)
-                }
-            }
-            pickerRow(
-                String(localized: "Requests in a row"),
-                help: String(localized: "How many searches and pages the model may take before it answers"),
-                width: 120,
-                get: { container.settings.toolIterations }, set: { container.setToolIterations($0) }
-            ) {
-                ForEach(Self.toolRounds, id: \.self) { rounds in
-                    Text(verbatim: "\(rounds)").tag(rounds)
-                }
-            }
-        }
-    }
-
-    private var modelsAndAPI: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            unloading
-            Divider()
-            downloads
-            Divider()
-            api
-        }
-    }
+    private var apiAccess: some View { api }
 
     private var unloading: some View {
         row(String(localized: "After idling"), help: container.engineState.modelID) {
@@ -322,26 +309,6 @@ struct SettingsSectionView: View {
         (String(localized: "Unlimited"), 0), ("1 MB/s", 1), ("5 MB/s", 5), ("10 MB/s", 10), ("20 MB/s", 20),
         ("50 MB/s", 50), ("100 MB/s", 100),
     ]
-
-    private var downloads: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            pickerRow(
-                String(localized: "Speed limit"), help: String(localized: "Caps how fast model files are downloaded"),
-                width: 140,
-                get: { container.settings.downloadSpeedLimitMBps }, set: { container.setDownloadSpeedLimit($0) }
-            ) {
-                ForEach(Self.speedLimits, id: \.1) { name, value in Text(name).tag(value) }
-            }
-            pickerRow(
-                String(localized: "Parallel files"), help: String(localized: "How many files of one model are fetched at once"),
-                width: 140,
-                get: { container.settings.downloadConcurrentFiles }, set: { container.setDownloadConcurrentFiles($0) }
-            ) {
-                ForEach(1...4, id: \.self) { count in Text(String(count)).tag(count) }
-            }
-            .pickerStyle(.segmented)
-        }
-    }
 
     private var api: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -431,7 +398,7 @@ struct SettingsSectionView: View {
         @ViewBuilder options: () -> some View
     ) -> some View {
         Picker("", selection: Binding(get: get, set: set)) { options() }
-            .labelsHidden().frame(width: width)
+            .labelsHidden().frame(width: width, alignment: .trailing)
     }
 
     private func pickerRow<Value: Hashable>(
@@ -687,7 +654,7 @@ struct AboutSectionView: View {
                     .accessibilityHidden(true)
                 Text(verbatim: appName).font(.largeTitle.weight(.semibold))
                 // The same pitch as the README opens with.
-                Text(String(localized: "A local LLM assistant for the Mac: a menu bar app that runs MLX models on your machine and answers from a quick panel, a chat window. Nothing leaves the computer unless you turn web search on."))
+                Text(String(localized: "An LLM assistant for the Mac: run local MLX models or use Kimi, DeepSeek, Alibaba Cloud and OpenAI, as well as OpenAI-compatible API servers. Answers appear in a quick panel and a chat window. Local models run on your Mac; cloud models and online features use the services you connect or enable."))
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)

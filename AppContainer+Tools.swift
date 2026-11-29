@@ -66,8 +66,6 @@ extension AppContainer {
 
     func setPageCharacters(_ characters: Int) { updateToolSetting(\.pageCharacters, to: min(max(characters, 2000), 60000)) }
 
-    func setSearchResults(_ count: Int) { updateToolSetting(\.searchResults, to: min(max(count, 3), 12)) }
-
     func setVoiceInputEnabled(_ enabled: Bool) { settings.voiceInputEnabled = enabled }
     func setVoiceAutoSend(_ sends: Bool) { settings.voiceAutoSend = sends }
 
@@ -112,7 +110,7 @@ extension AppContainer {
             let provider: any SearchProvider = settings.searchProvider == "google" ? GoogleProvider() : DuckDuckGoProvider()
             var web = WebToolProvider.Configuration()
             web.maxPageCharacters = settings.pageCharacters
-            web.maxResults = settings.searchResults
+            // Search results are fixed at ten; the setting is no longer user-facing.
             providers.append(WebToolProvider(provider: provider, configuration: web))
         }
         if settings.fileToolsEnabled, !settings.allowedFolders.isEmpty {

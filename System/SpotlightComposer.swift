@@ -15,7 +15,6 @@ struct SpotlightComposer: NSViewRepresentable {
     var isEnabled: Bool
     var focusToken: Int
     var onSubmit: () -> Void
-    var onSendToModel: () -> Void
     var onAcceptCompletion: () -> Void
     var onDismiss: () -> Void
     var onHeightChange: (CGFloat) -> Void
@@ -50,7 +49,6 @@ struct SpotlightComposer: NSViewRepresentable {
         field.textContainer?.containerSize = NSSize(width: 0, height: CGFloat.greatestFiniteMagnitude)
         field.textContainer?.lineFragmentPadding = 0
         field.onSubmit = onSubmit
-        field.onSendToModel = onSendToModel
         field.onAcceptCompletion = onAcceptCompletion
         field.onDismiss = onDismiss
         field.completion = completion
@@ -76,7 +74,6 @@ struct SpotlightComposer: NSViewRepresentable {
         field.isEditable = isEnabled
         field.isSelectable = true
         field.onSubmit = onSubmit
-        field.onSendToModel = onSendToModel
         field.onAcceptCompletion = onAcceptCompletion
         field.onDismiss = onDismiss
         if context.coordinator.focusToken != focusToken {
@@ -124,15 +121,17 @@ struct SpotlightComposer: NSViewRepresentable {
 final class SpotlightComposerTextView: NSTextView {
     var completion = "" { didSet { needsDisplay = true } }
     var onSubmit: () -> Void = {}
-    // Option+Enter skips the Spotlight action and sends the text to the model.
-    var onSendToModel: () -> Void = {}
     var onAcceptCompletion: () -> Void = {}
     var onDismiss: () -> Void = {}
 
     override func keyDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if !hasMarkedText(), [36, 76].contains(event.keyCode), flags.contains(.option) {
+            insertNewline(nil)
+            return
+        }
         if !hasMarkedText(), [36, 76].contains(event.keyCode), !flags.contains(.shift) {
-            if flags.contains(.option) { onSendToModel() } else { onSubmit() }
+            onSubmit()
             return
         }
         if event.keyCode == 48, !completion.isEmpty {
@@ -152,14 +151,7 @@ final class SpotlightComposerTextView: NSTextView {
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-        if string.isEmpty {
-            let point = NSPoint(x: textContainerInset.width + 2, y: textContainerInset.height)
-            (String(localized: "Ask a question…") as NSString).draw(at: point, withAttributes: [
-                .font: font as Any, .foregroundColor: NSColor.placeholderTextColor,
-            ])
-            return
-        }
-        guard !completion.isEmpty, let layout = layoutManager, let container = textContainer else { return }
+        guard !string.isEmpty, !completion.isEmpty, let layout = layoutManager, let container = textContainer else { return }
         layout.ensureLayout(for: container)
         let characterIndex = (string as NSString).length
         let glyphIndex = layout.glyphIndexForCharacter(at: characterIndex)

@@ -163,7 +163,7 @@ public struct NetworkToolProvider: ToolProvider {
         request.setValue(HTTP.appUserAgent, forHTTPHeaderField: "User-Agent")
         let start = ContinuousClock.now
         do {
-            let (_, response) = try await URLSession(configuration: .ephemeral).data(for: request)
+            let (_, response) = try await NetworkSession.ephemeral().data(for: request)
             let elapsed = start.duration(to: .now)
             guard let http = response as? HTTPURLResponse else { return "error: not an HTTP response" }
             let wanted = ["server", "content-type", "location", "strict-transport-security", "cache-control", "date", "via", "x-cache"]

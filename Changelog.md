@@ -1,5 +1,7 @@
 # Changelog
+## 1.2
 
+- Bugfix
 ## 1.1
 
 - Spotlight mode with simple tools

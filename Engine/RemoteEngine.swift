@@ -313,7 +313,7 @@ actor RemoteEngine: InferenceEngine {
         let encoded = try body.map { try JSONSerialization.data(withJSONObject: $0) }
         var request = HTTPJSON.request(url, token: token, jsonBody: encoded, timeout: 15, accept: nil, userAgent: nil)
         headers?.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await NetworkSession.shared.data(for: request)
         try check(response, data: data)
         guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw RemoteError.unreachable(String(localized: "the answer is not JSON"))
@@ -329,7 +329,7 @@ actor RemoteEngine: InferenceEngine {
         var request = HTTPJSON.request(
             url, token: token, jsonBody: try JSONCoding.plainEncoder.encode(body), timeout: 120, accept: nil, userAgent: nil)
         headers?.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
-        let (bytes, response) = try await URLSession.shared.bytes(for: request)
+        let (bytes, response) = try await NetworkSession.shared.bytes(for: request)
         if let http = response as? HTTPURLResponse, http.statusCode >= 400 {
             var data = Data()
             for try await byte in bytes.prefix(4096) { data.append(byte) }

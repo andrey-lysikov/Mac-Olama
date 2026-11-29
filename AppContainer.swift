@@ -28,7 +28,7 @@ final class AppContainer {
     var apiStatus: APIStatus = .disabled
     var downloads: [ActiveDownload] = [] { didSet { persistDownloads() } }
     enum Section: Equatable {
-        case chat, cloud(CloudProvider), models, settings, about
+        case chat, cloud(CloudProvider), models, apiModels, settings, about
         var cloudProvider: CloudProvider? {
             if case .cloud(let provider) = self { return provider }
             return nil

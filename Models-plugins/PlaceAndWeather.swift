@@ -901,7 +901,7 @@ public struct WeatherToolProvider: ToolProvider {
         request.setValue("application/json, text/event-stream", forHTTPHeaderField: "Accept")
         request.setValue(HTTP.appUserAgent, forHTTPHeaderField: "User-Agent")
         request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await NetworkSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         return data
     }

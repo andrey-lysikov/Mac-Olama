@@ -85,11 +85,13 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
     }
 
     private static func lift(_ window: NSWindow?) {
-        guard let window, window.isVisible else { return }
+        guard let window else { return }
         let kind = String(describing: type(of: window))
-        guard kind.contains("ToolTip") || kind.contains("Popover") else { return }
+        guard kind.contains("ToolTip") || kind.contains("Tooltip") || kind.contains("Popover") else { return }
         let above = NSWindow.Level.screenSaver.rawValue + 1
-        if window.level.rawValue < above { window.level = NSWindow.Level(rawValue: above) }
+        guard window.level.rawValue < above else { return }
+        window.level = NSWindow.Level(rawValue: above)
+        if window.isVisible { window.orderFrontRegardless() }
     }
 
     private func makePanel() {
@@ -374,10 +376,12 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     var heightLimit: CGFloat = 480
     private(set) var chat: Chat? {
         didSet {
+            if chat?.id != oldValue?.id { compactionSuggestionChatID = nil }
             container.panelChatID = chat?.id
             stream.display(chatID: chat?.id)
         }
     }
+    private(set) var compactionSuggestionChatID: UUID?
     private(set) var transcriptToken = 0
     private var storeTask: Task<Void, Never>?
     private var spotlightTask: Task<Void, Never>?
@@ -405,6 +409,12 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     private(set) var isLoadingChat = false
     var contextLimit: Int? { activeModel.flatMap { container.contextTokens(for: $0) } }
     var contextUsed: Int { stream.contextUsed(chat: chat, model: activeModel) }
+    private var shouldSuggestCompaction: Bool {
+        guard let chat, let contextLimit, !messages.isEmpty, !isGenerating,
+            !container.settings.compactionPromptDisabled(for: chat.id)
+        else { return false }
+        return contextUsed * 5 >= contextLimit * 2
+    }
     var engineState: EngineState { container.engineState }
 
     init(container: AppContainer) {
@@ -774,13 +784,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         isLoadingChat = true
         defer { isLoadingChat = false }
         do {
-            var chat = try await container.conversation.activeChat(origin: .panel)
-            // The active chat may not fit the model it will run with (e.g. the small-context
-            // model was chosen in another chat, then that chat was deleted): start a fresh chat.
-            let model = chat.modelID.flatMap { id in container.models.first { $0.id == id } } ?? container.activeModel
-            if let model, await !container.chatFits(chat, in: model) {
-                chat = try await container.conversation.newChat(origin: .panel)
-            }
+            let chat = try await container.chatForOpening(origin: .panel)
             self.chat = chat
             container.setActiveChat(chat.id)
             stream.setMessages(try await container.chatStore.messages(chatID: chat.id))
@@ -802,18 +806,36 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         }
     }
 
-    func compact() {
+    func compact() { compact(sendAfter: false) }
+
+    private func compact(sendAfter: Bool) {
         guard let chat, !isGenerating, !compacting else { return }
         compacting = true
         Task {
-            defer { compacting = false }
+            var succeeded = false
             do {
                 try await container.conversation.compact(chatID: chat.id)
                 await loadActiveChat()
+                succeeded = true
             } catch {
                 stream.errorMessage = ConversationService.describe(error)
             }
+            compacting = false
+            if sendAfter, succeeded { sendNow() }
         }
+    }
+
+    func compactSuggestedChat() {
+        guard compactionSuggestionChatID != nil, !isGenerating, !compacting else { return }
+        compactionSuggestionChatID = nil
+        compact(sendAfter: true)
+    }
+
+    func dismissCompactionSuggestion(permanently: Bool = false) {
+        guard let chatID = compactionSuggestionChatID else { return }
+        if permanently { container.settings.setCompactionPromptDisabled(true, for: chatID) }
+        compactionSuggestionChatID = nil
+        sendNow()
     }
 
     func retryFailed() {
@@ -836,24 +858,19 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             stream.errorMessage = String(localized: "No model selected. Download one from the menu.")
             return
         }
+        if shouldSuggestCompaction {
+            compactionSuggestionChatID = chat?.id
+            return
+        }
+        sendNow()
+    }
+
+    private func sendNow() {
+        guard !quotaBlocked, !compacting, container.activeModel != nil else { return }
         stream.send(chatID: chat?.id)
         spotlightDismissedInput = nil
         refreshSpotlight()
         transcriptToken += 1
-    }
-
-    // Option+Enter: bypass the Spotlight action and ask the model directly.
-    func sendToModel() {
-        guard !quotaBlocked, !compacting else { return }
-        guard container.activeModel != nil else {
-            stream.errorMessage = String(localized: "No model selected. Download one from the menu.")
-            return
-        }
-        // Silence the Spotlight result for exactly this input, so the send below
-        // is not intercepted by it again.
-        spotlightDismissedInput = input
-        refreshSpotlight()
-        send()
     }
 
     // Store sync (the reply may have finished while the panel was closed)

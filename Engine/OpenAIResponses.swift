@@ -98,7 +98,7 @@ enum OpenAIResponses {
         endpoint.headers?.forEach { urlRequest.setValue($0.value, forHTTPHeaderField: $0.key) }
         urlRequest.httpBody = try JSONCoding.plainEncoder.encode(body)
 
-        let (bytes, response) = try await URLSession.shared.bytes(for: urlRequest)
+        let (bytes, response) = try await NetworkSession.shared.bytes(for: urlRequest)
         if let http = response as? HTTPURLResponse, http.statusCode >= 400 {
             var data = Data()
             for try await byte in bytes.prefix(8192) { data.append(byte) }

@@ -1,3 +1,4 @@
+
 //  Copyright © AndreyLysikov
 //  SPDX-License-Identifier: Apache-2.0
 
@@ -23,6 +24,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
             container.windowChatID = selectedChatID
             stream.display(chatID: selectedChatID)
             guard selectedChatID != oldValue else { return }
+            compactionSuggestionChatID = nil
             // The chat open here is the one the panel opens too: one chat for both.
             if let selectedChatID { container.setActiveChat(selectedChatID) }
             Task { await loadMessages() }
@@ -64,6 +66,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     var quotaBlocked: Bool { activeModel.map { container.isQuotaExhausted($0) } ?? false }
     private(set) var compacting = false
+    private(set) var compactionSuggestionChatID: UUID?
 
     init(container: AppContainer) {
         self.container = container
@@ -76,7 +79,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
             await reload()
             await refreshGeneratingChats()
             // Opened from "Model Library…": stay on the models section instead of auto-selecting a chat.
-            if selectedChatID == nil, container.section == .chat { selectedChatID = container.settings.activeChatID ?? chats.first?.id }
+            if selectedChatID == nil, container.section == .chat { await openActiveChat() }
         }
     }
 
@@ -197,9 +200,16 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     }
 
     private func followActiveChat() async {
-        guard container.section == .chat, let id = container.settings.activeChatID, id != selectedChatID else { return }
-        if !chats.contains(where: { $0.id == id }) { await reload() }
-        if chats.contains(where: { $0.id == id }) { selectedChatID = id }
+        guard container.section == .chat else { return }
+        await openActiveChat()
+    }
+
+    private func openActiveChat() async {
+        let id = container.settings.activeChatID ?? chats.first?.id
+        guard let chat = try? await container.chatForOpening(origin: .window, chatID: id) else { return }
+        if !chats.contains(where: { $0.id == chat.id }) { await reload() }
+        selectedChatID = chat.id
+        container.setActiveChat(chat.id)
     }
 
     private func observe() {
@@ -207,11 +217,29 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
             onChats: { [weak self] in await self?.reload() },
             onMessages: { [weak self] chatID in
                 await self?.refreshGeneratingChats()
+                guard let self else { return }
                 // Follow replies written elsewhere through the store.
-                guard let self, chatID == self.selectedChatID, !self.streamsHere else { return }
-                await self.loadMessagesThrottled()
+                if chatID == self.selectedChatID, !self.streamsHere {
+                    await self.loadMessagesThrottled()
+                }
+                // The chat list updates twice per exchange: when the question lands and when
+                // the reply ends. Intermediate partial writes (several per second while two
+                // models generate) would only stall the sidebar, so they are skipped.
+                let generating = await self.container.conversation.generatingChatIDs
+                if generating.contains(chatID) {
+                    if !self.reloadedOnQuestion.contains(chatID) {
+                        self.reloadedOnQuestion.insert(chatID)
+                        await self.reload()
+                    }
+                } else {
+                    self.reloadedOnQuestion.remove(chatID)
+                    await self.reload()
+                }
             })
     }
+
+    // Chats whose list reload for the current question already happened.
+    @ObservationIgnored private var reloadedOnQuestion: Set<UUID> = []
 
     private(set) var generatingChatIDs: Set<UUID> = []
     @ObservationIgnored private var generatingPoll: Task<Void, Never>?
@@ -298,13 +326,35 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     var contextLimit: Int? { activeModel.flatMap { container.contextTokens(for: $0) } }
 
     var contextUsed: Int { stream.contextUsed(chat: selectedChat, model: activeModel) }
+    private var shouldSuggestCompaction: Bool {
+        guard let selectedChatID, let contextLimit, !messages.isEmpty, !isGenerating,
+            !container.settings.compactionPromptDisabled(for: selectedChatID)
+        else { return false }
+        return contextUsed * 5 >= contextLimit * 2
+    }
 
     // Messages
 
     func send() {
         guard !quotaBlocked, !compacting else { return }
+        if shouldSuggestCompaction {
+            compactionSuggestionChatID = selectedChatID
+            return
+        }
+        sendNow()
+    }
+
+    private func sendNow() {
+        guard !quotaBlocked, !compacting else { return }
         stream.send(chatID: selectedChatID, surfaceBusy: remoteGenerating)
         transcriptToken += 1
+    }
+
+    func dismissCompactionSuggestion(permanently: Bool = false) {
+        guard let chatID = compactionSuggestionChatID else { return }
+        if permanently { container.settings.setCompactionPromptDisabled(true, for: chatID) }
+        compactionSuggestionChatID = nil
+        sendNow()
     }
 
     var queuedHere: [QueuedQuestion] { queuedQuestions.filter { $0.chatID == selectedChatID } }
@@ -316,18 +366,29 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         transcriptToken += 1
     }
 
-    func compact() {
+    func compact() { compact(sendAfter: false) }
+
+    private func compact(sendAfter: Bool) {
         guard let chatID = selectedChatID, !isGenerating, !compacting else { return }
         compacting = true
         Task {
-            defer { compacting = false }
+            var succeeded = false
             do {
                 try await container.conversation.compact(chatID: chatID)
                 await loadMessages()
+                succeeded = true
             } catch {
                 stream.errorMessage = ConversationService.describe(error)
             }
+            compacting = false
+            if sendAfter, succeeded { sendNow() }
         }
+    }
+
+    func compactSuggestedChat() {
+        guard compactionSuggestionChatID != nil, !isGenerating, !compacting else { return }
+        compactionSuggestionChatID = nil
+        compact(sendAfter: true)
     }
 
     func retryFailed() {
@@ -465,9 +526,12 @@ private struct Spinner: View {
 private struct ChatsSplitView: View {
     @Bindable var viewModel: ChatsViewModel
     @Environment(AppContainer.self) private var container
-    @FocusState private var composerFocused: Bool
+    @State private var composerHeight: CGFloat = 24
     @State private var models: DownloadViewModel?
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
+    /// Height of the title bar with the toolbar, measured on the window. The default is the usual one, so the
+    /// plate under the title exists from the first frame rather than after the first measurement.
+    @State private var toolbarHeight: CGFloat = 52
     @State private var previewedImage: ConversationStreamCoordinator.PendingImage?
     @State private var previewedDocument: DocumentInput?
 
@@ -481,6 +545,8 @@ private struct ChatsSplitView: View {
                 .background(
                     SidebarWidthKeeper(
                         initial: min(max(CGFloat(container.settings.sidebarWidth), 150), 420),
+                        // Only the chat may hide the sidebar: the other sections are navigated through it.
+                        canCollapse: container.section == .chat,
                         save: { width in
                             if Double(width) != container.settings.sidebarWidth { container.settings.sidebarWidth = Double(width) }
                         }))
@@ -511,19 +577,63 @@ private struct ChatsSplitView: View {
             viewModel.selectedChatID = id
             container.requestedWindowChatID = nil
         }
-        // Window title: chat title or section name.
-        .onChange(of: windowTitle, initial: true) { _, title in WindowManager.shared.window(.chats)?.title = title }
-        // Leaving the chat section clears the chat selection.
-        .onChange(of: container.section) { _, section in if section != .chat { viewModel.selectedChatID = nil } }
+        // No toggle button outside the chat: the sidebar is how the other sections are reached.
+        .toolbar(removing: container.section == .chat ? nil : .sidebarToggle)
+        // Leaving the chat section clears the chat selection and brings the sidebar back.
+        .onChange(of: container.section, initial: true) { _, section in
+            if section != .chat {
+                viewModel.selectedChatID = nil
+                columnVisibility = .all
+            }
+            updateWindowChrome(section)
+        }
+        // Dragging the divider or the menu command must not hide it outside the chat either.
+        .onChange(of: columnVisibility) { _, visibility in
+            if container.section != .chat, visibility != .all { columnVisibility = .all }
+        }
         .onChange(of: viewModel.focusToken) { _, _ in
-            composerFocused = true
             FieldCaret.moveToEnd()
         }
         .focusOnNewAttachment(count: viewModel.pendingImages.count + viewModel.pendingDocuments.count) {
-            composerFocused = true
+            viewModel.focusComposer()
             FieldCaret.moveToEnd()
         }
         .frame(minWidth: 560, minHeight: 400)
+        // At the first `onChange` the window may not exist yet, and the system title would show up
+        // beside ours; this applies the chrome the moment the view gets its window.
+        .background(WindowReader { window in
+            applyWindowChrome(to: window)
+            measureToolbar(of: window)
+        })
+    }
+
+    private func updateWindowChrome(_ section: AppContainer.Section) {
+        applyWindowChrome(to: WindowManager.shared.window(.chats))
+    }
+
+    /// The toolbar's height from the window itself: SwiftUI's own safe area inset for it arrives late
+    /// and, until something forces a layout (a mouse move), reads as zero.
+    private func measureToolbar(of window: NSWindow) {
+        guard let content = window.contentView else { return }
+        let height = (content.frame.maxY - window.contentLayoutRect.maxY).rounded()
+        guard height >= 0, height != toolbarHeight else { return }
+        // Not during a view update: this runs from `updateNSView`.
+        DispatchQueue.main.async { toolbarHeight = height }
+    }
+
+    private func applyWindowChrome(to window: NSWindow?) {
+        guard let window else { return }
+        if !window.title.isEmpty { window.title = "" }
+        if !window.subtitle.isEmpty { window.subtitle = "" }
+        if window.titleVisibility != .hidden { window.titleVisibility = .hidden }
+        window.titlebarAppearsTransparent = false
+        window.titlebarSeparatorStyle = .automatic
+        // The sidebar can be hidden in the chat section only.
+        let canHideSidebar = container.section == .chat
+        for item in window.toolbar?.items ?? [] where item.action == #selector(NSSplitViewController.toggleSidebar(_:)) {
+            item.isHidden = !canHideSidebar
+            item.isEnabled = canHideSidebar
+        }
     }
 
     private var detailColumn: some View {
@@ -533,29 +643,100 @@ private struct ChatsSplitView: View {
             case .cloud(let provider): CloudSectionView(provider: provider)
             case .models:
                 if let models {
-                    ModelLibraryHeader(viewModel: models).padding(.horizontal, 12).padding(.vertical, 8)
+                    ModelLibraryHeader(viewModel: models, hubs: [.huggingFace, .modelScope, .link])
+                        .padding(14).glassCard(radius: 18)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                        .onAppear { if models.hub == .api { models.hub = .huggingFace } }
                     ModelLibraryView(viewModel: models)
+                }
+            case .apiModels:
+                if let models {
+                    // Connection form on top (name, link, token), the connected list below.
+                    APIConnectionForm(viewModel: models)
+                        .padding(14).glassCard(radius: 18)
+                        .padding(.horizontal, 16).padding(.vertical, 8)
+                    ModelLibraryView(viewModel: models, apiOnly: true)
                 }
             case .settings: SettingsSectionView()
             case .about: AboutSectionView()
             case .chat: detail
             }
         }
-        // Content column extends to the window's top edge, no toolbar strip.
-        .ignoresSafeArea(.container, edges: .top)
         .background(Color(nsColor: .textBackgroundColor))
+        // The same plate as in the chat, for the other sections: their scroll views are in other files
+        // and have glass cards, so it is drawn over them rather than as a mask on them.
+        .overlay {
+            if container.section != .chat { TitleBarPlate(height: toolbarHeight) }
+        }
+        .toolbar {
+            // On macOS 26 the toolbar wraps every item in a glass capsule; the title is not a button.
+            ToolbarItem(placement: .navigation) { windowTitleContent }
+                .sharedBackgroundVisibility(.hidden)
+        }
+        .toolbarBackgroundVisibility(.visible, for: .windowToolbar)
+        // The system title is replaced by `windowTitleContent`; SwiftUI must not bring it back.
         .toolbar(removing: .title)
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .scrollEdgeEffectHidden(true, for: .top)
+    }
+
+    /// The section's icon and name; in the chat, the chat's name and the start of its last answer.
+    private var windowTitleContent: some View {
+        HStack(spacing: 8) {
+            windowTitleIcon
+                // One slot for every icon: SF Symbols differ in width, so the text always starts at the same x.
+                .frame(width: 22, height: 22)
+            // The subtitle sits in the same column as the title, so it lines up without magic paddings.
+            VStack(alignment: .leading, spacing: 0) {
+                Text(windowTitle)
+                    .font(.headline)
+                    .lineLimit(1)
+                if !windowSubtitle.isEmpty {
+                    Text(windowSubtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .frame(maxWidth: 560, alignment: .leading)
+        .padding(.leading, 12)
+    }
+
+    @ViewBuilder
+    private var windowTitleIcon: some View {
+        if let provider = container.section.cloudProvider,
+            let image = ModelIcons.shared.providerImage(provider, size: 20)
+        {
+            Image(nsImage: image).resizable().interpolation(.high).scaledToFit().frame(width: 20, height: 20)
+        } else {
+            Image(systemName: windowSymbol)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+        }
+    }
+
+    private var windowSymbol: String {
+        if container.section.cloudProvider != nil { return "cloud" }
+        if container.section == .models { return "cpu" }
+        if container.section == .apiModels { return "network" }
+        if container.section == .settings { return "gearshape" }
+        if container.section == .about { return "info.circle" }
+        return "bubble.left.and.bubble.right"
     }
 
     private var windowTitle: String {
         if let provider = container.section.cloudProvider { return provider.title }
         if container.section == .models { return String(localized: "Local Models") }
+        if container.section == .apiModels { return String(localized: "Connect by API") }
         if container.section == .settings { return String(localized: "Settings") }
         if container.section == .about { return String(localized: "About") }
         return viewModel.selectedChat.map { $0.title.isEmpty ? String(localized: "Untitled chat") : $0.title }
             ?? String(localized: "New Chat")
+    }
+
+    private var windowSubtitle: String {
+        guard container.section == .chat, let id = viewModel.selectedChatID else { return "" }
+        return viewModel.answerStarts[id] ?? ""
     }
 
     // Sidebar
@@ -654,11 +835,12 @@ private struct ChatsSplitView: View {
     private var modelsEntry: some View {
         // Sources the user can actually work with: signed-in clouds and installed local models.
         let connectedProviders = CloudProvider.allCases.filter { container.cloudStore(for: $0).isSignedIn }
-        let hasLocal = container.models.contains { !$0.source.isCloud }
-        let anyConnected = !connectedProviders.isEmpty || hasLocal
+        let hasLocal = container.models.contains { !$0.source.isCloud && $0.source != .remote }
+        let hasAPI = container.models.contains { $0.source == .remote }
+        let anyConnected = !connectedProviders.isEmpty || hasLocal || hasAPI
         // With nothing connected the full list is the only way in, so it always shows.
         let expanded = container.settings.sidebarModelsExpanded || !anyConnected || chosenModelSectionIsHidden(
-            connectedProviders: connectedProviders, hasLocal: hasLocal)
+            connectedProviders: connectedProviders, hasLocal: hasLocal, hasAPI: hasAPI)
         return VStack(spacing: 2) {
             modelsDivider(expandable: anyConnected, expanded: expanded)
             if expanded {
@@ -666,12 +848,16 @@ private struct ChatsSplitView: View {
                     sectionEntry(.cloud(provider), title: provider.title, provider: provider)
                 }
                 sectionEntry(.models, title: String(localized: "Local LLMs"), symbol: "cpu")
+                sectionEntry(.apiModels, title: String(localized: "Connect by API"), symbol: "network")
             } else {
                 ForEach(connectedProviders) { provider in
                     sectionEntry(.cloud(provider), title: provider.title, provider: provider)
                 }
                 if hasLocal {
                     sectionEntry(.models, title: String(localized: "Local LLMs"), symbol: "cpu")
+                }
+                if hasAPI {
+                    sectionEntry(.apiModels, title: String(localized: "Connect by API"), symbol: "network")
                 }
             }
             Divider().padding(.vertical, 6)
@@ -682,10 +868,11 @@ private struct ChatsSplitView: View {
     }
 
     // The chosen section is not listed while the block is folded: unfold so the selection stays visible.
-    private func chosenModelSectionIsHidden(connectedProviders: [CloudProvider], hasLocal: Bool) -> Bool {
+    private func chosenModelSectionIsHidden(connectedProviders: [CloudProvider], hasLocal: Bool, hasAPI: Bool) -> Bool {
         switch container.section {
         case .cloud(let provider): !connectedProviders.contains(provider)
         case .models: !hasLocal
+        case .apiModels: !hasAPI
         default: false
         }
     }
@@ -782,7 +969,6 @@ private struct ChatsSplitView: View {
     // Detail: centered column, user bubbles on the right, plain assistant text, rounded composer
 
     private var detail: some View {
-        // The chat title is the window title, not a transcript line.
         VStack(alignment: .leading, spacing: 0) {
             if viewModel.isLoadingChat {
                 Text(String(localized: "Loading…"))
@@ -797,6 +983,13 @@ private struct ChatsSplitView: View {
             if !viewModel.queuedHere.isEmpty {
                 QueuedQuestionsView(questions: viewModel.queuedHere, onRemove: viewModel.removeQueued)
                     .padding(.horizontal, 16).padding(.bottom, 8)
+            }
+            if viewModel.compactionSuggestionChatID != nil {
+                CompactionSuggestionView(
+                    onCompact: viewModel.compactSuggestedChat,
+                    onDismiss: { viewModel.dismissCompactionSuggestion() },
+                    onDisable: { viewModel.dismissCompactionSuggestion(permanently: true) })
+                    .padding(.horizontal, 16).padding(.top, 8)
             }
             composer
         }
@@ -851,6 +1044,8 @@ private struct ChatsSplitView: View {
             DispatchQueue.main.async { proxy.scrollTo(anchor, anchor: .top) }
         }
         .onChange(of: viewModel.selectedChatID) { _, _ in historyLimit = 40 }
+        // A flat plate under the title: text scrolling up under it all but disappears.
+        .titleBarPlateMask(height: toolbarHeight)
         }
         .onAppear { rebuildDerived() }
         .onChange(of: viewModel.messages) { _, _ in rebuildDerived() }
@@ -894,20 +1089,19 @@ private struct ChatsSplitView: View {
                     Image(systemName: "paperclip")
                 }
                 .buttonStyle(.plain).font(.system(size: 14)).foregroundStyle(.secondary)
-                TextField(String(localized: "Ask a question…"), text: $viewModel.input, axis: .vertical)
-                    .textFieldStyle(.plain)
-                    // Follows ⌘+ / ⌘−, slightly smaller than the transcript as before (12 at the base 13).
-                    .font(.system(size: max(container.settings.chatFontSize - 1, 8), weight: .regular))
-                    .lineLimit(1...6)
-                    .padding(.horizontal, 10).padding(.vertical, 8)
-                    .focused($composerFocused)
-                    .disabled(viewModel.quotaBlocked)
-                    .onSubmit { viewModel.send() }
-                    .onKeyPress(.return, phases: .down) { press in
-                        if press.modifiers.contains(.shift) { return .ignored }
-                        viewModel.send()
-                        return .handled
-                    }
+                SpotlightComposer(
+                    text: $viewModel.input,
+                    completion: "",
+                    fontSize: max(container.settings.chatFontSize - 1, 8),
+                    isEnabled: !viewModel.quotaBlocked,
+                    focusToken: viewModel.focusToken,
+                    onSubmit: viewModel.send,
+                    onAcceptCompletion: {},
+                    onDismiss: {},
+                    onHeightChange: { composerHeight = $0 }
+                )
+                .frame(height: composerHeight)
+                .padding(.horizontal, 8).padding(.vertical, 8)
                 HStack(spacing: 12) {
                     modelPicker
                     ContextPermissionControl(
@@ -922,7 +1116,8 @@ private struct ChatsSplitView: View {
                             guard let chatID = viewModel.selectedChatID else { return }
                             container.setPermissionMode(mode, for: chatID)
                         },
-                        onCompact: viewModel.compact)
+                        onCompact: viewModel.compact,
+                        totals: .init(messages: viewModel.messages))
                 }
                 .buttonStyle(.plain)
                 .font(.system(size: 16))
@@ -1192,21 +1387,117 @@ struct ChatMessageView: View {
     }
 }
 
+// TitleBarPlateMask
+
+/// A flat plate under the title bar: the scroll view's content is nearly hidden over the toolbar's height,
+/// so the window background shows through, and is fully visible below it. No gradient.
+/// A mask is part of what the scroll view itself draws, unlike an overlay, which is a separate layer
+/// that can end up beneath the scroll view's AppKit content until something redraws it.
+private struct TitleBarPlateMask: ViewModifier {
+    /// The title bar with the toolbar, measured on the window.
+    let height: CGFloat
+    /// How much of the content still shows through the plate: 0 is fully opaque, 1 is no plate at all.
+    var transparency: CGFloat = 0.08
+
+    func body(content: Content) -> some View {
+        content.mask {
+            // From the very top of the window, whether or not the scroll view's own frame starts below the toolbar.
+            VStack(spacing: 0) {
+                Color.black.opacity(transparency).frame(height: height)
+                Color.black
+            }
+            .ignoresSafeArea(.container, edges: .top)
+        }
+    }
+}
+
+extension View {
+    fileprivate func titleBarPlateMask(height: CGFloat) -> some View { modifier(TitleBarPlateMask(height: height)) }
+}
+
+/// The same flat plate as `TitleBarPlateMask`, drawn over the content instead of cut out of it,
+/// for screens whose scroll views cannot be reached from here.
+private struct TitleBarPlate: View {
+    /// The title bar with the toolbar, measured on the window.
+    let height: CGFloat
+    /// How much of the content still shows through the plate: 0 is fully opaque.
+    var transparency: CGFloat = 0.08
+
+    var body: some View {
+        // From the very top of the window; the spacer makes the stack fill the extended area.
+        VStack(spacing: 0) {
+            Color(nsColor: .textBackgroundColor)
+                .opacity(1 - transparency)
+                .frame(height: height)
+            Spacer(minLength: 0)
+        }
+        .ignoresSafeArea(.container, edges: .top)
+        .allowsHitTesting(false)
+    }
+}
+
+// WindowReader
+
+/// Hands over the view's window as soon as it has one, after every SwiftUI update, and whenever the window's
+/// content area changes (the toolbar is installed after the window shows), so title bar settings survive
+/// SwiftUI resetting them and the toolbar's height is always known.
+private struct WindowReader: NSViewRepresentable {
+    let onWindow: (NSWindow) -> Void
+
+    func makeNSView(context: Context) -> ReaderView { ReaderView() }
+
+    func updateNSView(_ view: ReaderView, context: Context) {
+        view.onWindow = onWindow
+        if let window = view.window { onWindow(window) }
+    }
+
+    final class ReaderView: NSView {
+        var onWindow: ((NSWindow) -> Void)?
+        private var layoutObservation: NSKeyValueObservation?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            layoutObservation = nil
+            guard let window else { return }
+            // Everything above the content layout rect is the title bar and the toolbar.
+            layoutObservation = window.observe(\.contentLayoutRect) { [weak self] window, _ in
+                MainActor.assumeIsolated { self?.onWindow?(window) }
+            }
+            // After the window has finished setting itself up.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let window = self.window else { return }
+                self.onWindow?(window)
+            }
+        }
+    }
+}
+
 // SidebarWidthKeeper
 
 private struct SidebarWidthKeeper: NSViewRepresentable {
     let initial: CGFloat
+    /// Whether the sidebar may be collapsed (by the divider, the toggle button or the menu).
+    var canCollapse = true
     let save: (CGFloat) -> Void
 
-    func makeNSView(context: Context) -> KeeperView { KeeperView(initial: initial, save: save) }
+    func makeNSView(context: Context) -> KeeperView {
+        let view = KeeperView(initial: initial, save: save)
+        view.canCollapse = canCollapse
+        return view
+    }
 
-    func updateNSView(_ view: KeeperView, context: Context) { view.save = save }
+    func updateNSView(_ view: KeeperView, context: Context) {
+        view.save = save
+        view.canCollapse = canCollapse
+    }
 
     final class KeeperView: NSView {
         private let initial: CGFloat
         var save: (CGFloat) -> Void
+        var canCollapse = true { didSet { applyCollapsing() } }
         private weak var splitView: NSSplitView?
         private var observer: Any?
+        private var cursorArea: NSTrackingArea?
         private var pendingSave: Task<Void, Never>?
 
         init(initial: CGFloat, save: @escaping (CGFloat) -> Void) {
@@ -1221,7 +1512,9 @@ private struct SidebarWidthKeeper: NSViewRepresentable {
             super.viewDidMoveToWindow()
             guard window != nil else {
                 if let observer { NotificationCenter.default.removeObserver(observer) }
+                if let cursorArea { splitView?.removeTrackingArea(cursorArea) }
                 observer = nil
+                cursorArea = nil
                 return
             }
             guard splitView == nil else { return }
@@ -1232,15 +1525,16 @@ private struct SidebarWidthKeeper: NSViewRepresentable {
         private func attach() {
             guard splitView == nil, let split = findSplitView() else { return }
             splitView = split
+            applyCollapsing()
             split.setPosition(initial, ofDividerAt: 0)
             // Added after restore so the initial width is not saved.
             observer = NotificationCenter.default.addObserver(
                 forName: NSSplitView.didResizeSubviewsNotification, object: split, queue: .main
             ) { [weak self] _ in
                 MainActor.assumeIsolated {
-                    guard let self, let split = self.splitView, let sidebar = split.arrangedSubviews.first,
-                        !split.isSubviewCollapsed(sidebar)
-                    else { return }
+                    guard let self, let split = self.splitView else { return }
+                    self.updateCursorTracking()
+                    guard let sidebar = split.arrangedSubviews.first, !split.isSubviewCollapsed(sidebar) else { return }
                     let width = sidebar.frame.width.rounded()
                     guard (250...420).contains(width) else { return }
                     // Saved once the drag settles: every write wakes all the settings' observers.
@@ -1252,6 +1546,30 @@ private struct SidebarWidthKeeper: NSViewRepresentable {
                     }
                 }
             }
+            updateCursorTracking()
+        }
+
+        private func applyCollapsing() {
+            // The sidebar is the first item of the split view controller SwiftUI builds for NavigationSplitView.
+            guard let controller = splitView?.delegate as? NSSplitViewController,
+                let sidebar = controller.splitViewItems.first, sidebar.canCollapse != canCollapse
+            else { return }
+            sidebar.canCollapse = canCollapse
+        }
+
+        private func updateCursorTracking() {
+            guard let splitView else { return }
+            if let cursorArea { splitView.removeTrackingArea(cursorArea) }
+            let x = splitView.arrangedSubviews.first?.frame.maxX ?? 0
+            let rect = NSRect(x: x - 3, y: 0, width: splitView.dividerThickness + 6, height: splitView.bounds.height)
+            let area = NSTrackingArea(
+                rect: rect, options: [.cursorUpdate, .activeAlways], owner: self, userInfo: nil)
+            splitView.addTrackingArea(area)
+            cursorArea = area
+        }
+
+        override func cursorUpdate(with event: NSEvent) {
+            NSCursor.resizeLeftRight.set()
         }
 
         private func findSplitView() -> NSSplitView? {

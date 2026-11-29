@@ -128,6 +128,20 @@ extension AppContainer {
         return used <= limit
     }
 
+    func chatForOpening(origin: ChatOrigin, chatID: UUID? = nil) async throws -> Chat {
+        let chat: Chat
+        if let chatID, let stored = try await chatStore.chat(id: chatID) {
+            chat = stored
+        } else {
+            chat = try await conversation.activeChat(origin: origin)
+        }
+        let model = activeModel ?? chat.modelID.flatMap { id in models.first { $0.id == id } }
+        if let model, await !chatFits(chat, in: model) {
+            return try await conversation.newChat(origin: origin, modelID: model.id)
+        }
+        return chat
+    }
+
     func setActiveModel(_ model: ModelDescriptor?) {
         settings.activeModelID = model?.id
         Task { await conversation.setActiveModel(id: model?.id) }

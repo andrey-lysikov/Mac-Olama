@@ -117,6 +117,7 @@
 				DocumentExtractor.swift,
 				GlobalHotkey.swift,
 				HTMLDocument.swift,
+				NetworkSession.swift,
 				Settings.swift,
 				SettingsSection.swift,
 				SpotlightComposer.swift,

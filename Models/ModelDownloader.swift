@@ -45,14 +45,9 @@ public actor ModelDownloader {
     private let paths: AppPaths
     private let options: Options
     private let session: URLSession
-    private let throttle = DownloadThrottle()
     private var maxConcurrentFiles = 2
     private var activeTasks: [String: (id: UUID, task: Task<Void, Never>)] = [:]
     private var draining: [String: Task<Void, Never>] = [:]
-
-    public func setSpeedLimit(bytesPerSecond: Int64) async {
-        await throttle.setLimit(bytesPerSecond)
-    }
 
     public func setMaxConcurrentFiles(_ count: Int) {
         maxConcurrentFiles = min(max(count, 1), 4)
@@ -60,7 +55,7 @@ public actor ModelDownloader {
 
     public init(
         client: HubClient, modelScope: ModelScopeClient = .init(), paths: AppPaths, options: Options = .init(),
-        session: URLSession = .shared
+        session: URLSession = NetworkSession.shared
     ) {
         self.client = client
         self.modelScope = modelScope
@@ -272,7 +267,6 @@ public actor ModelDownloader {
                 received += Int64(chunk.count)
                 reporter.received(path, total: received, delta: chunk.count)
                 bridge.consumed(chunk.count)
-                await throttle.consume(chunk.count)
                 try Task.checkCancellation()
             }
             // A cancelled iterator ends with nil, not a throw: report "cancelled", not "incomplete".
@@ -442,35 +436,6 @@ enum ChunkedResponse {
             deliver(.failure(error ?? URLError(.badServerResponse)))
             if let error { continuation.finish(throwing: error) } else { continuation.finish() }
         }
-    }
-}
-
-actor DownloadThrottle {
-    private var limit: Int64 = 0
-    private var available = 0.0
-    private var last = ContinuousClock.now
-
-    func setLimit(_ bytesPerSecond: Int64) {
-        limit = max(0, bytesPerSecond)
-        available = 0  // fresh start, no debt or burst
-        last = .now
-    }
-
-    func consume(_ bytes: Int) async {
-        guard limit > 0 else { return }
-        refill()
-        available -= Double(bytes)
-        // Re-check the limit each turn: switching to unlimited mid-wait must release the waiters.
-        while available < 0, limit > 0, !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(min(-available / Double(limit), 0.5)))
-            refill()
-        }
-    }
-
-    private func refill() {
-        let now = ContinuousClock.now
-        available = min(Double(limit), available + Double(limit) * last.duration(to: now).seconds)
-        last = now
     }
 }
 

@@ -13,7 +13,7 @@ public struct FileToolProvider: ToolProvider {
     public struct Configuration: Sendable {
         public var allowedFolders: [URL]
         public var maxFileCharacters = 20_000
-        public var maxWrittenCharacters = 200_000
+        public var maxWrittenCharacters = 500_000
         public var maxRecognizedPages = 10
         public var confirmation: (any ToolConfirmation)?
         public var maxResults = 25
@@ -78,9 +78,9 @@ public struct FileToolProvider: ToolProvider {
             ToolSpec(
                 name: "read_file",
                 description:
-                    "Read a text file from the user's allowed folders (\(folders)). Returns up to \(configuration.maxFileCharacters) characters.",
+                    "Read a text file from the user's allowed folders (\(folders)). Returns up to \(configuration.maxFileCharacters) characters; pass offset to continue reading past that point.",
                 parametersJSONSchema:
-                    #"{"type":"object","properties":{"path":{"type":"string","description":"Absolute path or path relative to an allowed folder"}},"required":["path"]}"#
+                    #"{"type":"object","properties":{"path":{"type":"string","description":"Absolute path or path relative to an allowed folder"},"offset":{"type":"integer","description":"Character to start from, for reading past the first chunk"}},"required":["path"]}"#
             ),
             ToolSpec(
                 name: "search_files",
@@ -99,7 +99,7 @@ public struct FileToolProvider: ToolProvider {
             ToolSpec(
                 name: "write_file",
                 description:
-                    "Write a text file inside the allowed folders (\(folders)). The user approves every write. Existing files are replaced unless append is true.",
+                    "Write a text file inside the allowed folders (\(folders)). The user approves every write. Existing files are replaced unless append is true. One call writes up to \(configuration.maxWrittenCharacters) characters; for a longer file write the first part, then call again with append true for each next part.",
                 parametersJSONSchema:
                     #"{"type":"object","properties":{"path":{"type":"string","description":"Path inside an allowed folder"},"content":{"type":"string"},"append":{"type":"boolean","description":"Append instead of replacing"}},"required":["path","content"]}"#
             ),
@@ -139,7 +139,7 @@ public struct FileToolProvider: ToolProvider {
         switch call.name {
         case "read_file":
             guard let path = args.string("path"), let url = resolve(path) else { return "error: path is outside the allowed folders" }
-            return try readFile(url)
+            return try readFile(url, offset: max(args.int("offset") ?? 0, 0))
         case "search_files":
             guard let query = args.string("query"), !query.isEmpty else { return toolFailure(missing: "query") }
             let inContents = args.bool("in_contents") ?? false
@@ -184,7 +184,7 @@ public struct FileToolProvider: ToolProvider {
         return nil
     }
 
-    func readFile(_ url: URL) throws -> String {
+    func readFile(_ url: URL, offset: Int = 0) throws -> String {
         var isDir: ObjCBool = false
         FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir)
         if isDir.boolValue {
@@ -197,7 +197,14 @@ public struct FileToolProvider: ToolProvider {
         guard let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) else {
             return "error: not a text file"
         }
-        return ToolOutput.wrap(text.clipped(to: configuration.maxFileCharacters), source: url.path)
+        // The model continues with `offset`, so a long file is read in several calls.
+        let total = text.count
+        let start = min(offset, total)
+        let from = text.index(text.startIndex, offsetBy: start)
+        let chunk = String(text[from...].prefix(configuration.maxFileCharacters))
+        let end = start + chunk.count
+        let marker = end < total ? "\n\n…[truncated: characters \(start)..<\(end) of \(total); call read_file with offset \(end) to continue]" : ""
+        return ToolOutput.wrap(chunk + marker, source: url.path)
     }
 
     func resolveForWriting(_ path: String) -> URL? {
@@ -253,7 +260,8 @@ public struct FileToolProvider: ToolProvider {
 
     func writeFile(path: String, content: String, append: Bool, chatID: UUID? = nil) async -> String {
         guard content.count <= configuration.maxWrittenCharacters else {
-            return "error: content longer than \(configuration.maxWrittenCharacters) characters"
+            return
+                "error: one call writes up to \(configuration.maxWrittenCharacters) characters; split the text and write it in parts with append true"
         }
         guard let url = resolveForWriting(path) else { return "error: path is outside the allowed folders" }
         let exists = FileManager.default.fileExists(atPath: url.path)

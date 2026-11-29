@@ -43,20 +43,48 @@ struct ContextPermissionControl: View {
         return min(max(Double(used) / Double(limit), 0), 1)
     }
 
+    private var percentage: Int { Int((fraction * 100).rounded()) }
+
     private var color: AnyShapeStyle {
         if let limit, used >= limit { return AnyShapeStyle(.red) }
         if fraction >= 0.9 { return AnyShapeStyle(.orange) }
         return AnyShapeStyle(Color.accentColor)
     }
 
+    // Totals over the chat's assistant messages, shown in the tooltip.
+    struct TokenTotals: Sendable, Equatable {
+        var read = 0, written = 0, cached = 0, requests = 0
+        var isEmpty: Bool { read == 0 && written == 0 && cached == 0 }
+
+        init() {}
+
+        init(messages: [Message]) {
+            for message in messages where message.role == .assistant {
+                guard let prompt = message.promptTokens else { continue }
+                read += prompt
+                cached += min(message.cachedTokens ?? 0, prompt)
+                written += message.outputTokens ?? message.completionTokens ?? 0
+                requests += 1
+            }
+        }
+    }
+    let totals: TokenTotals
+
     private var details: String {
         var lines = [String(localized: "Model: \(modelName)"), String(localized: "Context used: \(used.formatted()) tokens")]
         if let limit {
             lines.append(String(localized: "Context size: \(limit.formatted()) tokens"))
             lines.append(String(localized: "Context left: \(max(limit - used, 0).formatted()) tokens"))
-            lines.append(String(localized: "Filled: \(fraction.formatted(.percent.precision(.fractionLength(0))))"))
         } else {
             lines.append(String(localized: "Context size is unknown"))
+        }
+        if !totals.isEmpty {
+            let fresh = totals.read - totals.cached
+            lines.append("")
+            lines.append(String(localized: "Chat totals (\(totals.requests) requests):"))
+            lines.append(String(localized: "Read: \(ChatMessageView.compact(fresh)) tokens"))
+            lines.append(String(localized: "Written: \(ChatMessageView.compact(totals.written)) tokens"))
+            lines.append(String(localized: "From cache: \(ChatMessageView.compact(totals.cached)) tokens"))
         }
         return lines.joined(separator: "\n")
     }
@@ -73,7 +101,7 @@ struct ContextPermissionControl: View {
                             .trim(from: 0, to: fraction)
                             .stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .butt))
                             .rotationEffect(.degrees(-90))
-                            Text(verbatim: "\(Int((fraction * 100).rounded()))")
+                            Text(verbatim: percentage == 100 ? "XX" : "\(percentage)")
                             .font(.system(size: 7, weight: .medium)).monospacedDigit()
                             .frame(width: 14)
                     }
@@ -165,6 +193,33 @@ private final class ContextPermissionMenuTarget: NSObject {
     }
 
     @objc func compactChat() { onCompact() }
+}
+
+struct CompactionSuggestionView: View {
+    let onCompact: () -> Void
+    let onDismiss: () -> Void
+    let onDisable: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label(String(localized: "Context is at least 40% full. Compact it before sending?"), systemImage: "rectangle.compress.vertical")
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Button(String(localized: "Compact"), action: onCompact)
+                    .buttonStyle(.glass)
+                Button(String(localized: "Not Now"), action: onDismiss)
+                    .buttonStyle(.glass)
+                Spacer(minLength: 0)
+                Button(String(localized: "Don't Ask Again for This Chat"), action: onDisable)
+                    .buttonStyle(.glass)
+            }
+            .controlSize(.small)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(radius: 14)
+    }
 }
 
 // CopyButton

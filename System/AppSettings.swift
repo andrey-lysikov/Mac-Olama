@@ -112,10 +112,6 @@ final class AppSettings {
         get { bool(.spotlightActionsEnabled) }
         set { set(newValue, .spotlightActionsEnabled) }
     }
-    var downloadConcurrentFiles: Int {
-        get { int(.downloadConcurrentFiles, or: SettingsDefaults.downloadConcurrentFiles) }
-        set { set(newValue, .downloadConcurrentFiles) }
-    }
     var hotkeyKeyCode: Int {
         get { int(.hotkeyKeyCode) }
         set { set(newValue, .hotkeyKeyCode) }
@@ -269,6 +265,20 @@ final class AppSettings {
     var chatPermissionModes: [String: String] {
         get { dictionary(.chatPermissionModes) }
         set { set(newValue, .chatPermissionModes) }
+    }
+    var compactionPromptOptOuts: [String] {
+        get { stringArray(.compactionPromptOptOuts) }
+        set { set(newValue, .compactionPromptOptOuts) }
+    }
+
+    func compactionPromptDisabled(for chatID: UUID) -> Bool {
+        compactionPromptOptOuts.contains(chatID.uuidString)
+    }
+
+    func setCompactionPromptDisabled(_ disabled: Bool, for chatID: UUID) {
+        var ids = Set(compactionPromptOptOuts)
+        if disabled { ids.insert(chatID.uuidString) } else { ids.remove(chatID.uuidString) }
+        compactionPromptOptOuts = ids.sorted()
     }
 
     func permissionMode(for chatID: UUID) -> PermissionMode {

@@ -202,6 +202,8 @@ final class ConversationStreamCoordinator {
                 case .chatInserted, .chatUpdated:
                     await onChats?()
                 case .messageInserted(let chatID, _), .messageUpdated(let chatID, _), .messageDeleted(let chatID, _):
+                    // The store stamps the chat's updatedAt with every message, but the list
+                    // reloads only on the question and on the final reply — the handler decides.
                     await onMessages(chatID)
                 }
             }

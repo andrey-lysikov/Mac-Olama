@@ -367,7 +367,7 @@ public enum CloudClient {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         if let accountID { request.setValue(accountID, forHTTPHeaderField: "ChatGPT-Account-Id") }
         if provider == .openAI { request.setValue("codex_cli_rs/0.166.0", forHTTPHeaderField: "User-Agent") }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await NetworkSession.shared.data(for: request)
         return try check(response, data: data, provider: provider)
     }
 
@@ -378,7 +378,7 @@ public enum CloudClient {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: json)
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await NetworkSession.shared.data(for: request)
         return try check(response, data: data, provider: provider)
     }
 
@@ -393,7 +393,7 @@ public enum CloudClient {
         request.httpBody = fields.map {
             "\($0.key)=\($0.value.addingPercentEncoding(withAllowedCharacters: allowed) ?? $0.value)"
         }.joined(separator: "&").data(using: .utf8)
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await NetworkSession.shared.data(for: request)
         return try check(response, data: data, provider: provider)
     }
 

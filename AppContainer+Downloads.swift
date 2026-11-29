@@ -247,17 +247,11 @@ extension AppContainer {
         applyDownloadLimits()
     }
 
-    func setDownloadConcurrentFiles(_ count: Int) {
-        settings.downloadConcurrentFiles = min(max(count, 1), 4)
-        applyDownloadLimits()
-    }
-
     func applyDownloadLimits() {
         let bytesPerSecond = Int64(settings.downloadSpeedLimitMBps) * 1_000_000
-        let files = settings.downloadConcurrentFiles
         Task { [downloader] in
-            await downloader.setSpeedLimit(bytesPerSecond: bytesPerSecond)
-            await downloader.setMaxConcurrentFiles(files)
+            await DownloadThrottle.shared.setLimit(bytesPerSecond)
+            await downloader.setMaxConcurrentFiles(SettingsDefaults.downloadConcurrentFiles)
         }
     }
 }

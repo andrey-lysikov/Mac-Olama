@@ -233,7 +233,7 @@ public struct HubClient: Sendable {
     }
 
     func get(_ url: URL) async throws -> Data {
-        let (data, raw) = try await URLSession.shared.data(for: request(url))
+        let (data, raw) = try await NetworkSession.shared.data(for: request(url))
         guard let response = raw as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         try HTTPJSON.validate(status: response.statusCode, url: url)
         return data
@@ -258,7 +258,7 @@ public struct HubClient: Sendable {
         guard let head else { return try await get(url) }
         var r = request(url)
         r.setValue("bytes=0-\(head - 1)", forHTTPHeaderField: "Range")
-        let (data, raw) = try await URLSession.shared.data(for: r)
+        let (data, raw) = try await NetworkSession.shared.data(for: r)
         guard let response = raw as? HTTPURLResponse, response.statusCode == 200 || response.statusCode == 206 else {
             throw URLError(.badServerResponse)
         }

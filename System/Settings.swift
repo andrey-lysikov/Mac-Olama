@@ -76,8 +76,7 @@ public enum SettingsKey: String, CaseIterable, Sendable {
     case reasoningShown = "reasoningShown"  // [String]: models with visible thinking
     case greedyDrafters = "greedyDrafters"  // [String]: drafters needing greedy decoding
     case speculativeModels = "speculativeModels"  // [String]: models using MTP speculation
-    case downloadSpeedLimitMBps = "downloadSpeedLimitMBps"  // Int, MB/s cap for model downloads; 0 = unlimited
-    case downloadConcurrentFiles = "downloadConcurrentFiles"  // Int 1...4: parallel files per download
+    case downloadSpeedLimitMBps = "downloadSpeedLimitMBps"  // Int, MB/s cap for all network requests; 0 = unlimited
     case preferredLanguage = "preferredLanguage"  // String: reply language; empty = user's
     case appearance = "appearance"  // String: "system" (default), "light" or "dark"
     case spotlightModeEnabled = "spotlightModeEnabled"  // Bool: local actions in the quick panel
@@ -97,6 +96,7 @@ public enum SettingsKey: String, CaseIterable, Sendable {
     case codingTaskStates = "codingTaskStates"  // [chat id: persistent goal, plan and verification state]
     case codingVerificationStatus = "codingVerificationStatus"  // [chat id: required/passed/failed/unavailable/declined]
     case chatPermissionModes = "chatPermissionModes"  // [chat id: PermissionMode raw value]
+    case compactionPromptOptOuts = "compactionPromptOptOuts"  // [String]: chats that declined compaction prompts
 }
 
 public enum PermissionMode: String, CaseIterable, Codable, Sendable, Identifiable {
@@ -172,7 +172,6 @@ public enum SettingsDefaults {
             SettingsKey.sidebarWidth.rawValue: 260.0,
             SettingsKey.chatFontSize.rawValue: SettingsDefaults.chatFontSize,
             SettingsKey.downloadSpeedLimitMBps.rawValue: 0,
-            SettingsKey.downloadConcurrentFiles.rawValue: downloadConcurrentFiles,
             SettingsKey.preferredLanguage.rawValue: "",
             SettingsKey.appearance.rawValue: "system",
             SettingsKey.spotlightModeEnabled.rawValue: false,

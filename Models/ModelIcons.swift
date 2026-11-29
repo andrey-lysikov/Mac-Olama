@@ -104,11 +104,11 @@ final class ModelIcons {
     nonisolated private static func fetchPNG(owner: String) async -> Data? {
         for kind in ["organizations", "users"] {
             guard let api = URL(string: "https://huggingface.co/api/\(kind)/\(owner)/avatar"),
-                let (data, response) = try? await URLSession.shared.data(from: api),
+                let (data, response) = try? await NetworkSession.shared.data(from: api),
                 (response as? HTTPURLResponse)?.statusCode == 200,
                 let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                 let link = (json["avatarUrl"] as? String).flatMap(URL.init(string:)),
-                let (imageData, imageResponse) = try? await URLSession.shared.data(from: link),
+                let (imageData, imageResponse) = try? await NetworkSession.shared.data(from: link),
                 let http = imageResponse as? HTTPURLResponse, http.statusCode == 200,
                 http.mimeType?.hasPrefix("image/") != false
             else { continue }

@@ -107,9 +107,8 @@ final class WindowManager: NSObject, NSWindowDelegate {
         hosting.sizingOptions = []  // keep the saved size
         window.contentView = hosting
         window.toolbarStyle = .unified
-        // Transparent titlebar without separator.
-        window.titlebarAppearsTransparent = true
-        window.titlebarSeparatorStyle = .none
+        window.titlebarAppearsTransparent = false
+        window.titlebarSeparatorStyle = .automatic
         window.delegate = self
         // Frame saved by window ID; drop other stale saved frames.
         let name = "MacOlama.\(id.rawValue)"

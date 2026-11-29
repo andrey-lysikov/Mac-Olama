@@ -37,9 +37,84 @@ struct MarkdownView: View {
         }
     }
 
+    private enum BlockGroup: Identifiable {
+        struct TextGroup: Identifiable {
+            let id: Int
+            let blocks: [MarkdownBlocks.Block]
+            let indent: Int
+            let quoteDepth: Int
+        }
+
+        case text(TextGroup)
+        case block(MarkdownBlocks.Block)
+
+        var id: Int {
+            switch self {
+            case .text(let group): group.id
+            case .block(let block): block.id
+            }
+        }
+    }
+
     @ViewBuilder
     private func blocksView(_ blocks: [MarkdownBlocks.Block]) -> some View {
-        ForEach(blocks) { block in render(block).padding(.leading, CGFloat(block.indent) * 16) }
+        ForEach(grouped(blocks)) { group in
+            switch group {
+            case .text(let group):
+                joinedText(group.blocks)
+                    .textSelection(.enabled)
+                    .padding(.leading, CGFloat(group.indent) * 16 + CGFloat(group.quoteDepth) * 12)
+                    .overlay(alignment: .leading) {
+                        if group.quoteDepth > 0 { Rectangle().fill(.quaternary).frame(width: 3) }
+                    }
+            case .block(let block):
+                render(block).padding(.leading, CGFloat(block.indent) * 16)
+            }
+        }
+    }
+
+    private func grouped(_ blocks: [MarkdownBlocks.Block]) -> [BlockGroup] {
+        var result: [BlockGroup] = []
+        var pending: [MarkdownBlocks.Block] = []
+        func flush() {
+            guard let first = pending.first else { return }
+            result.append(.text(.init(id: first.id, blocks: pending, indent: first.indent, quoteDepth: first.quoteDepth)))
+            pending = []
+        }
+        for block in blocks {
+            let isText = switch block.kind {
+            case .header, .paragraph, .listItem: true
+            default: false
+            }
+            if isText, pending.first.map({ $0.indent == block.indent && $0.quoteDepth == block.quoteDepth }) ?? true {
+                pending.append(block)
+            } else {
+                flush()
+                if isText { pending = [block] } else { result.append(.block(block)) }
+            }
+        }
+        flush()
+        return result
+    }
+
+    private func joinedText(_ blocks: [MarkdownBlocks.Block]) -> Text {
+        guard let first = blocks.first else { return Text(verbatim: "") }
+        // Interpolation instead of `+`, which is deprecated in macOS 26.
+        return blocks.dropFirst().reduce(joinedTextContent(first)) { result, block in
+            Text("\(result)\n\n\(joinedTextContent(block))")
+        }
+    }
+
+    private func joinedTextContent(_ block: MarkdownBlocks.Block) -> Text {
+        switch block.kind {
+        case .header(let level):
+            let size = baseFontSize + CGFloat(max(0, 4 - level)) * 2
+            return text(block.text, size: size).font(.system(size: size, weight: .semibold))
+        case .listItem(let marker):
+            return Text("\(Text(verbatim: marker + " ").foregroundStyle(.secondary))\(text(block.text))")
+        default:
+            return text(block.text)
+        }
     }
 
     @ViewBuilder

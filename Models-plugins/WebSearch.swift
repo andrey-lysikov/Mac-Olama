@@ -34,12 +34,12 @@ enum HTTP {
         if let accept { request.setValue(accept, forHTTPHeaderField: "Accept") }
         for (k, v) in headers { request.setValue(v, forHTTPHeaderField: k) }
         guard let maxBytes else {
-            let (data, response) = try await URLSession.shared.data(for: request, delegate: delegate)
+            let (data, response) = try await NetworkSession.shared.data(for: request, delegate: delegate)
             guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
             return (data, http)
         }
         // Capped read: the body stops at maxBytes instead of buffering whatever the server sends.
-        let (bytes, response) = try await URLSession.shared.bytes(for: request, delegate: delegate)
+        let (bytes, response) = try await NetworkSession.shared.bytes(for: request, delegate: delegate)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         var data = Data()
         data.reserveCapacity(min(maxBytes, 1 << 20))
@@ -194,7 +194,7 @@ public struct GoogleProvider: SearchProvider {
 public struct WebToolProvider: ToolProvider {
     public struct Configuration: Sendable {
         // Enough candidates to choose from and pages read far enough to compare sources.
-        public var maxResults = 8
+        public var maxResults = 10
         public var maxPageCharacters = 12_000
         public var blockedHosts: Set<String> = ["localhost", "127.0.0.1", "0.0.0.0", "::1"]
         public var maxFetchBytes = 8 << 20
@@ -221,9 +221,9 @@ public struct WebToolProvider: ToolProvider {
             ToolSpec(
                 name: "fetch_url",
                 description:
-                    "Fetch a web page and return its readable content as Markdown. For a video on YouTube, VK Video or Rutube it returns the title, the description and the transcript of what is said, with time marks: use it to summarize or retell a video.",
+                    "Fetch a web page and return its readable content as Markdown. Long pages are cut; pass offset to continue reading past that point. For a video on YouTube, VK Video or Rutube it returns the title, the description and the transcript of what is said, with time marks: use it to summarize or retell a video.",
                 parametersJSONSchema:
-                    #"{"type":"object","properties":{"url":{"type":"string","description":"Absolute http(s) URL"}},"required":["url"]}"#),
+                    #"{"type":"object","properties":{"url":{"type":"string","description":"Absolute http(s) URL"},"offset":{"type":"integer","description":"Character to start from, for reading past the first chunk"}},"required":["url"]}"#),
         ]
     }
 
@@ -243,14 +243,17 @@ public struct WebToolProvider: ToolProvider {
                 return "error: url must be an absolute http(s) URL"
             }
             guard await HTTP.allowsHost(url.host, blockedHosts: configuration.blockedHosts) else { return "error: host is not allowed" }
+            // The model continues with `offset`, so a long page is read in several calls.
+            let offset = max(args.int("offset") ?? 0, 0)
             // Video pages are read through their subtitles.
-            if let video = await VideoTranscript.read(url, maxCharacters: configuration.maxPageCharacters) {
+            if offset == 0, let video = await VideoTranscript.read(url, maxCharacters: configuration.maxPageCharacters) {
                 return ToolOutput.wrap(video, source: raw)
             }
             let content: WebFetch.Content
             do {
                 content = try await WebFetch.readable(
-                    url: url, maxCharacters: configuration.maxPageCharacters, badStatus: 300,
+                    // Extraction must keep everything up to the requested window.
+                    url: url, maxCharacters: offset + configuration.maxPageCharacters, badStatus: 300,
                     timeout: configuration.timeout, maxBytes: configuration.maxFetchBytes,
                     delegate: RedirectGuard(blockedHosts: configuration.blockedHosts),
                     isRaw: { contentType in
@@ -264,15 +267,26 @@ public struct WebToolProvider: ToolProvider {
             }
             switch content {
             case .plain(let data):
-                return ToolOutput.wrap(String(decoding: data.prefix(configuration.maxPageCharacters), as: UTF8.self), source: raw)
+                return ToolOutput.wrap(pageWindow(String(decoding: data, as: UTF8.self), offset: offset), source: raw)
             case .page(let title, let markdown):
-                return ToolOutput.wrap((title.isEmpty ? "" : "Title: \(title)\n\n") + markdown, source: raw)
+                let body = (title.isEmpty || offset > 0 ? "" : "Title: \(title)\n\n") + markdown
+                return ToolOutput.wrap(pageWindow(body, offset: offset), source: raw)
             case .other(_, let contentType, _):
                 return "error: unsupported content type \(contentType)"
             }
         default:
             throw ConversationError.unknownTool(call.name)
         }
+    }
+
+    // One window of a long page; the marker tells the model which offset continues it.
+    private func pageWindow(_ text: String, offset: Int) -> String {
+        let start = min(offset, text.count)
+        let from = text.index(text.startIndex, offsetBy: start)
+        let chunk = String(text[from...].prefix(configuration.maxPageCharacters))
+        let end = start + chunk.count
+        guard end < text.count else { return chunk }
+        return chunk + "\n\n…[truncated: characters \(start)..<\(end) of \(text.count); call fetch_url again with offset \(end) to continue]"
     }
 }
 
@@ -363,7 +377,7 @@ enum VideoTranscript {
     }
 
     private static func json(_ request: URLRequest) async -> [String: Any]? {
-        guard let (data, _) = try? await URLSession.shared.data(for: request) else { return nil }
+        guard let (data, _) = try? await NetworkSession.shared.data(for: request) else { return nil }
         return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 

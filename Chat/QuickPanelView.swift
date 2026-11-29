@@ -39,6 +39,13 @@ struct QuickPanelView: View {
                     QueuedQuestionsView(questions: viewModel.queuedQuestions, onRemove: viewModel.removeQueued)
                         .padding(.horizontal, 16).padding(.top, 10)
                 }
+                if viewModel.compactionSuggestionChatID != nil {
+                    CompactionSuggestionView(
+                        onCompact: viewModel.compactSuggestedChat,
+                        onDismiss: { viewModel.dismissCompactionSuggestion() },
+                        onDisable: { viewModel.dismissCompactionSuggestion(permanently: true) })
+                        .padding(.horizontal, 16).padding(.top, 10)
+                }
                 if !viewModel.pendingImages.isEmpty || !viewModel.pendingDocuments.isEmpty { attachmentsRow }
                 if viewModel.hasSpotlightResult {
                     SpotlightResultView(viewModel: viewModel)
@@ -133,7 +140,6 @@ struct QuickPanelView: View {
                 isEnabled: !viewModel.quotaBlocked || viewModel.hasSpotlightResult,
                 focusToken: viewModel.focusToken,
                 onSubmit: viewModel.send,
-                onSendToModel: viewModel.sendToModel,
                 onAcceptCompletion: viewModel.acceptSpotlightCompletion,
                 onDismiss: {
                     if viewModel.hasSpotlightResult { viewModel.dismissSpotlight() } else { onClose() }
@@ -156,7 +162,8 @@ struct QuickPanelView: View {
                         guard let chatID = viewModel.chat?.id else { return }
                         container.setPermissionMode(mode, for: chatID)
                     },
-                    onCompact: viewModel.compact)
+                    onCompact: viewModel.compact,
+                    totals: .init(messages: viewModel.messages))
             }
             .buttonStyle(.plain)
             .font(.system(size: 12))
