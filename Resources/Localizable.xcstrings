@@ -501,6 +501,38 @@
         }
       }
     },
+    "Allowed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Allowed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено"
+          }
+        }
+      }
+    },
+    "Allowed Automatically" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Allowed Automatically"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено автоматически"
+          }
+        }
+      }
+    },
     "An LLM assistant for the Mac: run local MLX models or use Kimi, DeepSeek, Alibaba Cloud and OpenAI, as well as OpenAI-compatible API servers. Answers appear in a quick panel and a chat window. Local models run on your Mac; cloud models and online features use the services you connect or enable." : {
       "localizations" : {
         "ru" : {

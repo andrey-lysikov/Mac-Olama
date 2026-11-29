@@ -19,7 +19,9 @@ struct SymbolButton: View {
         Button(role: role, action: action) {
             Image(systemName: symbol).font(.system(size: size)).frame(width: 24, height: 24).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .controlSize(.small)
         .foregroundStyle(style)
         .accessibilityLabel(help)
     }
@@ -450,9 +452,17 @@ struct ChoiceMenu<Item: Hashable, Row: View, Footer: View, MenuLabel: View>: Vie
             }
             footer
         } label: {
-            label
+            HStack(spacing: 6) {
+                label
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .glassMenu()
         }
         .menuStyle(.borderlessButton)
+        .buttonStyle(.plain)
+        .controlSize(.small)
     }
 }
 
@@ -527,6 +537,21 @@ extension View {
 
     func searchCapsule() -> some View {
         padding(.horizontal, 12).frame(height: 38).glassEffect(.regular.interactive(), in: Capsule())
+    }
+
+    func glassMenu(width: CGFloat? = nil) -> some View {
+        padding(.horizontal, 12)
+            .frame(width: width.map { max(0, $0 - 24) })
+            .frame(minHeight: 30)
+            .glassEffect(.regular.interactive(), in: Capsule())
+            .contentShape(Capsule())
+    }
+
+    // A text field in the Liquid Glass style: no border, a glass background.
+    func glassField() -> some View {
+        textFieldStyle(.plain)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 

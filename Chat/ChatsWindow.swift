@@ -469,19 +469,11 @@ private struct ChatActivityIcon: View {
     let isAnswering: Bool
     let isCoding: Bool
     let isChosen: Bool
-    let onStop: () -> Void
-    @State private var hovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
-            if isAnswering, hovering {
-                Button(action: onStop) {
-                    Image(systemName: "stop.circle.fill")
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Stop Generation"))
-            } else if isAnswering {
+            if isAnswering {
                 // A custom spinner: ProgressView stops animating when nothing else redraws,
                 // which is exactly what a long thinking pause looks like.
                 Spinner(color: isChosen ? .white : .accentColor, still: reduceMotion)
@@ -492,8 +484,6 @@ private struct ChatActivityIcon: View {
         }
         .frame(width: 20, height: 20)
         .font(.system(size: 16))
-        .contentShape(Rectangle())
-        .onHover { hovering = $0 }
     }
 }
 
@@ -753,6 +743,7 @@ private struct ChatsSplitView: View {
                 Section(isExpanded: expansion(of: section)) {
                     ForEach(chats) { chat in
                         let isChosen = chat.id == viewModel.selectedChatID
+                        let isAnswering = viewModel.generatingChatIDs.contains(chat.id)
                         chatRow(chat, isChosen: isChosen)
                         .foregroundStyle(isChosen ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                         .contentShape(Rectangle())
@@ -765,6 +756,16 @@ private struct ChatsSplitView: View {
                         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
                         // Rows run one under another; the only lines in the list are the ones between dates.
                         .listRowSeparator(.hidden)
+                        .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                            if isAnswering {
+                                Button {
+                                    viewModel.stop(chatID: chat.id)
+                                } label: {
+                                    Label(String(localized: "Stop Generation"), systemImage: "stop.fill")
+                                }
+                                .tint(.red)
+                            }
+                        }
                         // Swipe left to delete, as in Mail.
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button(role: .destructive) {
@@ -796,9 +797,7 @@ private struct ChatsSplitView: View {
         let isAnswering = viewModel.generatingChatIDs.contains(chat.id)
         let isCoding = container.settings.chatProjectPaths[chat.id.uuidString] != nil
         return HStack(alignment: .top, spacing: 6) {
-            ChatActivityIcon(
-                isAnswering: isAnswering, isCoding: isCoding, isChosen: isChosen,
-                onStop: { viewModel.stop(chatID: chat.id) })
+            ChatActivityIcon(isAnswering: isAnswering, isCoding: isCoding, isChosen: isChosen)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 // Title from the first question, followed by the answer's first words.
@@ -1368,6 +1367,7 @@ struct ChatMessageView: View {
                             Button(action: onRegenerate) {
                                 Image(systemName: "arrow.clockwise")
                             }
+                            .buttonStyle(.glass)
                         }
                         // The count is read against its limit, so a reply cut short says what it ran into.
                         let limit = message.modelID.flatMap { container.replyLimit(forModel: $0) }

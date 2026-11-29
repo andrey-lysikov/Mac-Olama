@@ -136,9 +136,12 @@ struct ToolApprovalHistoryCard: View {
             HStack(alignment: .firstTextBaseline) {
                 // String interpolation keeps the status colored without the
                 // deprecated Text + Text concatenation.
-                let status = Text(record.allowed
-                    ? String(localized: record.automatic ? "Allowed Automatically" : "Allowed")
-                    : String(localized: "Denied"))
+                let statusText: String = switch (record.allowed, record.automatic) {
+                case (true, true): String(localized: "Allowed Automatically")
+                case (true, false): String(localized: "Allowed")
+                case (false, _): String(localized: "Denied")
+                }
+                let status = Text(statusText)
                     .foregroundStyle(record.allowed ? .green : .red)
                 Text("\(record.request.title) — \(status)")
                     .font(.callout.weight(.semibold))

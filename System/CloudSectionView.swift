@@ -104,7 +104,7 @@ struct CloudSectionView: View {
         VStack(alignment: .center, spacing: 10) {
             HStack(spacing: 10) {
                 SecureField(String(localized: "API key"), text: $keyDraft)
-                    .textFieldStyle(.roundedBorder).frame(minWidth: 240, maxWidth: 360)
+                    .glassField().frame(minWidth: 240, maxWidth: 360)
                     .onSubmit(connect)
                 Button(String(localized: "Connect"), action: connect)
                     .buttonStyle(.glass)
@@ -148,12 +148,14 @@ struct CloudSectionView: View {
             Divider()
             row(String(localized: "Base API"), help: String(localized: "Empty means \(provider.defaultBaseAPI); press Return to apply")) {
                 TextField(provider.defaultBaseAPI, text: $baseDraft)
+                    .glassField()
                     .frame(width: 320)
                     .onSubmit { store.setBaseAPI(baseDraft) }
             }
             if provider.showsAPIKeyInAdvanced {
                 row(String(localized: "API key"), help: String(localized: "Only for a custom endpoint; browser sign-in is used otherwise")) {
                     SecureField(String(localized: "Optional"), text: $keyDraft)
+                        .glassField()
                         .frame(width: 320)
                         .onSubmit { store.setAPIKey(keyDraft) }
                 }
@@ -179,6 +181,9 @@ struct CloudSectionView: View {
                         Image(systemName: "arrow.clockwise")
                     }
                 }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.small)
                 .disabled(store.isRefreshing)
                 Button(provider == .deepSeek ? String(localized: "Top Up") : String(localized: "Manage Subscription")) {
                     NSWorkspace.shared.open(provider.accountURL)

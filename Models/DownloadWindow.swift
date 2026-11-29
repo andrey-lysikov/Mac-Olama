@@ -956,7 +956,9 @@ struct ModelLibraryView: View {
         } label: {
             Self.mtpMark(installed: installed).frame(height: 24).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.glass)
+        .buttonBorderShape(.capsule)
+        .controlSize(.small)
         .foregroundStyle(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
         .accessibilityLabel(help)
         .popover(
@@ -1169,13 +1171,16 @@ struct TokenSettingsView: View {
                 } label: {
                     Image(systemName: "globe").font(.title3)
                 }
-                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.small)
+                .foregroundStyle(.secondary)
                 .accessibilityLabel(String(localized: "Get a token on huggingface.co"))
             }
             Text("Needed only for gated models. Create a token with the Read role and paste it here.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             SecureField(String(localized: "Access token"), text: $hfToken, prompt: Text(verbatim: "hf_…"))
-                .textFieldStyle(.roundedBorder)
+                .glassField()
                 .onSubmit(save)
             HStack {
                 Spacer()
@@ -1211,12 +1216,12 @@ private struct RemoteDraftRow: View {
             Image(systemName: "network").font(.system(size: 16)).foregroundStyle(.secondary).frame(width: 20)
             VStack(alignment: .leading, spacing: 6) {
                 TextField(String(localized: "Model name"), text: $draft.name)
-                    .textFieldStyle(.roundedBorder).font(.title3)
+                    .glassField().font(.title3)
                 HStack(spacing: 8) {
                     TextField(String(localized: "Address and port, e.g. http://localhost:8080"), text: $draft.address)
-                        .textFieldStyle(.roundedBorder)
+                        .glassField()
                     SecureField(String(localized: "Token (optional)"), text: $draft.token)
-                        .textFieldStyle(.roundedBorder).frame(maxWidth: 220)
+                        .glassField().frame(maxWidth: 220)
                 }
                 if let error = draft.error {
                     Label(error, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.red).lineLimit(3)

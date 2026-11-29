@@ -2,6 +2,7 @@
 ## 1.2
 
 - Bugfix
+- Glass support for all componets
 ## 1.1
 
 - Spotlight mode with simple tools

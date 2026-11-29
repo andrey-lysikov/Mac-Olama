@@ -160,7 +160,6 @@ struct StatusMenuBuilder {
             item(String(localized: "Open Chat List"), "bubble.left.and.bubble.right", #selector(MenuActions.openChats), actions))
         menu.addItem(.separator())
         menu.addItem(submenu(String(localized: "Model"), "cpu", modelSubmenu(actions)))
-        menu.addItem(item(String(localized: "Model Library…"), "square.stack.3d.up", #selector(MenuActions.openDownload), actions))
         menu.addItem(.separator())
         // No check mark in the menu: the item says whether autostart is on, a click switches it.
         menu.addItem(
@@ -178,18 +177,14 @@ struct StatusMenuBuilder {
         return menu
     }
 
-    // Submenus
-
     private func modelSubmenu(_ actions: MenuActions) -> NSMenu {
         let sub = NSMenu()
         sub.autoenablesItems = false
         if container.models.isEmpty { sub.addItem(disabled(String(localized: "No models installed"), "tray")) }
         for (index, group) in container.modelsBySource.enumerated() {
-            // No source headers: just the models, separated between source groups.
             if index > 0 { sub.addItem(.separator()) }
             for model in group.models {
                 let fit = container.fit(for: model)
-                // Size and fit omitted when unknown (API models).
                 var title = model.name
                 if model.sizeBytes > 0 {
                     title += "  —  \(model.sizeBytes.fileSizeText)  " + String(repeating: "★", count: fit.stars)
@@ -198,7 +193,6 @@ struct StatusMenuBuilder {
                 let mi = NSMenuItem(title: title, action: #selector(MenuActions.selectModel(_:)), keyEquivalent: "")
                 mi.target = actions
                 mi.representedObject = model.id
-                // Model icon; the checkmark marks the active model.
                 Self.setModelIcon(model, on: mi)
                 if container.isQuotaExhausted(model) {
                     Self.setSymbol("exclamationmark.triangle", on: mi, color: .systemRed)
@@ -211,7 +205,7 @@ struct StatusMenuBuilder {
                     mi.isEnabled = false
                     mi.toolTip = String(localized: "The server does not answer")
                 }
-                if fit.fit == .no, mi.isEnabled {  // explicit colour would override disabled grey
+                if fit.fit == .no, mi.isEnabled {
                     mi.attributedTitle = NSAttributedString(string: mi.title, attributes: [.foregroundColor: NSColor.systemRed])
                 }
                 sub.addItem(mi)
@@ -280,7 +274,6 @@ final class MenuActions: NSObject {
     }
 
     @objc func openChats() { WindowManager.shared.open(.chats) }
-    @objc func openDownload() { WindowManager.shared.openModels() }
     @objc func toggleLaunchAtLogin() {
         container.settings.launchAtLogin.toggle()
         LaunchAtLogin.sync(enabled: container.settings.launchAtLogin)

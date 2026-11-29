@@ -62,7 +62,8 @@ struct SettingsSectionView: View {
                 String(localized: "Preferred language"),
                 help: String(localized: "Every model answers in this language unless a chat asks for another"),
                 width: 160,
-                get: { container.settings.preferredLanguage }, set: { container.setPreferredLanguage($0) }
+                get: { container.settings.preferredLanguage }, set: { container.setPreferredLanguage($0) },
+                display: { value in Self.languages.first(where: { $0.1 == value })?.0 ?? value }
             ) {
                 ForEach(Self.languages, id: \.1) { name, value in Text(verbatim: name).tag(value) }
             }
@@ -70,7 +71,14 @@ struct SettingsSectionView: View {
                 String(localized: "Theme"),
                 help: String(localized: "Applies to the chats window and the quick panel"),
                 width: 160,
-                get: { container.settings.appearance }, set: { container.setAppearance($0) }
+                get: { container.settings.appearance }, set: { container.setAppearance($0) },
+                display: { value in
+                    switch value {
+                    case "light": String(localized: "Light")
+                    case "dark": String(localized: "Dark")
+                    default: String(localized: "Automatic")
+                    }
+                }
             ) {
                 Text(String(localized: "Automatic")).tag("system")
                 Text(String(localized: "Light")).tag("light")
@@ -81,7 +89,8 @@ struct SettingsSectionView: View {
             pickerRow(
                 String(localized: "Speed limit"), help: String(localized: "Caps the download speed of all network requests"),
                 width: 140,
-                get: { container.settings.downloadSpeedLimitMBps }, set: { container.setDownloadSpeedLimit($0) }
+                get: { container.settings.downloadSpeedLimitMBps }, set: { container.setDownloadSpeedLimit($0) },
+                display: { value in Self.speedLimits.first(where: { $0.1 == value })?.0 ?? "\(value) MB/s" }
             ) {
                 ForEach(Self.speedLimits, id: \.1) { name, value in Text(name).tag(value) }
             }
@@ -103,13 +112,17 @@ struct SettingsSectionView: View {
             row(String(localized: "Open the panel with"), help: String(localized: "Double-click the field, then press the keys")) {
                 HStack(spacing: 8) {
                     ShortcutField(combination: $draft, recording: $recording)
-                        .frame(width: 110, height: 22)
+                        .frame(width: 110, height: 26)
+                        .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     Button {
                         container.setHotkey(draft)
                         recording = false
                     } label: {
                         Image(systemName: "checkmark")
                     }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.small)
                     .disabled(!draft.isSet || draft == container.hotkey)
                     Button {
                         container.setHotkey(.init(keyCode: SettingsDefaults.hotkeyKeyCode, modifiers: SettingsDefaults.hotkeyModifiers))
@@ -118,18 +131,25 @@ struct SettingsSectionView: View {
                     } label: {
                         Image(systemName: "arrow.uturn.backward")
                     }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.small)
                 }
             }
             row(String(localized: "Open the chats window with"), help: String(localized: "Double-click the field, then press the keys")) {
                 HStack(spacing: 8) {
                     ShortcutField(combination: $chatsDraft, recording: $chatsRecording)
-                        .frame(width: 110, height: 22)
+                        .frame(width: 110, height: 26)
+                        .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     Button {
                         container.setChatsHotkey(chatsDraft)
                         chatsRecording = false
                     } label: {
                         Image(systemName: "checkmark")
                     }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.small)
                     .disabled(!chatsDraft.isSet || chatsDraft == container.chatsHotkey)
                     Button {
                         container.setChatsHotkey(.init(keyCode: SettingsDefaults.chatsHotkeyKeyCode, modifiers: SettingsDefaults.chatsHotkeyModifiers))
@@ -138,6 +158,9 @@ struct SettingsSectionView: View {
                     } label: {
                         Image(systemName: "arrow.uturn.backward")
                     }
+                    .buttonStyle(.glass)
+                    .buttonBorderShape(.circle)
+                    .controlSize(.small)
                 }
             }
             Divider()
@@ -238,7 +261,8 @@ struct SettingsSectionView: View {
                     picker(
                         width: 160,
                         get: { container.settings.searchProvider == "google" ? "google" : "duckduckgo" },
-                        set: { container.setSearchProvider($0) }
+                        set: { container.setSearchProvider($0) },
+                        display: { $0 == "google" ? "Google" : "DuckDuckGo" }
                     ) {
                         Text(verbatim: "DuckDuckGo").tag("duckduckgo")
                         Text(verbatim: "Google").tag("google")
@@ -250,7 +274,8 @@ struct SettingsSectionView: View {
         pickerRow(
             String(localized: "Read from a page"), help: String(localized: "A longer page is cut to this many characters"),
             width: 120,
-            get: { container.settings.pageCharacters }, set: { container.setPageCharacters($0) }
+            get: { container.settings.pageCharacters }, set: { container.setPageCharacters($0) },
+            display: { "\($0 / 1000)k" }
         ) {
             ForEach(Self.pageSizes, id: \.self) { size in
                 Text(verbatim: "\(size / 1000)k").tag(size)
@@ -281,7 +306,10 @@ struct SettingsSectionView: View {
                 } label: {
                     Image(systemName: "trash")
                 }
-                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+                .controlSize(.small)
+                .foregroundStyle(.secondary)
             }
         }
         row(String(localized: "Folders the model may read"), indented: true) {
@@ -295,7 +323,10 @@ struct SettingsSectionView: View {
     private var unloading: some View {
         row(String(localized: "After idling"), help: container.engineState.modelID) {
             HStack(spacing: 10) {
-                picker(width: 160, get: { container.settings.idleUnloadSeconds }, set: { container.setIdleTimeout($0) }) {
+                picker(
+                    width: 160, get: { container.settings.idleUnloadSeconds }, set: { container.setIdleTimeout($0) },
+                    display: { value in Self.idleTimeouts.first(where: { $0.1 == value })?.0 ?? "\(Int(value))" }
+                ) {
                     ForEach(Self.idleTimeouts, id: \.1) { title, seconds in
                         Text(title).tag(seconds)
                     }
@@ -341,9 +372,19 @@ struct SettingsSectionView: View {
                         String(localized: "https://example.com, …"),
                         text: Binding(get: { container.settings.apiCORSOrigins }, set: { container.setCORSOrigins($0) })
                     )
+                    .glassField()
                     .frame(width: 220)
                 }
-                picker(width: 140, get: { container.settings.apiCORSMode }, set: { container.setCORSMode($0) }) {
+                picker(
+                    width: 140, get: { container.settings.apiCORSMode }, set: { container.setCORSMode($0) },
+                    display: { value in
+                        switch value {
+                        case "off": String(localized: "Off")
+                        case "custom": String(localized: "Custom list")
+                        default: String(localized: "Localhost only")
+                        }
+                    }
+                ) {
                     Text(String(localized: "Localhost only")).tag("localhost")
                     Text(String(localized: "Off")).tag("off")
                     Text(String(localized: "Custom list")).tag("custom")
@@ -355,7 +396,18 @@ struct SettingsSectionView: View {
     private var interfaceRow: some View {
         row(String(localized: "Interface"), help: container.apiURL.absoluteString) {
             HStack(spacing: 10) {
-                picker(width: 220, get: { container.settings.apiBindHost }, set: { container.setAPIBindHost($0) }) {
+                picker(
+                    width: 220, get: { container.settings.apiBindHost }, set: { container.setAPIBindHost($0) },
+                    display: { value in
+                        switch value {
+                        case "127.0.0.1": String(localized: "This Mac only")
+                        case "0.0.0.0": String(localized: "All")
+                        default:
+                            NetworkInterfaces.addresses().first(where: { $0.address == value })
+                                .map { "\($0.name) · \($0.address)" } ?? value
+                        }
+                    }
+                ) {
                     Text(String(localized: "This Mac only")).tag("127.0.0.1")
                     Text(String(localized: "All")).tag("0.0.0.0")
                     ForEach(NetworkInterfaces.addresses(), id: \.address) { interface in
@@ -370,6 +422,7 @@ struct SettingsSectionView: View {
                     value: Binding(get: { container.settings.apiServerPort }, set: { container.setAPIPort($0) }),
                     format: .number.grouping(.never)
                 )
+                .glassField()
                 .frame(width: 80).multilineTextAlignment(.trailing)
                 .foregroundStyle(container.apiPortBusy ? .red : .primary)
             }
@@ -398,18 +451,35 @@ struct SettingsSectionView: View {
 
     private func picker<Value: Hashable>(
         width: CGFloat, get: @escaping @MainActor @Sendable () -> Value, set: @escaping @MainActor @Sendable (Value) -> Void,
+        display: @escaping @MainActor @Sendable (Value) -> String = { String(describing: $0) },
         @ViewBuilder options: () -> some View
     ) -> some View {
-        Picker("", selection: Binding(get: get, set: set)) { options() }
-            .labelsHidden().frame(width: width, alignment: .trailing)
+        Menu {
+            Picker("", selection: Binding(get: get, set: set)) { options() }
+                .pickerStyle(.inline)
+                .labelsHidden()
+        } label: {
+            HStack(spacing: 6) {
+                Spacer(minLength: 0)
+                Text(display(get())).lineLimit(1).truncationMode(.middle)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .glassMenu(width: width)
+        }
+        .menuStyle(.borderlessButton)
+        .buttonStyle(.plain)
+        .frame(width: width, alignment: .trailing)
     }
 
     private func pickerRow<Value: Hashable>(
         _ title: String, help: String? = nil, width: CGFloat,
         get: @escaping @MainActor @Sendable () -> Value, set: @escaping @MainActor @Sendable (Value) -> Void,
+        display: @escaping @MainActor @Sendable (Value) -> String = { String(describing: $0) },
         @ViewBuilder options: () -> some View
     ) -> some View {
-        row(title, help: help) { picker(width: width, get: get, set: set, options: options) }
+        row(title, help: help) { picker(width: width, get: get, set: set, display: display, options: options) }
     }
 
     private func row(_ title: String, help: String? = nil, indented: Bool = false, @ViewBuilder control: () -> some View) -> some View {
@@ -610,12 +680,14 @@ private struct ShortcutField: NSViewRepresentable {
         }
 
         override func draw(_ dirtyRect: NSRect) {
-            let shape = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6)
-            (recording ? NSColor.controlAccentColor.withAlphaComponent(0.15) : NSColor.quaternarySystemFill).setFill()
-            shape.fill()
-            (recording ? NSColor.controlAccentColor : NSColor.separatorColor).setStroke()
-            shape.lineWidth = recording ? 2 : 1
-            shape.stroke()
+            if recording {
+                let shape = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6)
+                NSColor.controlAccentColor.withAlphaComponent(0.15).setFill()
+                shape.fill()
+                NSColor.controlAccentColor.setStroke()
+                shape.lineWidth = 2
+                shape.stroke()
+            }
             let text =
                 recording
                 ? String(localized: "Press the keys") : (GlobalHotkey.describe(combination) ?? String(localized: "not set"))
