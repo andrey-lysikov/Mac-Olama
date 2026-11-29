@@ -11,6 +11,8 @@ struct SettingsSectionView: View {
     @State private var chatsDraft = GlobalHotkey.Combination(keyCode: 0, modifiers: 0)
     @State private var chatsRecording = false
 
+    private static let shortcutControlHeight: CGFloat = 28
+    private static let headerInset: CGFloat = 4  // section titles line up with the card's rounded edge
     private static let pageSizes = [4000, 8000, 12000, 20000, 30000, 60000]
     private static let toolRounds = [10, 25, 50, 75, 100, 125, 150]
     private static let idleTimeouts: [(String, TimeInterval)] = [
@@ -22,13 +24,10 @@ struct SettingsSectionView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                preferences
-                Divider()
+            VStack(alignment: .leading, spacing: 22) {
+                SettingsCard { preferences }
                 group(String(localized: "Quick panel")) { quickPanel }
-                Divider()
-                group(String(localized: "Model Plugins")) { pluginGroups }
-                Divider()
+                pluginGroups
                 group(String(localized: "API Access")) { apiAccess }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
@@ -63,37 +62,27 @@ struct SettingsSectionView: View {
                 help: String(localized: "Every model answers in this language unless a chat asks for another"),
                 width: 160,
                 get: { container.settings.preferredLanguage }, set: { container.setPreferredLanguage($0) },
-                display: { value in Self.languages.first(where: { $0.1 == value })?.0 ?? value }
-            ) {
-                ForEach(Self.languages, id: \.1) { name, value in Text(verbatim: name).tag(value) }
-            }
+                options: Self.languages
+            )
             pickerRow(
                 String(localized: "Theme"),
                 help: String(localized: "Applies to the chats window and the quick panel"),
                 width: 160,
                 get: { container.settings.appearance }, set: { container.setAppearance($0) },
-                display: { value in
-                    switch value {
-                    case "light": String(localized: "Light")
-                    case "dark": String(localized: "Dark")
-                    default: String(localized: "Automatic")
-                    }
-                }
-            ) {
-                Text(String(localized: "Automatic")).tag("system")
-                Text(String(localized: "Light")).tag("light")
-                Text(String(localized: "Dark")).tag("dark")
-            }
+                options: [
+                    (String(localized: "Automatic"), "system"),
+                    (String(localized: "Light"), "light"),
+                    (String(localized: "Dark"), "dark"),
+                ]
+            )
             Divider()
             unloading
             pickerRow(
                 String(localized: "Speed limit"), help: String(localized: "Caps the download speed of all network requests"),
                 width: 140,
                 get: { container.settings.downloadSpeedLimitMBps }, set: { container.setDownloadSpeedLimit($0) },
-                display: { value in Self.speedLimits.first(where: { $0.1 == value })?.0 ?? "\(value) MB/s" }
-            ) {
-                ForEach(Self.speedLimits, id: \.1) { name, value in Text(name).tag(value) }
-            }
+                options: Self.speedLimits
+            )
             Divider()
             switchRow(
                 String(localized: "Microphone button"),
@@ -110,58 +99,20 @@ struct SettingsSectionView: View {
     private var quickPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
             row(String(localized: "Open the panel with"), help: String(localized: "Double-click the field, then press the keys")) {
-                HStack(spacing: 8) {
-                    ShortcutField(combination: $draft, recording: $recording)
-                        .frame(width: 110, height: 26)
-                        .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    Button {
-                        container.setHotkey(draft)
-                        recording = false
-                    } label: {
-                        Image(systemName: "checkmark")
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.small)
-                    .disabled(!draft.isSet || draft == container.hotkey)
-                    Button {
-                        container.setHotkey(.init(keyCode: SettingsDefaults.hotkeyKeyCode, modifiers: SettingsDefaults.hotkeyModifiers))
-                        loadDraft()
-                        recording = false
-                    } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.small)
-                }
+                ShortcutField(
+                    combination: $draft, recording: $recording, applied: container.hotkey,
+                    onCommit: { container.setHotkey($0) }, onCancel: { draft = container.hotkey }
+                )
+                .frame(width: 110, height: Self.shortcutControlHeight)
+                .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             row(String(localized: "Open the chats window with"), help: String(localized: "Double-click the field, then press the keys")) {
-                HStack(spacing: 8) {
-                    ShortcutField(combination: $chatsDraft, recording: $chatsRecording)
-                        .frame(width: 110, height: 26)
-                        .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    Button {
-                        container.setChatsHotkey(chatsDraft)
-                        chatsRecording = false
-                    } label: {
-                        Image(systemName: "checkmark")
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.small)
-                    .disabled(!chatsDraft.isSet || chatsDraft == container.chatsHotkey)
-                    Button {
-                        container.setChatsHotkey(.init(keyCode: SettingsDefaults.chatsHotkeyKeyCode, modifiers: SettingsDefaults.chatsHotkeyModifiers))
-                        loadDraft()
-                        chatsRecording = false
-                    } label: {
-                        Image(systemName: "arrow.uturn.backward")
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .controlSize(.small)
-                }
+                ShortcutField(
+                    combination: $chatsDraft, recording: $chatsRecording, applied: container.chatsHotkey,
+                    onCommit: { container.setChatsHotkey($0) }, onCancel: { chatsDraft = container.chatsHotkey }
+                )
+                .frame(width: 110, height: Self.shortcutControlHeight)
+                .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8))
             }
             Divider()
             switchRow(
@@ -190,12 +141,9 @@ struct SettingsSectionView: View {
                 String(localized: "Convert to"),
                 help: String(localized: "The destination for entries such as 100aed; official Bank of Russia rates"),
                 width: 100,
-                get: { container.settings.spotlightCurrency }, set: { container.setSpotlightCurrency($0) }
-            ) {
-                ForEach(["RUB", "USD", "EUR", "AED", "CNY", "GBP", "JPY"], id: \.self) { code in
-                    Text(verbatim: code).tag(code)
-                }
-            }
+                get: { container.settings.spotlightCurrency }, set: { container.setSpotlightCurrency($0) },
+                options: ["RUB", "USD", "EUR", "AED", "CNY", "GBP", "JPY"].map { ($0, $0) }
+            )
             .padding(.leading, 18)
             .disabled(!container.settings.spotlightModeEnabled || !container.settings.spotlightConvertersEnabled)
             switchRow(
@@ -223,17 +171,22 @@ struct SettingsSectionView: View {
 
     private var pluginGroups: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(String(localized: "What a model may use while it answers. Each plugin is off until you turn it on."))
-                .font(.callout).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(localized: "Model Plugins")).font(.headline)
+                Text(String(localized: "What a model may use while it answers. Each plugin is off until you turn it on."))
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            .padding(.leading, Self.headerInset)
             ForEach(PluginGroup.allCases, id: \.self) { kind in
-                Divider()
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 8) {
                     Label(Self.title(of: kind), systemImage: Self.symbol(of: kind))
                         .font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-                    plugins(kind)
+                        .padding(.leading, Self.headerInset)
+                    SettingsCard { plugins(kind) }
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func plugins(_ kind: PluginGroup) -> some View {
@@ -262,11 +215,8 @@ struct SettingsSectionView: View {
                         width: 160,
                         get: { container.settings.searchProvider == "google" ? "google" : "duckduckgo" },
                         set: { container.setSearchProvider($0) },
-                        display: { $0 == "google" ? "Google" : "DuckDuckGo" }
-                    ) {
-                        Text(verbatim: "DuckDuckGo").tag("duckduckgo")
-                        Text(verbatim: "Google").tag("google")
-                    }
+                        options: [("DuckDuckGo", "duckduckgo"), ("Google", "google")]
+                    )
                 }
                 smallSwitch(get: { container.settings.toolsEnabled }, set: { container.setToolsEnabled($0) })
             }
@@ -275,22 +225,15 @@ struct SettingsSectionView: View {
             String(localized: "Read from a page"), help: String(localized: "A longer page is cut to this many characters"),
             width: 120,
             get: { container.settings.pageCharacters }, set: { container.setPageCharacters($0) },
-            display: { "\($0 / 1000)k" }
-        ) {
-            ForEach(Self.pageSizes, id: \.self) { size in
-                Text(verbatim: "\(size / 1000)k").tag(size)
-            }
-        }
+            options: Self.pageSizes.map { ("\($0 / 1000)k", $0) }
+        )
         pickerRow(
             String(localized: "Requests in a row"),
             help: String(localized: "How many searches and pages the model may take before it answers"),
             width: 120,
-            get: { container.settings.toolIterations }, set: { container.setToolIterations($0) }
-        ) {
-            ForEach(Self.toolRounds, id: \.self) { rounds in
-                Text(verbatim: "\(rounds)").tag(rounds)
-            }
-        }
+            get: { container.settings.toolIterations }, set: { container.setToolIterations($0) },
+            options: Self.toolRounds.map { ("\($0)", $0) }
+        )
     }
 
     @ViewBuilder
@@ -307,9 +250,6 @@ struct SettingsSectionView: View {
                     Image(systemName: "trash")
                 }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.small)
-                .foregroundStyle(.secondary)
             }
         }
         row(String(localized: "Folders the model may read"), indented: true) {
@@ -325,12 +265,8 @@ struct SettingsSectionView: View {
             HStack(spacing: 10) {
                 picker(
                     width: 160, get: { container.settings.idleUnloadSeconds }, set: { container.setIdleTimeout($0) },
-                    display: { value in Self.idleTimeouts.first(where: { $0.1 == value })?.0 ?? "\(Int(value))" }
-                ) {
-                    ForEach(Self.idleTimeouts, id: \.1) { title, seconds in
-                        Text(title).tag(seconds)
-                    }
-                }
+                    options: Self.idleTimeouts
+                )
                 Button(String(localized: "Unload Now")) { container.unloadNow() }
                     .buttonStyle(.glass)
                     .disabled(container.engineState.modelID == nil)
@@ -377,20 +313,20 @@ struct SettingsSectionView: View {
                 }
                 picker(
                     width: 140, get: { container.settings.apiCORSMode }, set: { container.setCORSMode($0) },
-                    display: { value in
-                        switch value {
-                        case "off": String(localized: "Off")
-                        case "custom": String(localized: "Custom list")
-                        default: String(localized: "Localhost only")
-                        }
-                    }
-                ) {
-                    Text(String(localized: "Localhost only")).tag("localhost")
-                    Text(String(localized: "Off")).tag("off")
-                    Text(String(localized: "Custom list")).tag("custom")
-                }
+                    options: [
+                        (String(localized: "Localhost only"), "localhost"),
+                        (String(localized: "Off"), "off"),
+                        (String(localized: "Custom list"), "custom"),
+                    ]
+                )
             }
         }
+    }
+
+    // A saved address that is no longer on this Mac is still shown as the title, so the pop-up is never blank.
+    private var interfaceOptions: [(String, String)] {
+        [(String(localized: "This Mac only"), "127.0.0.1"), (String(localized: "All"), "0.0.0.0")]
+            + NetworkInterfaces.addresses().map { ("\($0.name) · \($0.address)", $0.address) }
     }
 
     private var interfaceRow: some View {
@@ -398,22 +334,8 @@ struct SettingsSectionView: View {
             HStack(spacing: 10) {
                 picker(
                     width: 220, get: { container.settings.apiBindHost }, set: { container.setAPIBindHost($0) },
-                    display: { value in
-                        switch value {
-                        case "127.0.0.1": String(localized: "This Mac only")
-                        case "0.0.0.0": String(localized: "All")
-                        default:
-                            NetworkInterfaces.addresses().first(where: { $0.address == value })
-                                .map { "\($0.name) · \($0.address)" } ?? value
-                        }
-                    }
-                ) {
-                    Text(String(localized: "This Mac only")).tag("127.0.0.1")
-                    Text(String(localized: "All")).tag("0.0.0.0")
-                    ForEach(NetworkInterfaces.addresses(), id: \.address) { interface in
-                        Text(verbatim: "\(interface.name) · \(interface.address)").tag(interface.address)
-                    }
-                }
+                    options: interfaceOptions
+                )
                 // The port sits with the interface: together they are the address.
                 Text(String(localized: "Port")).foregroundStyle(container.apiPortBusy ? .red : .secondary)
                     .fixedSize()  // keep the whole word on one line
@@ -449,37 +371,20 @@ struct SettingsSectionView: View {
         row(title, help: help, indented: indented) { smallSwitch(get: get, set: set) }
     }
 
+    // A glass pop-up: the title on the left, the chevrons at the right edge, the width fixed so the rows line up.
     private func picker<Value: Hashable>(
         width: CGFloat, get: @escaping @MainActor @Sendable () -> Value, set: @escaping @MainActor @Sendable (Value) -> Void,
-        display: @escaping @MainActor @Sendable (Value) -> String = { String(describing: $0) },
-        @ViewBuilder options: () -> some View
+        options: [(String, Value)]
     ) -> some View {
-        Menu {
-            Picker("", selection: Binding(get: get, set: set)) { options() }
-                .pickerStyle(.inline)
-                .labelsHidden()
-        } label: {
-            HStack(spacing: 6) {
-                Spacer(minLength: 0)
-                Text(display(get())).lineLimit(1).truncationMode(.middle)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(.secondary)
-            }
-            .glassMenu(width: width)
-        }
-        .menuStyle(.borderlessButton)
-        .buttonStyle(.plain)
-        .frame(width: width, alignment: .trailing)
+        GlassPopUp(width: width, options: options, current: get(), onSelect: set)
     }
 
     private func pickerRow<Value: Hashable>(
         _ title: String, help: String? = nil, width: CGFloat,
         get: @escaping @MainActor @Sendable () -> Value, set: @escaping @MainActor @Sendable (Value) -> Void,
-        display: @escaping @MainActor @Sendable (Value) -> String = { String(describing: $0) },
-        @ViewBuilder options: () -> some View
+        options: [(String, Value)]
     ) -> some View {
-        row(title, help: help) { picker(width: width, get: get, set: set, display: display, options: options) }
+        row(title, help: help) { picker(width: width, get: get, set: set, options: options) }
     }
 
     private func row(_ title: String, help: String? = nil, indented: Bool = false, @ViewBuilder control: () -> some View) -> some View {
@@ -498,9 +403,9 @@ struct SettingsSectionView: View {
     }
 
     private func group(_ title: String, @ViewBuilder content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title).font(.headline)
-            content()
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.headline).padding(.leading, Self.headerInset)
+            SettingsCard { content() }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -614,9 +519,100 @@ struct SettingsSectionView: View {
     }
 }
 
+private struct SettingsCard<Content: View>: View {
+    private let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+}
+
+private struct GlassPopUp<Value: Hashable>: View {
+    let width: CGFloat
+    let options: [(String, Value)]
+    let current: Value
+    let onSelect: @MainActor @Sendable (Value) -> Void
+
+    @State private var anchor = PopUpAnchor()
+    @State private var handler = PopUpHandler()
+
+    private var title: String {
+        options.first(where: { $0.1 == current })?.0 ?? String(describing: current)
+    }
+
+    var body: some View {
+        Button(action: showMenu) {
+            HStack(spacing: 6) {
+                Text(verbatim: title).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.glass)
+        .frame(width: width)
+        .background { PopUpAnchorView(anchor: anchor) }
+    }
+
+    private func showMenu() {
+        guard let view = anchor.view else { return }
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        handler.pick = { [options, onSelect] index in onSelect(options[index].1) }
+        for (index, option) in options.enumerated() {
+            let item = NSMenuItem(title: option.0, action: #selector(PopUpHandler.choose(_:)), keyEquivalent: "")
+            item.target = handler
+            item.tag = index
+            item.state = option.1 == current ? .on : .off
+            menu.addItem(item)
+        }
+        // Just under the button, left edges aligned; the anchor view is not flipped, so y = 0 is its bottom edge.
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: -2), in: view)
+    }
+}
+
+@MainActor
+private final class PopUpAnchor {
+    weak var view: NSView?
+}
+
+@MainActor
+private final class PopUpHandler: NSObject {
+    var pick: (@MainActor (Int) -> Void)?
+    @objc func choose(_ sender: NSMenuItem) { pick?(sender.tag) }
+}
+
+// Gives `GlassPopUp` the AppKit view it needs to open its menu from; it sits behind the button, same size.
+private struct PopUpAnchorView: NSViewRepresentable {
+    let anchor: PopUpAnchor
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        anchor.view = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        anchor.view = view
+    }
+}
+
 private struct ShortcutField: NSViewRepresentable {
     @Binding var combination: GlobalHotkey.Combination
     @Binding var recording: Bool
+    let applied: GlobalHotkey.Combination  // the shortcut that is live now
+    let onCommit: @MainActor (GlobalHotkey.Combination) -> Void
+    let onCancel: @MainActor () -> Void
 
     func makeNSView(context: Context) -> Recorder {
         let view = Recorder()
@@ -630,21 +626,30 @@ private struct ShortcutField: NSViewRepresentable {
 
     func updateNSView(_ view: Recorder, context: Context) {
         view.combination = combination
+        view.applied = applied
+        view.onCommit = onCommit
+        view.onCancel = onCancel
         view.recording = recording
         view.needsDisplay = true
     }
 
     final class Recorder: NSView {
         var combination = GlobalHotkey.Combination(keyCode: 0, modifiers: 0) { didSet { needsDisplay = true } }
+        var applied = GlobalHotkey.Combination(keyCode: 0, modifiers: 0) { didSet { needsDisplay = true } }
         var recording = false { didSet { needsDisplay = true } }
+        // Recorded but not applied yet: Return applies it, Esc drops it, leaving the field drops it too.
+        private var awaiting = false { didSet { needsDisplay = true } }
         var onCapture: ((GlobalHotkey.Combination) -> Void)?
         var onRecordingChange: ((Bool) -> Void)?
+        var onCommit: (@MainActor (GlobalHotkey.Combination) -> Void)?
+        var onCancel: (@MainActor () -> Void)?
 
         override var acceptsFirstResponder: Bool { true }
         override var intrinsicContentSize: NSSize { NSSize(width: 110, height: 22) }
 
         override func mouseDown(with event: NSEvent) {
             guard event.clickCount == 2 else { return }
+            awaiting = false
             window?.makeFirstResponder(self)
             recording = true
             onRecordingChange?(true)
@@ -652,14 +657,19 @@ private struct ShortcutField: NSViewRepresentable {
         }
 
         override func keyDown(with event: NSEvent) {
-            guard recording else { return super.keyDown(with: event) }
-            capture(event)
+            if recording {
+                capture(event)
+            } else if !handleConfirmation(event) {
+                super.keyDown(with: event)
+            }
         }
 
         override func performKeyEquivalent(with event: NSEvent) -> Bool {
-            guard recording else { return super.performKeyEquivalent(with: event) }
-            capture(event)
-            return true
+            if recording {
+                capture(event)
+                return true
+            }
+            return handleConfirmation(event) || super.performKeyEquivalent(with: event)
         }
 
         private func capture(_ event: NSEvent) {
@@ -668,7 +678,27 @@ private struct ShortcutField: NSViewRepresentable {
             guard event.keyCode != 53 else { return }  // Esc: keep what was there
             let modifiers = GlobalHotkey.carbonModifiers(from: event.modifierFlags)
             guard modifiers != 0 else { return }  // a key on its own would fire while typing anywhere
-            onCapture?(.init(keyCode: Int(event.keyCode), modifiers: modifiers))
+            let captured = GlobalHotkey.Combination(keyCode: Int(event.keyCode), modifiers: modifiers)
+            combination = captured
+            awaiting = captured != applied  // the same shortcut again has nothing to apply
+            onCapture?(captured)
+        }
+
+        // Return applies the recorded combination, Esc drops it. Anything else is not ours.
+        private func handleConfirmation(_ event: NSEvent) -> Bool {
+            guard awaiting else { return false }
+            switch event.keyCode {
+            case 36, 76:  // Return, keypad Enter
+                awaiting = false
+                onCommit?(combination)
+                return true
+            case 53:  // Esc
+                awaiting = false
+                onCancel?()
+                return true
+            default:
+                return false
+            }
         }
 
         override func resignFirstResponder() -> Bool {
@@ -676,24 +706,32 @@ private struct ShortcutField: NSViewRepresentable {
                 recording = false
                 onRecordingChange?(false)
             }
+            if awaiting {
+                awaiting = false
+                onCancel?()
+            }
             return true
         }
 
         override func draw(_ dirtyRect: NSRect) {
-            if recording {
+            let highlighted = recording || awaiting
+            if highlighted {
                 let shape = NSBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), xRadius: 6, yRadius: 6)
-                NSColor.controlAccentColor.withAlphaComponent(0.15).setFill()
-                shape.fill()
+                if recording {
+                    NSColor.controlAccentColor.withAlphaComponent(0.15).setFill()
+                    shape.fill()
+                }
                 NSColor.controlAccentColor.setStroke()
-                shape.lineWidth = 2
+                shape.lineWidth = recording ? 2 : 1
                 shape.stroke()
             }
+            let shown = awaiting ? combination : applied
             let text =
                 recording
-                ? String(localized: "Press the keys") : (GlobalHotkey.describe(combination) ?? String(localized: "not set"))
+                ? String(localized: "Press the keys") : (GlobalHotkey.describe(shown) ?? String(localized: "not set"))
             let attributes: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
-                .foregroundColor: recording ? NSColor.controlAccentColor : NSColor.labelColor,
+                .foregroundColor: highlighted ? NSColor.controlAccentColor : NSColor.labelColor,
             ]
             let size = (text as NSString).size(withAttributes: attributes)
             (text as NSString).draw(
@@ -738,7 +776,7 @@ struct AboutSectionView: View {
                     container.updates.checkApp(force: true)
                 } label: {
                     HStack(spacing: 6) {
-                        if container.updates.isCheckingApp { ProgressView().controlSize(.small) }
+                        if container.updates.isCheckingApp { ProgressView() }
                         Text(String(localized: "Check for Updates"))
                     }
                 }
