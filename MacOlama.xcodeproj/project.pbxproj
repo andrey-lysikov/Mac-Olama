@@ -513,7 +513,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama;
 				PRODUCT_MODULE_NAME = MacOlama;
 				PRODUCT_NAME = "Mac-Olama";
@@ -544,7 +544,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama;
 				PRODUCT_MODULE_NAME = MacOlama;
 				PRODUCT_NAME = "Mac-Olama";

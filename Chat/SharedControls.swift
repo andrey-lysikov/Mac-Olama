@@ -196,13 +196,20 @@ private final class ContextPermissionMenuTarget: NSObject {
 }
 
 struct CompactionSuggestionView: View {
+    /// Context fill fraction at which compaction is suggested; also shown in the message.
+    static let threshold: Double = 0.4
+
+    private var thresholdText: String {
+        Self.threshold.formatted(.percent.precision(.fractionLength(0)))
+    }
+
     let onCompact: () -> Void
     let onDismiss: () -> Void
     let onDisable: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(String(localized: "Context is at least 40% full. Compact it before sending?"), systemImage: "rectangle.compress.vertical")
+            Label(String(localized: "Context is at least \(thresholdText) full. Compact it before sending?"), systemImage: "rectangle.compress.vertical")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {

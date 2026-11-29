@@ -330,7 +330,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         guard let selectedChatID, let contextLimit, !messages.isEmpty, !isGenerating,
             !container.settings.compactionPromptDisabled(for: selectedChatID)
         else { return false }
-        return contextUsed * 5 >= contextLimit * 2
+        return Double(contextUsed) >= Double(contextLimit) * CompactionSuggestionView.threshold
     }
 
     // Messages
@@ -644,7 +644,6 @@ private struct ChatsSplitView: View {
             case .models:
                 if let models {
                     ModelLibraryHeader(viewModel: models, hubs: [.huggingFace, .modelScope, .link])
-                        .padding(14).glassCard(radius: 18)
                         .padding(.horizontal, 16).padding(.vertical, 8)
                         .onAppear { if models.hub == .api { models.hub = .huggingFace } }
                     ModelLibraryView(viewModel: models)
@@ -653,7 +652,6 @@ private struct ChatsSplitView: View {
                 if let models {
                     // Connection form on top (name, link, token), the connected list below.
                     APIConnectionForm(viewModel: models)
-                        .padding(14).glassCard(radius: 18)
                         .padding(.horizontal, 16).padding(.vertical, 8)
                     ModelLibraryView(viewModel: models, apiOnly: true)
                 }

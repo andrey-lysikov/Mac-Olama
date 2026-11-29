@@ -12,7 +12,8 @@
             "value" : "%1$@\n\n%2$@"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@ — %@" : {
       "localizations" : {
@@ -22,7 +23,8 @@
             "value" : "%1$@ — %2$@"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "%@ does not hold prediction heads for %@." : {
       "localizations" : {
@@ -309,6 +311,7 @@
       }
     },
     "Account" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -654,17 +657,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запрашивать для каждого действия"
-          }
-        }
-      }
-    },
-    "Ask a question…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Задайте вопрос…"
           }
         }
       }
@@ -1469,17 +1461,6 @@
         }
       }
     },
-    "Connect via API" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Подключение через API"
-          }
-        }
-      }
-    },
     "Connected" : {
       "localizations" : {
         "ru" : {
@@ -1546,12 +1527,18 @@
         }
       }
     },
-    "Context is at least 40% full. Compact it before sending?" : {
+    "Context is at least %@ full. Compact it before sending?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Context is at least %1$@ full. Compact it before sending?"
+          }
+        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Контекст заполнен на 40% или больше. Сжать его перед отправкой?"
+            "value" : "Контекст заполнен на %1$@ или больше. Сжать его перед отправкой?"
           }
         }
       }
@@ -2776,28 +2763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "к"
-          }
-        }
-      }
-    },
-    "Language" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Язык"
-          }
-        }
-      }
-    },
-    "Language: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Язык: %@"
           }
         }
       }
@@ -4157,6 +4122,7 @@
       }
     },
     "Preferences" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -4952,17 +4918,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поиск по чатам"
-          }
-        }
-      }
-    },
-    "Search results per query" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Результатов поиска на запрос"
           }
         }
       }
@@ -6541,17 +6496,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Погода"
-          }
-        }
-      }
-    },
-    "Web pages" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Веб-страницы"
           }
         }
       }

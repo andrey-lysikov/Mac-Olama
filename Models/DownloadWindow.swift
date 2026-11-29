@@ -558,12 +558,12 @@ struct ModelLibraryView: View {
     private func content(_ vm: DownloadViewModel) -> some View {
         @Bindable var vm = vm
         return VStack(spacing: 0) {
-            if let error = vm.searchError {
+            if !apiOnly, let error = vm.searchError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
                     .symbolRenderingMode(.multicolor).font(.callout)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.vertical, 8)
             }
-            if vm.hasSearched {
+            if !apiOnly, vm.hasSearched {
                 ScrollView {
                     LazyVStack(spacing: 0) { results(vm) }.padding(.horizontal, 16).padding(.vertical, 4)
                 }

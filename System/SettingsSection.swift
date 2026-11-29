@@ -23,9 +23,12 @@ struct SettingsSectionView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                group(String(localized: "Preferences")) { preferences }
+                preferences
+                Divider()
                 group(String(localized: "Quick panel")) { quickPanel }
+                Divider()
                 group(String(localized: "Model Plugins")) { pluginGroups }
+                Divider()
                 group(String(localized: "API Access")) { apiAccess }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
@@ -430,8 +433,6 @@ struct SettingsSectionView: View {
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .glassCard(radius: 18)
     }
 
     private func addFolder() {

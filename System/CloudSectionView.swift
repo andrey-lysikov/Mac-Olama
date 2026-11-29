@@ -15,19 +15,24 @@ struct CloudSectionView: View {
     private var centered: Bool { !store.isSignedIn && !store.isSigningIn }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                group(String(localized: "Account")) { account }
-                if store.isSignedIn {
-                    group(String(localized: "Models")) { models }
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    account
                 }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .defaultScrollAnchor(.top, for: .alignment)
+            .scrollContentBackground(.hidden)
+            .scrollEdgeEffectHidden(true, for: .top)
+            // The connected models card sits at the bottom edge, as in the local and API sections.
+            if store.isSignedIn {
+                models
+                    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 16)
+                    .layoutPriority(1)
+            }
         }
-        .defaultScrollAnchor(.top, for: .alignment)
-        .scrollContentBackground(.hidden)
-        .scrollEdgeEffectHidden(true, for: .top)
         .onAppear {
             baseDraft = provider == store.provider ? store.baseAPI.absoluteString : provider.defaultBaseAPI
             keyDraft = store.isSignedIn && !provider.usesOAuth ? keyDraft : ""
@@ -280,27 +285,38 @@ struct CloudSectionView: View {
     }
 
     private var models: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if store.catalog.isEmpty, !store.isRefreshing {
-                Text(String(localized: "No models available for this account."))
-                    .font(.callout).foregroundStyle(.secondary)
-            }
-            ForEach(store.catalog) { model in
-                Divider()
-                modelRow(model)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(String(localized: "Connected Models")).font(.headline).padding(.bottom, 4)
+            VStack(alignment: .leading, spacing: 0) {
+                if store.catalog.isEmpty, !store.isRefreshing {
+                    Text(String(localized: "No models available for this account."))
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+                ForEach(Array(store.catalog.enumerated()), id: \.element.id) { index, model in
+                    if index > 0 { Divider() }
+                    modelRow(model)
+                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .glassCard(radius: 22)
     }
 
     private func modelRow(_ model: CloudModel) -> some View {
         HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(model.displayName)
+            ModelIconView(owners: nil, source: provider.source, size: 24)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(model.displayName).font(.title3.weight(.semibold))
+                    .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                 Text(model.id).font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                 if let detail = model.detail, !detail.isEmpty {
-                    Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(detail).font(.caption).foregroundStyle(.secondary)
+                        .lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                 }
             }
+            .layoutPriority(1)
             Spacer(minLength: 8)
             if model.contextOptions.count > 1 {
                 ChoiceMenu(
@@ -334,6 +350,7 @@ struct CloudSectionView: View {
             Toggle("", isOn: Binding(get: { store.isEnabled(model) }, set: { store.setEnabled($0, for: model) }))
                 .labelsHidden().toggleStyle(.switch).controlSize(.small)
         }
+        .padding(.vertical, 12)
     }
 
     private func reasoningButton(_ model: CloudModel) -> some View {
@@ -379,7 +396,5 @@ struct CloudSectionView: View {
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .glassCard(radius: 18)
     }
 }
