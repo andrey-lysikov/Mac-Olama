@@ -310,17 +310,6 @@
         }
       }
     },
-    "Account" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Аккаунт"
-          }
-        }
-      }
-    },
     "Actions" : {
       "localizations" : {
         "ru" : {
@@ -4149,17 +4138,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Головы предсказания публикуются отдельным небольшим репозиторием для этой сборки модели."
-          }
-        }
-      }
-    },
-    "Preferences" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Предпочтения"
           }
         }
       }
