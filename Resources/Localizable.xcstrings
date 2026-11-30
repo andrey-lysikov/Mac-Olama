@@ -2604,6 +2604,16 @@
         }
       }
     },
+    "General Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общие настройки"
+          }
+        }
+      }
+    },
     "Git" : {
       "localizations" : {
         "ru" : {

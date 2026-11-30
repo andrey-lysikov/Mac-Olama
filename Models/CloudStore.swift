@@ -100,7 +100,7 @@ final class CloudStore {
                 if !Task.isCancelled { errorMessage = CloudError.expired.description }
             } catch is CancellationError {
             } catch {
-                if !Task.isCancelled { errorMessage = "\(error)" }
+                if !Task.isCancelled { errorMessage = error.localizedDescription }
             }
         }
     }
@@ -263,7 +263,7 @@ final class CloudStore {
             errorMessage = CloudError.unauthorized(provider).description
             onChange()
         } catch {
-            errorMessage = "\(error)"
+            errorMessage = error.localizedDescription
         }
     }
 

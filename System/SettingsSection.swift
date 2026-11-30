@@ -12,7 +12,7 @@ struct SettingsSectionView: View {
     @State private var chatsRecording = false
 
     private static let shortcutControlHeight: CGFloat = 28
-    private static let headerInset: CGFloat = 4  // section titles line up with the card's rounded edge
+    private static let headerInset: CGFloat = 4
     private static let pageSizes = [4000, 8000, 12000, 20000, 30000, 60000]
     private static let toolRounds = [10, 25, 50, 75, 100, 125, 150]
     private static let idleTimeouts: [(String, TimeInterval)] = [
@@ -25,7 +25,7 @@ struct SettingsSectionView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                SettingsCard { preferences }
+                group(String(localized: "General Settings")) { preferences }
                 group(String(localized: "Quick panel")) { quickPanel }
                 pluginGroups
                 group(String(localized: "API Access")) { apiAccess }
@@ -165,8 +165,6 @@ struct SettingsSectionView: View {
                 get: { container.settings.spotlightActionsEnabled }, set: { container.setSpotlightActionsEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
         }
-        // Keep the old plugin values persisted for compatibility with older
-        // app versions; the current model tool set no longer includes them.
     }
 
     private var pluginGroups: some View {
@@ -530,7 +528,6 @@ private struct SettingsCard<Content: View>: View {
         content
             .padding(.horizontal, 14).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 

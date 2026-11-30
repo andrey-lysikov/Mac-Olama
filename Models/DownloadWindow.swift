@@ -29,7 +29,6 @@ final class DownloadViewModel {
         }
         @MainActor var icon: Image {
             if let owner = source?.avatarOwner, let avatar = ModelIcons.shared.avatar(owner) {
-                // The picker is drawn by AppKit: the logo goes in as a small rounded image.
                 return Image(nsImage: ModelIcons.rounded(avatar, side: 14))
             }
             switch self {
@@ -470,10 +469,14 @@ struct ModelLibraryHeader: View {
                     Text(verbatim: viewModel.hub.title)
                     Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary)
                 }
-                .frame(height: 30)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
+                .contentShape(Capsule())
+                .glassEffect(.regular.interactive(), in: Capsule())
             }
-            .menuStyle(.button).menuIndicator(.hidden)
-            .buttonStyle(.glass).buttonBorderShape(.capsule)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
             .fixedSize()
             .accessibilityLabel(String(localized: "Hub"))
             // Search capsule: magnifier left, clear right; exact-name modes confirm on the right.

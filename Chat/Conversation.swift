@@ -604,7 +604,7 @@ public actor ConversationService {
         let language = configuration.preferredLanguage
         let system = [
             language.isEmpty ? "" : "Always reply in \(language) unless the user explicitly asks for another language.",
-            Self.guidance(toolSpecs: toolSpecs), codingContext ?? "", chat.systemPrompt ?? "",
+            Self.guidance(toolSpecs: toolSpecs), codingContext ?? "", chat.systemPrompt ?? "", codingDynamicContext ?? "",
         ].filter { !$0.isEmpty }.joined(separator: "\n\n")
         result.append(EngineMessage(role: .system, content: system))
         used += Self.estimateTokens(system) + Self.estimateTokens(toolSpecs)
@@ -655,9 +655,6 @@ public actor ConversationService {
         // never start history with an orphan tool result
         while let head = kept.first, head.role == .tool { kept.removeFirst() }
         result.append(contentsOf: kept)
-        if let codingDynamicContext, !codingDynamicContext.isEmpty {
-            result.append(EngineMessage(role: .system, content: codingDynamicContext))
-        }
         return result
     }
 

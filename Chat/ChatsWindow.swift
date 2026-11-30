@@ -1367,7 +1367,6 @@ struct ChatMessageView: View {
                             Button(action: onRegenerate) {
                                 Image(systemName: "arrow.clockwise")
                             }
-                            .buttonStyle(.glass)
                         }
                         // The count is read against its limit, so a reply cut short says what it ran into.
                         let limit = message.modelID.flatMap { container.replyLimit(forModel: $0) }
