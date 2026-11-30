@@ -136,6 +136,17 @@
         }
       }
     },
+    "%@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "%@%@" : {
       "localizations" : {
         "en" : {
@@ -340,12 +351,42 @@
         }
       }
     },
+    "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте Authorization Key из проекта GigaChat API. Токены доступа обновляются автоматически."
+          }
+        }
+      }
+    },
     "Add the sk-sp- key from your Coding Plan page. Use the plan key, not a pay-as-you-go Model Studio key." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Добавьте ключ sk-sp- со страницы Coding Plan. Используйте ключ подписки, а не ключ Model Studio с оплатой по токенам."
+          }
+        }
+      }
+    },
+    "Add this event to the calendar?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить это событие в календарь?"
+          }
+        }
+      }
+    },
+    "Add this reminder?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить это напоминание?"
           }
         }
       }
@@ -1372,6 +1413,26 @@
         }
       }
     },
+    "Cloud connection failed. Retry %lld of %lld…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбой соединения с облачной моделью. Повтор %1$lld из %2$lld…"
+          }
+        }
+      }
+    },
+    "Cloud Request Retries" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторы запросов к облачной модели"
+          }
+        }
+      }
+    },
     "Coding" : {
       "localizations" : {
         "ru" : {
@@ -1784,6 +1845,16 @@
         }
       }
     },
+    "Create this note?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать эту заметку?"
+          }
+        }
+      }
+    },
     "Creating a commit…" : {
       "localizations" : {
         "ru" : {
@@ -1900,6 +1971,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "По умолчанию (%@)"
+          }
+        }
+      }
+    },
+    "Default for New Chats" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию для новых чатов"
           }
         }
       }
@@ -2554,6 +2635,16 @@
         }
       }
     },
+    "General Settings" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Общие настройки"
+          }
+        }
+      }
+    },
     "Generating · %@ · %lld tok/s" : {
       "localizations" : {
         "ru" : {
@@ -2600,16 +2691,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Получаю курсы Банка России…"
-          }
-        }
-      }
-    },
-    "General Settings" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Общие настройки"
           }
         }
       }
@@ -2680,6 +2761,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сколько поисков и страниц модель может сделать, прежде чем ответить"
+          }
+        }
+      }
+    },
+    "How many times a cloud model request is repeated after a timeout or temporary connection failure" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сколько раз запрос к облачной модели повторяется после таймаута или временного сбоя соединения"
+          }
+        }
+      }
+    },
+    "How model plugin actions are approved in a newly created chat" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как подтверждать действия плагинов модели в новом чате"
           }
         }
       }
@@ -4342,6 +4443,16 @@
         }
       }
     },
+    "Read the text on your screen?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитать текст на вашем экране?"
+          }
+        }
+      }
+    },
     "Read: %@ tokens" : {
       "localizations" : {
         "ru" : {
@@ -4788,6 +4899,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Выполнить эту операцию Git?"
+          }
+        }
+      }
+    },
+    "Run this shortcut?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запустить эту быструю команду?"
           }
         }
       }
@@ -5262,12 +5383,12 @@
         }
       }
     },
-    "Stop Generation" : {
+    "Stop" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Остановить генерацию"
+            "value" : "Остановить"
           }
         }
       }
@@ -5514,6 +5635,16 @@
         }
       }
     },
+    "The cloud model request failed after %lld automatic retries: %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрос к облачной модели не выполнен после %1$lld автоматических повторов: %2$@"
+          }
+        }
+      }
+    },
     "The DeepSeek balance is empty. Top it up to continue." : {
       "localizations" : {
         "ru" : {
@@ -5540,6 +5671,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Документ пуст."
+          }
+        }
+      }
+    },
+    "The failed response is no longer available. Send the question again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неудачный ответ больше недоступен. Отправьте вопрос ещё раз."
           }
         }
       }
@@ -6210,6 +6351,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введите имя модели так, как его знает сервер, например qwen3:8b."
+          }
+        }
+      }
+    },
+    "Type this text in Safari?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести этот текст в Safari?"
           }
         }
       }

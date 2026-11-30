@@ -5,8 +5,6 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-// SymbolButton
-
 struct SymbolButton: View {
     let symbol: String
     let help: String
@@ -19,15 +17,11 @@ struct SymbolButton: View {
         Button(role: role, action: action) {
             Image(systemName: symbol).font(.system(size: size)).frame(width: 24, height: 24).contentShape(Rectangle())
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .controlSize(.small)
+        .buttonStyle(.plain)
         .foregroundStyle(style)
         .accessibilityLabel(help)
     }
 }
-
-// Context and permission control
 
 struct ContextPermissionControl: View {
     let used: Int
@@ -473,6 +467,24 @@ extension ChoiceMenu where Footer == EmptyView {
         @ViewBuilder row: @escaping (Item) -> Row, @ViewBuilder label: () -> MenuLabel
     ) {
         self.init(items: items, choose: choose, isEnabled: isEnabled, row: row, footer: { EmptyView() }, label: label)
+    }
+}
+
+@MainActor
+enum AttachmentPreviewBindings {
+    static func image(
+        _ image: ConversationStreamCoordinator.PendingImage,
+        selection: Binding<ConversationStreamCoordinator.PendingImage?>
+    ) -> Binding<Bool> {
+        Binding(
+            get: { selection.wrappedValue?.id == image.id },
+            set: { if !$0, selection.wrappedValue?.id == image.id { selection.wrappedValue = nil } })
+    }
+
+    static func document(_ document: DocumentInput, selection: Binding<DocumentInput?>) -> Binding<Bool> {
+        Binding(
+            get: { selection.wrappedValue?.name == document.name },
+            set: { if !$0, selection.wrappedValue?.name == document.name { selection.wrappedValue = nil } })
     }
 }
 

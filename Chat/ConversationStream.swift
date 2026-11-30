@@ -84,6 +84,12 @@ final class ConversationStreamCoordinator {
         get { container.draft.documents }
         set { container.draft.documents = newValue }
     }
+    private enum PreparedAttachment: @unchecked Sendable {
+        case image(data: Data, thumbnail: NSImage)
+        case document(DocumentInput)
+        case unsupported
+    }
+
     private struct RunState {
         var streamingText = ""
         var unshownText = ""
@@ -241,27 +247,43 @@ final class ConversationStreamCoordinator {
         ask(queuedQuestions.remove(at: index))
     }
 
+    private nonisolated static func loadAttachments(
+        _ attachments: [Attachment], directory: URL
+    ) -> (images: [ImageInput], documents: [DocumentInput]) {
+        var images: [ImageInput] = []
+        var documents: [DocumentInput] = []
+        for attachment in attachments {
+            let url = directory.appendingPathComponent(attachment.relativePath)
+            // One unreadable file must not silently drop the question's other attachments.
+            guard let data = try? Data(contentsOf: url) else { continue }
+            switch attachment.kind {
+            case .image:
+                images.append(ImageInput(data: data, mimeType: url.pathExtension == "jpg" ? "image/jpeg" : "image/png"))
+            case .document:
+                documents.append(
+                    DocumentInput(name: attachment.displayName ?? attachment.relativePath, text: String(decoding: data, as: UTF8.self)))
+            }
+        }
+        return (images, documents)
+    }
+
     func regenerate(chatID: UUID) {
         guard messages.last?.role == .assistant, let userIndex = messages.lastIndex(where: { $0.role == .user }) else { return }
         let tail = Array(messages[userIndex...])
         let user = messages[userIndex]
+        let resumingFailure = messages.last?.failure != nil
+        let attachmentsDirectory = container.paths.attachments
         Task {
-            var images: [ImageInput] = []
-            var documents: [DocumentInput] = []
-            for attachment in user.attachments {
-                let url = container.paths.attachments.appendingPathComponent(attachment.relativePath)
-                // One unreadable file must not silently drop the question's other attachments.
-                guard let data = try? Data(contentsOf: url) else { continue }
-                switch attachment.kind {
-                case .image:
-                    images.append(ImageInput(data: data, mimeType: "image/png"))
-                case .document:
-                    documents.append(
-                        DocumentInput(name: attachment.displayName ?? attachment.relativePath, text: String(decoding: data, as: UTF8.self)))
-                }
+            let loaded = await Task.detached(priority: .userInitiated) {
+                Self.loadAttachments(user.attachments, directory: attachmentsDirectory)
+            }.value
+            if !resumingFailure {
+                for message in tail { try? await container.chatStore.deleteMessage(id: message.id) }
             }
-            for message in tail { try? await container.chatStore.deleteMessage(id: message.id) }
-            ask(QueuedQuestion(chatID: chatID, modelID: delegate?.modelIDForSending(), text: user.text, images: images, documents: documents))
+            ask(
+                QueuedQuestion(
+                    chatID: chatID, modelID: delegate?.modelIDForSending(), text: user.text, images: loaded.images,
+                    documents: loaded.documents, resumingFailure: resumingFailure))
         }
     }
 
@@ -276,18 +298,38 @@ final class ConversationStreamCoordinator {
 
     // Attachments
 
+    private nonisolated static func pngData(for image: NSImage) -> Data? {
+        guard let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) else { return nil }
+        return rep.representation(using: .png, properties: [:])
+    }
+
+    private nonisolated static func prepareAttachment(fileURL: URL) -> PreparedAttachment {
+        switch DocumentExtractor.extract(url: fileURL) {
+        case .image(let image):
+            guard let png = pngData(for: image) else { return .unsupported }
+            return .image(data: png, thumbnail: image)
+        case .document(let document): return .document(document)
+        case nil: return .unsupported
+        }
+    }
+
     func attach(image: NSImage) {
-        guard let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
-            let png = rep.representation(using: .png, properties: [:])
-        else { return }
+        guard let png = Self.pngData(for: image) else { return }
         pendingImages.append(PendingImage(data: png, mimeType: "image/png", thumbnail: image))
     }
 
     func attach(fileURL: URL) {
-        switch DocumentExtractor.extract(url: fileURL) {
-        case .image(let image): attach(image: image)
-        case .document(let document): pendingDocuments.append(document)
-        case nil: errorMessage = String(localized: "Unsupported file: \(fileURL.lastPathComponent)")
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let prepared = Self.prepareAttachment(fileURL: fileURL)
+            await MainActor.run {
+                guard let self else { return }
+                switch prepared {
+                case .image(let data, let thumbnail):
+                    self.pendingImages.append(PendingImage(data: data, mimeType: "image/png", thumbnail: thumbnail))
+                case .document(let document): self.pendingDocuments.append(document)
+                case .unsupported: self.errorMessage = String(localized: "Unsupported file: \(fileURL.lastPathComponent)")
+                }
+            }
         }
     }
 
@@ -369,6 +411,7 @@ final class ConversationStreamCoordinator {
     }
 
     private func consume(_ question: QueuedQuestion, chatID: UUID) async {
+        var answerCompleted = false
         // The question of a failed run is already in the history (send() persists
         // it before the first engine request). Resending must replace that copy —
         // deleting it along with the partial answer — not add a duplicate user
@@ -386,7 +429,7 @@ final class ConversationStreamCoordinator {
         do {
             let stream = try await container.conversation.send(
                 chatID: chatID, text: question.text, images: question.images, documents: question.documents,
-                modelID: question.modelID ?? delegate?.modelIDForSending())
+                modelID: question.modelID ?? delegate?.modelIDForSending(), resumingFailure: question.resumingFailure)
             for await event in stream {
                 switch event {
                 case .started(let messageID):
@@ -423,18 +466,27 @@ final class ConversationStreamCoordinator {
                     dropUnshown(chatID: chatID)
                     runStates[chatID]?.streamingText = ""
                     runStates[chatID]?.answerStarted = false
+                case .retryingConnection(let attempt, let maximum):
+                    dropUnshown(chatID: chatID)
+                    runStates[chatID]?.streamingText = ""
+                    runStates[chatID]?.answerStarted = false
+                    runStates[chatID]?.progress?.connectionRetrying(attempt: attempt, maximum: maximum)
+                    publishProgress(chatID: chatID)
                 case .failed(let message):
                     showUnshown(chatID: chatID)
                     runStates[chatID]?.errorMessage = message
+                    if !answerCompleted { container.answerFailed() }
                 case .finished(let message):
                     showUnshown(chatID: chatID)
                     runStates[chatID]?.progress?.endThinking()
                     thoughtSeconds[message.id] = runStates[chatID]?.progress?.reportedThoughtSeconds
+                    answerCompleted = true
                     container.answerFinished(message)
                 }
             }
         } catch {
             runStates[chatID]?.errorMessage = ConversationService.describe(error)
+            if !answerCompleted { container.answerFailed() }
             restoreToComposer(question, chatID: chatID)
             // send() persists the question before the first engine request, so a
             // failure already leaves it in the history. The text now sits in the

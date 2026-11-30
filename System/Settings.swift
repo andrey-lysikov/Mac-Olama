@@ -96,6 +96,8 @@ public enum SettingsKey: String, CaseIterable, Sendable {
     case codingTaskStates = "codingTaskStates"  // [chat id: persistent goal, plan and verification state]
     case codingVerificationStatus = "codingVerificationStatus"  // [chat id: required/passed/failed/unavailable/declined]
     case chatPermissionModes = "chatPermissionModes"  // [chat id: PermissionMode raw value]
+    case defaultPermissionMode = "defaultPermissionMode"  // PermissionMode assigned when a chat is created
+    case cloudTimeoutRetries = "cloudTimeoutRetries"  // Int: automatic retries after temporary cloud request failures
     case compactionPromptOptOuts = "compactionPromptOptOuts"  // [String]: chats that declined compaction prompts
 }
 
@@ -149,6 +151,7 @@ public enum SettingsDefaults {
     public static let pageCharacters = 12_000
     public static let searchResults = 8
     public static let searchProvider = "duckduckgo"
+    public static let cloudTimeoutRetries = 3
 
     public static var registration: [String: Any] {
         [
@@ -185,6 +188,7 @@ public enum SettingsDefaults {
             SettingsKey.spotlightActionsEnabled.rawValue: true,
             SettingsKey.voiceInputEnabled.rawValue: true,
             SettingsKey.voiceAutoSend.rawValue: false,
+            SettingsKey.cloudTimeoutRetries.rawValue: cloudTimeoutRetries,
         ]
     }
 }

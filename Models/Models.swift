@@ -65,6 +65,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
     case deepSeek = "deepseek"
     case alibaba = "alibaba"
     case openAI = "openai"
+    case gigaChat = "gigachat"
 
     public var displayName: String {
         switch self {
@@ -75,6 +76,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
         case .deepSeek: "DeepSeek"
         case .alibaba: "Alibaba"
         case .openAI: "OpenAI"
+        case .gigaChat: "GigaChat"
         }
     }
 
@@ -88,7 +90,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
         switch self {
         case .huggingFace: "huggingface"
         case .modelScope: "modelscope"
-        case .remote, .kimi, .deepSeek, .alibaba, .openAI: nil
+        case .remote, .kimi, .deepSeek, .alibaba, .openAI, .gigaChat: nil
         }
     }
 
@@ -96,7 +98,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
         switch self {
         case .huggingFace, .modelScope: "shippingbox"
         case .remote: "network"
-        case .kimi, .deepSeek, .alibaba, .openAI: "cloud"
+        case .kimi, .deepSeek, .alibaba, .openAI, .gigaChat: "cloud"
         }
     }
 }
@@ -144,6 +146,27 @@ public struct ModelDescriptor: Codable, Sendable, Hashable, Identifiable {
 
     public static func shortName(forRepo repoID: String) -> String {
         (repoID.split(separator: "/").last.map(String.init) ?? repoID).lowercased()
+    }
+
+    public var compactName: String {
+        func isSuffix(_ part: Substring) -> Bool {
+            let p = part.lowercased()
+            if ["mlx", "gguf", "it", "instruct", "chat", "base"].contains(p) { return true }
+            if p.hasPrefix("q"), p.dropFirst().first?.isNumber == true { return true }
+            if p.hasSuffix("bit"), p.dropLast(3).allSatisfy(\.isNumber) { return true }
+            for prefix in ["bf", "fp", "int", "iq"] where p.hasPrefix(prefix) {
+                if p.dropFirst(prefix.count).allSatisfy(\.isNumber) { return true }
+            }
+            let size = p.hasPrefix("e") ? p.dropFirst() : p[...]
+            if let last = size.last, last == "b" || last == "m" {
+                let digits = size.dropLast()
+                if !digits.isEmpty, digits.allSatisfy({ $0.isNumber || $0 == "." }), digits.contains(where: \.isNumber) { return true }
+            }
+            return false
+        }
+        let parts = name.split(separator: "-", omittingEmptySubsequences: false)
+        guard let cut = parts.firstIndex(where: isSuffix), cut > 0 else { return name }
+        return parts[..<cut].joined(separator: "-")
     }
 }
 

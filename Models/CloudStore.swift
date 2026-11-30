@@ -57,6 +57,14 @@ final class CloudStore {
     }
 
     func validToken() async throws -> String {
+        if provider == .gigaChat {
+            if let tokens, tokens.expiresAt.timeIntervalSinceNow > 60 { return tokens.accessToken }
+            guard let key = configuration.apiKey, !key.isEmpty else { throw CloudError.unauthorized(provider) }
+            let fresh = try await CloudClient.gigaChatToken(authorizationKey: key)
+            tokens = fresh
+            writeToken(fresh.accessToken)
+            return fresh.accessToken
+        }
         if let tokens {
             if tokens.expiresAt.timeIntervalSinceNow > 60 { return tokens.accessToken }
             let fresh = try await CloudClient.refresh(tokens, provider: provider, baseAPI: baseAPI)
@@ -130,6 +138,7 @@ final class CloudStore {
         var updated = configuration
         let key = value.trimmingCharacters(in: .whitespacesAndNewlines)
         updated.apiKey = key.isEmpty ? nil : key
+        if provider == .gigaChat { updated.tokens = nil }
         configuration = updated
         errorMessage = nil
         syncModels()
@@ -238,6 +247,9 @@ final class CloudStore {
                 async let currentBalances = try? CloudClient.balance(baseAPI: baseAPI, token: token)
                 catalog = try await models
                 if let currentBalances = await currentBalances { balances = currentBalances }
+            case .gigaChat:
+                let token = try await validToken()
+                catalog = try await CloudClient.models(provider: provider, baseAPI: baseAPI, token: token)
             case .kimi, .openAI:
                 let token = try await validToken()
                 let accountID = tokens?.accountID
@@ -271,7 +283,7 @@ final class CloudStore {
         syncModels()
         onChange()
         Task { await refresh() }
-        guard provider.usesOAuth else { return }
+        guard provider.renewsAccessTokens else { return }
         tokenTask = Task { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(600))
@@ -349,7 +361,7 @@ final class CloudStore {
 
     private func validTokenSync() -> String? {
         if let tokens, tokens.expiresAt.timeIntervalSinceNow > 0 { return tokens.accessToken }
-        return configuration.apiKey
+        return provider == .gigaChat ? nil : configuration.apiKey
     }
 
     private func removeModel(_ id: String) {

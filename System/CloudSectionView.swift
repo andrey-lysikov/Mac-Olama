@@ -88,7 +88,7 @@ struct CloudSectionView: View {
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: 280)
                 } else {
-                    Text(provider.showsBalance ? String(localized: "Pay per token") : String(localized: "Subscription"))
+                    Text(provider.showsPayPerToken ? String(localized: "Pay per token") : String(localized: "Subscription"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -169,6 +169,7 @@ struct CloudSectionView: View {
             case .deepSeek: deepSeekBalance
             case .alibaba: alibabaLimits
             case .kimi, .openAI: quota
+            case .gigaChat: EmptyView()
             }
             HStack(spacing: 12) {
                 Spacer()
@@ -182,8 +183,6 @@ struct CloudSectionView: View {
                     }
                 }
                 .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .controlSize(.small)
                 .disabled(store.isRefreshing)
                 Button(provider == .deepSeek ? String(localized: "Top Up") : String(localized: "Manage Subscription")) {
                     NSWorkspace.shared.open(provider.accountURL)

@@ -213,6 +213,53 @@ public struct CompositeToolProvider: ToolProvider {
     }
 }
 
+public struct ApprovedToolProvider: ToolProvider {
+    private let provider: any ToolProvider
+    private let confirmation: any ToolConfirmation
+
+    public init(provider: any ToolProvider, confirmation: any ToolConfirmation) {
+        self.provider = provider
+        self.confirmation = confirmation
+    }
+
+    public var specs: [ToolSpec] { provider.specs }
+
+    public func execute(_ call: ToolCall) async throws -> String {
+        guard await approved(call, chatID: nil) else { return "error: the user declined the action" }
+        return try await provider.execute(call)
+    }
+
+    public func execute(_ call: ToolCall, chatID: UUID) async throws -> String {
+        guard await approved(call, chatID: chatID) else { return "error: the user declined the action" }
+        return try await provider.execute(call, chatID: chatID)
+    }
+
+    private func approved(_ call: ToolCall, chatID: UUID?) async -> Bool {
+        guard let title = Self.approvalTitle(for: call.name) else { return true }
+        return await confirmation.confirm(
+            title: title, detail: Self.detail(for: call), chatID: chatID, category: .other)
+    }
+
+    private static func approvalTitle(for name: String) -> String? {
+        switch name {
+        case "browser_type": String(localized: "Type this text in Safari?")
+        case "calendar_add_event": String(localized: "Add this event to the calendar?")
+        case "reminders_add": String(localized: "Add this reminder?")
+        case "notes_create": String(localized: "Create this note?")
+        case "screen_read": String(localized: "Read the text on your screen?")
+        case "run_shortcut": String(localized: "Run this shortcut?")
+        default: nil
+        }
+    }
+
+    private static func detail(for call: ToolCall) -> String {
+        guard let object = try? JSONSerialization.jsonObject(with: Data(call.argumentsJSON.utf8)),
+            let data = try? JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        else { return call.argumentsJSON }
+        return String(decoding: data, as: UTF8.self)
+    }
+}
+
 // Dates the model writes and reads
 
 enum ToolDate {

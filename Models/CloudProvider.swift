@@ -8,6 +8,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
     case deepSeek = "deepseek"
     case alibaba = "alibaba"
     case openAI = "openai"
+    case gigaChat = "gigachat"
 
     public var id: String { rawValue }
 
@@ -17,6 +18,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .deepSeek: "DeepSeek"
         case .alibaba: "Alibaba"
         case .openAI: "OpenAI"
+        case .gigaChat: "GigaChat"
         }
     }
 
@@ -26,6 +28,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .deepSeek: .deepSeek
         case .alibaba: .alibaba
         case .openAI: .openAI
+        case .gigaChat: .gigaChat
         }
     }
 
@@ -40,6 +43,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .deepSeek: "https://api.deepseek.com"
         case .alibaba: "https://coding-intl.dashscope.aliyuncs.com"
         case .openAI: "https://chatgpt.com/backend-api/codex"
+        case .gigaChat: "https://api.giga.chat"
         }
     }
 
@@ -60,6 +64,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .deepSeek: URL(string: "https://platform.deepseek.com/top_up")!
         case .alibaba: URL(string: "https://modelstudio.console.alibabacloud.com/#/efm/coding_plan")!
         case .openAI: URL(string: "https://chatgpt.com/codex/settings/usage")!
+        case .gigaChat: URL(string: "https://developers.sber.ru/studio")!
         }
     }
 
@@ -68,13 +73,16 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .kimi, .alibaba: accountURL
         case .deepSeek: URL(string: "https://platform.deepseek.com/api_keys")!
         case .openAI: nil
+        case .gigaChat: accountURL
         }
     }
 
     var usesOAuth: Bool { self == .kimi || self == .openAI }
+    var renewsAccessTokens: Bool { usesOAuth || self == .gigaChat }
     var showsAPIKeyInAdvanced: Bool { self == .kimi }
     var showsBalance: Bool { self == .deepSeek }
-    var supportsCustomBaseAPI: Bool { self != .openAI }
+    var showsPayPerToken: Bool { showsBalance || self == .gigaChat }
+    var supportsCustomBaseAPI: Bool { self != .openAI && self != .gigaChat }
     var checksAvailability: Bool { self == .kimi || self == .deepSeek }
     var usesResponsesAPI: Bool { self == .openAI }
     var quotaHTTPStatuses: Set<Int> { self == .deepSeek ? [402] : [402, 429] }
@@ -91,6 +99,8 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .deepSeek: String(localized: "Pay-per-token API. Add an API key to see your balance and available models.")
         case .alibaba: String(localized: "Add the sk-sp- key from your Coding Plan page. Use the plan key, not a pay-as-you-go Model Studio key.")
         case .openAI: String(localized: "A browser opens to confirm sign-in with your ChatGPT subscription")
+        case .gigaChat:
+            String(localized: "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically.")
         }
     }
 }

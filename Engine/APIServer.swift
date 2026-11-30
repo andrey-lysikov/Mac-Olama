@@ -73,12 +73,6 @@ public final class APIServer: Sendable {
 
     public func setCORSPolicy(_ policy: CORSPolicy) { server.setCORSPolicy(policy) }
 
-    public func run() async throws {
-        try server.start()
-        defer { server.stop() }
-        while !Task.isCancelled { try await Task.sleep(for: .seconds(1)) }
-    }
-
     // Routes
 
     private func registerRoutes() {
@@ -687,6 +681,7 @@ struct ReplyAssembler {
     private let stops: [String]
     private let holdsAnswer: Bool
     private var raw = ""
+    private var rawBytes = 0
     private var sentReasoning = ""
     private var sentContent = ""
     private var stopped = false
@@ -700,9 +695,11 @@ struct ReplyAssembler {
 
     mutating func feed(_ token: String) -> Delta {
         raw += token
+        rawBytes += token.utf8.count
         let now = ContinuousClock.now
+        let interval: Duration = rawBytes > 65_536 ? .milliseconds(200) : rawBytes > 16_384 ? .milliseconds(100) : Self.passInterval
         // A token that may complete a stop sequence is checked at once, so the cut is never late.
-        guard now - lastPass >= Self.passInterval || stops.contains(where: { token.contains($0.suffix(1)) }) else { return Delta() }
+        guard now - lastPass >= interval || stops.contains(where: { token.contains($0.suffix(1)) }) else { return Delta() }
         lastPass = now
         return pass(final: false)
     }

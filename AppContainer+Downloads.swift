@@ -52,11 +52,9 @@ extension AppContainer {
         let wanted = Set(downloads.compactMap { ModelReference.parse($0.repoID)?.directoryName })
         let folders = (try? fm.contentsOfDirectory(at: paths.downloads, includingPropertiesForKeys: nil)) ?? []
         for folder in folders where !wanted.contains(folder.lastPathComponent) {
-            let files = (fm.enumerator(at: folder, includingPropertiesForKeys: [.fileSizeKey])?.allObjects as? [URL]) ?? []
-            let size = files.reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) } / (1 << 20)
             do {
                 try fm.removeItem(at: folder)
-                print("dropped an abandoned download: \(folder.lastPathComponent), \(size) MB freed")
+                print("dropped an abandoned download: \(folder.lastPathComponent)")
             } catch {
                 print("could not drop \(folder.lastPathComponent): \(error.localizedDescription)")
             }

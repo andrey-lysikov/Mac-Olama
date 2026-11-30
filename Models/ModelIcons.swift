@@ -150,6 +150,12 @@ final class ModelIcons {
         image?.isTemplate = true
         return image
     }
+
+    func image(for model: ModelDescriptor, quotaExhausted: Bool, size: CGFloat = 16) -> Image {
+        _ = revision
+        if quotaExhausted { return Image(systemName: "exclamationmark.triangle") }
+        return menuImage(for: model, size: size).map { Image(nsImage: $0) } ?? Image(systemName: model.source.symbol)
+    }
 }
 
 // ModelIconView

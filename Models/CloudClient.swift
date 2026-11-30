@@ -10,6 +10,7 @@ public enum CloudClient {
         case .deepSeek: try await deepSeekModels(baseAPI: baseAPI, token: token)
         case .alibaba: alibabaModels
         case .openAI: try await openAIModels(baseAPI: baseAPI, token: token, accountID: accountID)
+        case .gigaChat: try await gigaChatModels(baseAPI: baseAPI, token: token)
         }
     }
 
@@ -30,7 +31,7 @@ public enum CloudClient {
         switch provider {
         case .kimi: try await kimiUsage(baseAPI: baseAPI, token: token)
         case .openAI: try await openAIUsage(token: token, accountID: accountID)
-        case .deepSeek, .alibaba: throw CloudError.badResponse(provider)
+        case .deepSeek, .alibaba, .gigaChat: throw CloudError.badResponse(provider)
         }
     }
 
@@ -48,7 +49,7 @@ public enum CloudClient {
         case .openAI:
             guard let tokens else { throw CloudError.badResponse(.openAI) }
             return openAIProfile(tokens: tokens)
-        case .deepSeek, .alibaba:
+        case .deepSeek, .alibaba, .gigaChat:
             throw CloudError.badResponse(provider)
         }
     }
@@ -77,7 +78,7 @@ public enum CloudClient {
                 provider: .openAI, deviceCode: id, userCode: code,
                 verificationURL: URL(string: "https://auth.openai.com/codex/device")!,
                 interval: number(object["interval"]) ?? 5, expiresIn: 900)
-        case .deepSeek, .alibaba:
+        case .deepSeek, .alibaba, .gigaChat:
             throw CloudError.badResponse(provider)
         }
     }
@@ -107,7 +108,7 @@ public enum CloudClient {
             } catch CloudError.unauthorized(let provider) where provider == .openAI {
                 return .pending
             }
-        case .deepSeek, .alibaba:
+        case .deepSeek, .alibaba, .gigaChat:
             throw CloudError.badResponse(authorization.provider)
         }
     }
@@ -152,9 +153,27 @@ public enum CloudClient {
                 "scope": "openid profile email",
             ], provider: .openAI)
             return try parseOpenAITokens(object, previous: tokens)
-        case .deepSeek, .alibaba:
+        case .deepSeek, .alibaba, .gigaChat:
             throw CloudError.badResponse(provider)
         }
+    }
+
+    static func gigaChatToken(authorizationKey: String) async throws -> CloudTokens {
+        var request = URLRequest(url: URL(string: "https://ngw.devices.sberbank.ru:9443/api/v2/oauth")!)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 30
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+        request.setValue("Basic \(authorizationKey)", forHTTPHeaderField: "Authorization")
+        request.setValue(UUID().uuidString, forHTTPHeaderField: "RqUID")
+        request.httpBody = Data("scope=GIGACHAT_API_PERS".utf8)
+        let (data, response) = try await NetworkSession.shared.data(for: request)
+        let object = try check(response, data: data, provider: .gigaChat)
+        guard let access = object["access_token"] as? String, !access.isEmpty else { throw CloudError.badResponse(.gigaChat) }
+        let rawExpiry = number(object["expires_at"]) ?? Date.now.addingTimeInterval(1800).timeIntervalSince1970 * 1000
+        let expiry = rawExpiry > 10_000_000_000 ? rawExpiry / 1000 : rawExpiry
+        return CloudTokens(
+            accessToken: access, refreshToken: "", expiresAt: Date(timeIntervalSince1970: expiry))
     }
 
     private static let kimiClientID = "17e5f671-d194-4dfb-9706-5516cb48c098"
@@ -240,6 +259,26 @@ public enum CloudClient {
                 supportsTools: true,
                 supportsImages: (item["input_modalities"] as? [String])?.contains("image") == true,
                 efforts: efforts, defaultEffort: defaultEffort.flatMap { efforts.contains($0) ? $0 : nil })
+        }
+    }
+
+    private static func gigaChatModels(baseAPI: URL, token: String) async throws -> [CloudModel] {
+        let object = try await get(baseAPI.appending(path: "v1/models"), token: token, provider: .gigaChat)
+        guard let data = object["data"] as? [[String: Any]] else { throw CloudError.badResponse(.gigaChat) }
+        return data.compactMap { item in
+            guard let id = item["id"] as? String, !id.isEmpty, !id.lowercased().contains("embed") else { return nil }
+            let modern = id.hasPrefix("GigaChat-2") || id.hasPrefix("GigaChat-3")
+            let context: Int
+            switch id {
+            case "GigaChat-Plus": context = 12_288
+            case "GigaChat-Pro": context = 16_384
+            case "GigaChat-Max": context = 32_768
+            case "GigaChat-3-Lightning": context = 256_000
+            default: context = modern ? 128_000 : 16_384
+            }
+            return CloudModel(
+                id: id, displayName: id.replacingOccurrences(of: "-", with: " "), detail: "GigaChat API",
+                contextLength: context, maximumOutputTokens: modern ? 8192 : nil, supportsTools: true, supportsImages: false)
         }
     }
 

@@ -184,10 +184,6 @@ final class DownloadViewModel {
         }
     }
 
-    func cancelRemote(_ id: UUID) {
-        remoteDrafts.removeAll { $0.id == id }
-    }
-
     // `org/name` narrows the search to that author.
     private func searchHuggingFace(_ q: String) async throws {
         let parts = q.split(separator: "/", maxSplits: 1).map(String.init)
@@ -755,7 +751,7 @@ struct ModelLibraryView: View {
                 detail: drafter.baseModel.map { String(localized: "MTP drafter · attaches itself to \($0)") }
                     ?? String(localized: "MTP drafter · not a chat model"))
             Spacer(minLength: 8)
-            Self.mtpMark(installed: true).foregroundStyle(.secondary)
+            Self.mtpMark().frame(width: 24, height: 24).contentShape(Rectangle())
             symbolButton("trash", String(localized: "Delete Model"), role: .destructive) { container.deleteStrayDrafter(drafter) }
         }
         .padding(.vertical, 12)
@@ -957,11 +953,9 @@ struct ModelLibraryView: View {
         return Button {
             drafterTarget = drafterTarget == model.id ? nil : model.id
         } label: {
-            Self.mtpMark(installed: installed).frame(height: 24).contentShape(Rectangle())
+            Self.mtpMark().frame(width: 24, height: 24).contentShape(Rectangle())
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.capsule)
-        .controlSize(.small)
+        .buttonStyle(.plain)
         .foregroundStyle(on ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
         .accessibilityLabel(help)
         .popover(
@@ -1140,12 +1134,12 @@ struct ModelLibraryView: View {
 
     private static let pictogramSize: CGFloat = 14
 
-    private static func mtpMark(installed: Bool) -> some View {
+    private static func mtpMark() -> some View {
         Text(verbatim: "MTP")
-            .font(.system(size: 8, weight: installed ? .bold : .regular, design: .rounded))
-            .fixedSize()  // never squeeze into vertical letters
+            .font(.system(size: 8, weight: .semibold, design: .rounded))
+            .fixedSize()
             .padding(.horizontal, 3).padding(.vertical, 1)
-            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(.foreground, lineWidth: installed ? 1 : 0.7))
+            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(.foreground, lineWidth: 1))
     }
 
     private func symbolButton(

@@ -70,10 +70,6 @@ public actor ModelDownloader {
         draining[repoID] = entry.task
     }
 
-    public func download(repoID: String, revision: String = "main") -> AsyncThrowingStream<DownloadEvent, Error> {
-        download(.huggingFace(repoID: repoID), revision: revision)
-    }
-
     public func download(
         _ reference: ModelReference, revision: String = "main", into destination: URL? = nil
     )
@@ -192,9 +188,20 @@ public actor ModelDownloader {
         )
         try manifest.save(to: stagingDir)
 
-        if fm.fileExists(atPath: finalDir.path) { try fm.removeItem(at: finalDir) }
         try fm.createDirectory(at: finalDir.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try fm.moveItem(at: stagingDir, to: finalDir)
+        let backup = finalDir.deletingLastPathComponent().appendingPathComponent(
+            ".\(finalDir.lastPathComponent)-backup-\(UUID().uuidString)", isDirectory: true)
+        let hadPrevious = fm.fileExists(atPath: finalDir.path)
+        do {
+            if hadPrevious { try fm.moveItem(at: finalDir, to: backup) }
+            do {
+                try fm.moveItem(at: stagingDir, to: finalDir)
+            } catch {
+                if hadPrevious { try? fm.moveItem(at: backup, to: finalDir) }
+                throw error
+            }
+            if hadPrevious { try? fm.removeItem(at: backup) }
+        }
         continuation.yield(.finished(manifest.descriptor(directory: finalDir)))
     }
 

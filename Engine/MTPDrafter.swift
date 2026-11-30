@@ -109,19 +109,33 @@ enum MTPDrafter {
         let fm = FileManager.default
         let files = ((try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? [])
             .filter { $0.pathExtension == "safetensors" }
+        let indexURL = directory.appending(path: "model.safetensors.index.json")
+        let originalIndex = try? Data(contentsOf: indexURL)
+        var stagedFiles: [URL] = []
+        var backups: [(file: URL, backup: URL)] = []
         do {
             for file in files {
                 let (arrays, metadata) = try loadArraysAndMetadata(url: file)
                 let renamed = Dictionary(uniqueKeysWithValues: arrays.map { ("\(root).\($0.key)", $0.value) })
-                // Write beside the original and swap; keep the `.safetensors` extension.
-                let staged = directory.appending(path: "renaming-" + file.lastPathComponent)
+                let staged = directory.appending(path: "renaming-\(UUID().uuidString)-" + file.lastPathComponent)
+                let backup = directory.appending(path: "renaming-backup-\(UUID().uuidString).bak")
+                stagedFiles.append(staged)
                 try save(arrays: renamed, metadata: metadata, url: staged)
-                _ = try fm.replaceItemAt(file, withItemAt: staged)
+                try fm.moveItem(at: file, to: backup)
+                backups.append((file, backup))
+                try fm.moveItem(at: staged, to: file)
             }
             try rewriteIndex(in: directory, prefix: root)
+            for (_, backup) in backups { try? fm.removeItem(at: backup) }
         } catch {
+            for (file, backup) in backups.reversed() {
+                try? fm.removeItem(at: file)
+                try? fm.moveItem(at: backup, to: file)
+            }
+            if let originalIndex { try? originalIndex.write(to: indexURL, options: .atomic) }
             print("\(directory.lastPathComponent): renaming failed — \(error.localizedDescription)")
         }
+        for staged in stagedFiles { try? fm.removeItem(at: staged) }
     }
 
     private static func rewriteIndex(in directory: URL, prefix: String) throws {
@@ -131,7 +145,7 @@ enum MTPDrafter {
             let map = json["weight_map"] as? [String: Any]
         else { return }
         json["weight_map"] = Dictionary(uniqueKeysWithValues: map.map { ("\(prefix).\($0.key)", $0.value) })
-        try JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]).write(to: url)
+        try JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .sortedKeys]).write(to: url, options: .atomic)
     }
 
     // Heads inside a checkpoint

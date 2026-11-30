@@ -24,7 +24,7 @@ enum RemoteError: DescribedError {
     }
 }
 
-private struct ThinkingTagger {
+struct ReasoningTagger {
     private static let tags = AnswerText.reasoningBlocks[0]
     private var thinking = false
 
@@ -56,8 +56,6 @@ actor RemoteEngine: InferenceEngine {
     }
 
     private(set) var loadedModel: ModelDescriptor?
-    private var endpoint: RemoteEndpoint?
-    private var token: String?
     private var tokenRefreshers: [ModelSource: @Sendable () async throws -> String] = [:]
     private var quotaExhaustedHandlers: [ModelSource: @Sendable () async -> Void] = [:]
     private var currents: [UUID: GenerationTaskBox] = [:]
@@ -77,16 +75,12 @@ actor RemoteEngine: InferenceEngine {
         if CloudProvider(source: model.source)?.checksAvailability != false {
             _ = try await Self.probe(baseURL: endpoint.baseURL, model: endpoint.model, token: token, headers: endpoint.headers)
         }
-        self.endpoint = endpoint
-        self.token = token
         loadedModel = model
         progress(1)
     }
 
     func unload() async {
         loadedModel = nil
-        endpoint = nil
-        token = nil
     }
 
     func cancel(chatID: UUID) async {
@@ -138,7 +132,10 @@ actor RemoteEngine: InferenceEngine {
         _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest, source: ModelSource?,
         into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
     ) async throws {
-        if CloudProvider(source: source ?? .remote)?.usesResponsesAPI == true {
+        let provider = CloudProvider(source: source ?? .remote)
+        if provider == .gigaChat {
+            try await GigaChatEngine.stream(endpoint, token: token, request: request, into: continuation)
+        } else if provider?.usesResponsesAPI == true {
             try await OpenAIResponses.stream(endpoint, token: token, request: request, into: continuation)
         } else {
             try await streamOpenAI(endpoint, token: token, request: request, into: continuation)
@@ -214,7 +211,7 @@ actor RemoteEngine: InferenceEngine {
             repetition_penalty: request.sampling.repetitionPenalty, reasoning_effort: request.thinkingEffort)
         let bytes = try await stream(
             endpoint.baseURL.appending(path: "v1/chat/completions"), token: token, body: body, headers: endpoint.headers)
-        var tagger = ThinkingTagger()
+        var tagger = ReasoningTagger()
         var finish: FinishReason = .stop
         var usage: GenerationUsage?
         // Tool calls arrive in fragments keyed by index.

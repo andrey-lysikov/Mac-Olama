@@ -266,6 +266,14 @@ final class AppSettings {
         get { dictionary(.chatPermissionModes) }
         set { set(newValue, .chatPermissionModes) }
     }
+    var defaultPermissionMode: PermissionMode {
+        get { string(.defaultPermissionMode).flatMap(PermissionMode.init) ?? .ask }
+        set { set(newValue.rawValue, .defaultPermissionMode) }
+    }
+    var cloudTimeoutRetries: Int {
+        get { int(.cloudTimeoutRetries, or: SettingsDefaults.cloudTimeoutRetries) }
+        set { set(newValue, .cloudTimeoutRetries) }
+    }
     var compactionPromptOptOuts: [String] {
         get { stringArray(.compactionPromptOptOuts) }
         set { set(newValue, .compactionPromptOptOuts) }

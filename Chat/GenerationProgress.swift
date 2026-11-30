@@ -22,6 +22,11 @@ struct GenerationProgress: Equatable {
     private var generatedCount: Int?
     private(set) var firstToken: Date?
     private(set) var answeringSince: Date?
+    struct ConnectionRetry: Equatable {
+        let attempt: Int
+        let maximum: Int
+    }
+    private(set) var connectionRetry: ConnectionRetry?
 
     mutating func messageStarted(_ id: UUID) {
         currentMessageID = id
@@ -30,7 +35,19 @@ struct GenerationProgress: Equatable {
     mutating func toolStarted(_ activity: AnswerText.Activity) {
         endThinking()
         answeringSince = nil
+        connectionRetry = nil
         steps.append(Step(id: steps.count, messageID: currentMessageID, activity: activity))
+    }
+
+    mutating func connectionRetrying(attempt: Int, maximum: Int) {
+        connectionRetry = ConnectionRetry(attempt: attempt, maximum: maximum)
+        thinkingSince = .now
+        thinkingTokens = 0
+        firstThinkingToken = nil
+        tokens = 0
+        generatedCount = nil
+        firstToken = nil
+        answeringSince = nil
     }
 
     func steps(for messageID: UUID) -> [Step] { steps.filter { $0.messageID == messageID } }
@@ -53,6 +70,7 @@ struct GenerationProgress: Equatable {
     }
 
     mutating func token(answerStarted: Bool) {
+        connectionRetry = nil
         if firstToken == nil { firstToken = .now }
         // Chunks count only until the engine's first count.
         if generatedCount == nil { tokens += 1 }
@@ -140,6 +158,11 @@ struct GenerationProgressView: View {
                     ProgressView().controlSize(.small)
                     Text(String(localized: "Loading model… \(fraction.formatted(.percent.precision(.fractionLength(0))))"))
                 }
+            } else if let retry = progress.connectionRetry {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text(String(localized: "Cloud connection failed. Retry \(retry.attempt) of \(retry.maximum)…"))
+                }
             } else if let since = progress.thinkingSince {
                 LiveLine(thinking: true, since: since, tokens: progress.tokens, firstToken: progress.firstToken)
             } else if let since = progress.answeringSince {
@@ -218,6 +241,7 @@ struct QueuedQuestion: Identifiable, Equatable {
     var text: String
     var images: [ImageInput]
     var documents: [DocumentInput]
+    var resumingFailure = false
 
     var summary: String {
         guard text.isEmpty else { return text }

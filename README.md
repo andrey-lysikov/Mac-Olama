@@ -14,7 +14,7 @@ a quick panel or a chat window.
 - Quick panel (left click on the menu bar icon or ⌥Space, which you can change in the settings) and a chat window
 - Search MLX models on Hugging Face or ModelScope, or connect a model served by another program over an
   OpenAI-compatible API
-- Cloud Kimi, DeepSeek, Alibaba Cloud and OpenAI models in dedicated tabs, with per-model context, thinking effort and output limits
+- Cloud Kimi, DeepSeek, Alibaba Cloud, GigaChat and OpenAI models in dedicated tabs, with per-model context, thinking effort and output limits
 - Drop images (vision models), PDFs and text files into a question
 - Coding agent: per-chat projects, AGENTS.md and project skills, reviewed edits and patches, scripts and commands,
   Git and PR/MR, LSP navigation and diagnostics, persistent snapshots and required build/test verification

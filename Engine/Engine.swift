@@ -295,6 +295,7 @@ public actor EngineManager {
     private var generationTasks: [UUID: (id: UUID, task: Task<Void, Never>)] = [:]
     private var remoteGenerationIDs: Set<UUID> = []
     private var localGenerating = false
+    private var activeLocalGeneration: (modelID: String, chatID: UUID?, tokensPerSecond: Double)?
     private var loadTask: (generation: Int, task: Task<Void, Error>)?
     private var loadingModelID: String?
     private var loadGeneration = 0
@@ -426,6 +427,7 @@ public actor EngineManager {
     }
 
     private func unloadIfIdle() async {
+        guard !localGenerating else { return }
         if case .generating = state { return }
         if case .loading = state { return }
         guard remoteGenerationIDs.isEmpty else { return }
@@ -468,7 +470,9 @@ public actor EngineManager {
     ) async {
         if model.source.isRemote {
             remoteGenerationIDs.insert(id)
-            state = .generating(modelID: model.id, chatID: request.chatID, tokensPerSecond: 0)
+            if activeLocalGeneration == nil {
+                state = .generating(modelID: model.id, chatID: request.chatID, tokensPerSecond: 0)
+            }
         } else {
             localGenerating = true
             idleTask?.cancel()
@@ -479,6 +483,7 @@ public actor EngineManager {
                 continuation.finish(throwing: error)
                 return
             }
+            activeLocalGeneration = (model.id, request.chatID, 0)
             state = .generating(modelID: model.id, chatID: request.chatID, tokensPerSecond: 0)
         }
         var tokenCount = 0
@@ -494,8 +499,15 @@ public actor EngineManager {
                     tokenCount += 1
                     if tokenCount % 8 == 0 {
                         let secs = start.duration(to: .now).seconds
-                        state = .generating(
-                            modelID: model.id, chatID: request.chatID, tokensPerSecond: secs > 0 ? Double(tokenCount) / secs : 0)
+                        let speed = secs > 0 ? Double(tokenCount) / secs : 0
+                        if model.source.isRemote {
+                            if activeLocalGeneration == nil {
+                                state = .generating(modelID: model.id, chatID: request.chatID, tokensPerSecond: speed)
+                            }
+                        } else {
+                            activeLocalGeneration = (model.id, request.chatID, speed)
+                            state = .generating(modelID: model.id, chatID: request.chatID, tokensPerSecond: speed)
+                        }
                     }
                 }
                 continuation.yield(event)
@@ -505,28 +517,35 @@ public actor EngineManager {
             continuation.finish(throwing: error)
         }
         if model.source.isRemote {
-            await finishRemoteGeneration(model: model, request: request, id: id)
+            await finishRemoteGeneration(id: id)
         } else {
+            activeLocalGeneration = nil
             localGenerating = false
             // Unload within this request's turn in the local queue.
             await finishGeneration(model: model, keepAlive: request.keepAlive)
         }
     }
 
-    private func finishRemoteGeneration(model: ModelDescriptor, request: GenerationRequest, id: UUID) async {
+    private func finishRemoteGeneration(id: UUID) async {
         remoteGenerationIDs.remove(id)
         guard remoteGenerationIDs.isEmpty else { return }
-        if case .generating(let modelID, let chatID, _) = state, modelID == model.id, chatID == request.chatID {
-            if let loaded = await engine.loadedModel {
-                state = .ready(modelID: loaded.id)
-                scheduleIdleUnload()
-            } else {
-                state = .unloaded
-            }
+        if let local = activeLocalGeneration {
+            state = .generating(modelID: local.modelID, chatID: local.chatID, tokensPerSecond: local.tokensPerSecond)
+            return
+        }
+        if let loaded = await engine.loadedModel {
+            state = .ready(modelID: loaded.id)
+            scheduleIdleUnload()
+        } else {
+            state = .unloaded
         }
     }
 
     private func finishGeneration(model: ModelDescriptor, keepAlive: KeepAlive) async {
+        guard await engine.loadedModel != nil else {
+            if remoteGenerationIDs.isEmpty { state = .unloaded }
+            return
+        }
         switch keepAlive {
         case .unloadNow:
             await engine.unload()

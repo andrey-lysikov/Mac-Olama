@@ -260,6 +260,10 @@ public final class HTTPServer: Sendable {
                     "{\"error\":\"request body is larger than \(limit) MB\"}", status: 413, contentType: "application/json")
                 _ = connection.write(response, isHead: false)
                 return
+            } catch Connection.ReadError.malformed {
+                let response = HTTPResponse.text("{\"error\":\"malformed request body\"}", status: 400, contentType: "application/json")
+                _ = connection.write(response, isHead: false)
+                return
             } catch {
                 return
             }
@@ -325,7 +329,7 @@ private final class Connection {
         var version: String
     }
 
-    enum ReadError: Error { case tooLarge }
+    enum ReadError: Error { case tooLarge, malformed }
 
     let fd: Int32
     private var buffer = Data()
@@ -377,9 +381,10 @@ private final class Connection {
         var body = Data()
         if headers["transfer-encoding"]?.lowercased().contains("chunked") == true {
             body = try readChunkedBody(maxBody: maxBody)
-        } else if let lengthText = headers["content-length"], let length = Int(lengthText) {
+        } else if let lengthText = headers["content-length"] {
+            guard let length = Int(lengthText), length >= 0 else { throw ReadError.malformed }
             guard length <= maxBody else { throw ReadError.tooLarge }
-            while buffer.count < length { guard fill() else { return nil } }
+            while buffer.count < length { guard fill() else { throw ReadError.malformed } }
             body = buffer.prefix(length)
             buffer.removeFirst(length)
         }
@@ -394,21 +399,37 @@ private final class Connection {
             var lineEnd: Range<Data.Index>?
             while true {
                 if let r = buffer.range(of: Data([0x0D, 0x0A])) { lineEnd = r; break }
-                guard fill() else { return body }
+                guard fill() else { throw ReadError.malformed }
             }
-            guard let lineEnd else { return body }
+            guard let lineEnd else { throw ReadError.malformed }
             let sizeText = String(decoding: buffer.subdata(in: buffer.startIndex..<lineEnd.lowerBound), as: UTF8.self)
             buffer.removeSubrange(buffer.startIndex..<lineEnd.upperBound)
-            guard let size = Int(sizeText.split(separator: ";").first ?? "", radix: 16) else { return body }
-            if size == 0 {
-                while buffer.range(of: Data([0x0D, 0x0A])) == nil { guard fill() else { break } }
-                if let r = buffer.range(of: Data([0x0D, 0x0A])) { buffer.removeSubrange(buffer.startIndex..<r.upperBound) }
-                return body
+            guard let size = Int(sizeText.split(separator: ";").first ?? "", radix: 16), size >= 0 else {
+                throw ReadError.malformed
             }
-            while buffer.count < size + 2 { guard fill() else { return body } }
-            body.append(buffer.prefix(size))
-            buffer.removeFirst(size + 2)
-            guard body.count <= maxBody else { throw ReadError.tooLarge }
+            guard size <= maxBody - body.count else { throw ReadError.tooLarge }
+            if size == 0 {
+                // Consume optional trailers through their terminating empty line.
+                while true {
+                    var trailerEnd: Range<Data.Index>?
+                    while trailerEnd == nil {
+                        trailerEnd = buffer.range(of: Data([0x0D, 0x0A]))
+                        if trailerEnd == nil { guard fill() else { throw ReadError.malformed } }
+                    }
+                    guard let trailerEnd else { throw ReadError.malformed }
+                    let empty = trailerEnd.lowerBound == buffer.startIndex
+                    buffer.removeSubrange(buffer.startIndex..<trailerEnd.upperBound)
+                    if empty { return body }
+                }
+            }
+            while buffer.count < size + 2 { guard fill() else { throw ReadError.malformed } }
+            let dataEnd = buffer.index(buffer.startIndex, offsetBy: size)
+            let terminatorEnd = buffer.index(dataEnd, offsetBy: 2)
+            guard buffer[dataEnd] == 0x0D, buffer[buffer.index(after: dataEnd)] == 0x0A else {
+                throw ReadError.malformed
+            }
+            body.append(buffer[..<dataEnd])
+            buffer.removeSubrange(buffer.startIndex..<terminatorEnd)
         }
     }
 

@@ -1,4 +1,10 @@
 # Changelog
+## 1.3
+
+- Retry on cloud models
+- Global Approve Tool Provider
+- Add GigaChat cloud
+- Bugfix
 ## 1.2
 
 - Bugfix

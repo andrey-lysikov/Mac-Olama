@@ -37,7 +37,10 @@ public struct JavaScriptToolProvider: ToolProvider {
     static func evaluate(_ code: String, timeLimit: TimeInterval, maxOutput: Int) -> String {
         guard let group = JSContextGroupCreate() else { return "error: JavaScript is unavailable" }
         defer { JSContextGroupRelease(group) }
-        setExecutionTimeLimit?(group, timeLimit, nil, nil)
+        guard let setExecutionTimeLimit = Self.setExecutionTimeLimit else {
+            return "error: JavaScript execution time limits are unavailable on this system"
+        }
+        setExecutionTimeLimit(group, timeLimit, nil, nil)
         guard let ref = JSGlobalContextCreateInGroup(group, nil), let context = JSContext(jsGlobalContextRef: ref) else {
             return "error: JavaScript is unavailable"
         }

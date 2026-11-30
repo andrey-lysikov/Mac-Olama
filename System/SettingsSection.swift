@@ -76,6 +76,21 @@ struct SettingsSectionView: View {
                 ]
             )
             Divider()
+            pickerRow(
+                String(localized: "Default for New Chats"),
+                help: String(localized: "How model plugin actions are approved in a newly created chat"),
+                width: 280,
+                get: { container.settings.defaultPermissionMode }, set: { container.settings.defaultPermissionMode = $0 },
+                options: PermissionMode.allCases.map { ($0.title, $0) }
+            )
+            pickerRow(
+                String(localized: "Cloud Request Retries"),
+                help: String(localized: "How many times a cloud model request is repeated after a timeout or temporary connection failure"),
+                width: 100,
+                get: { container.settings.cloudTimeoutRetries }, set: { container.setCloudTimeoutRetries($0) },
+                options: [3, 5, 10].map { ("\($0)", $0) }
+            )
+            Divider()
             unloading
             pickerRow(
                 String(localized: "Speed limit"), help: String(localized: "Caps the download speed of all network requests"),

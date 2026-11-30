@@ -14,6 +14,11 @@ extension AppContainer {
 
     func setPermissionMode(_ mode: PermissionMode, for chatID: UUID) { settings.setPermissionMode(mode, for: chatID) }
 
+    func setCloudTimeoutRetries(_ retries: Int) {
+        settings.cloudTimeoutRetries = retries
+        applyConversationConfiguration()
+    }
+
     func setToolsEnabled(_ enabled: Bool) { updateToolSetting(\.toolsEnabled, to: enabled) }
 
     func setSearchProvider(_ provider: String) { updateToolSetting(\.searchProvider, to: provider) }
@@ -84,7 +89,6 @@ extension AppContainer {
         if enabled, settings.spotlightModeEnabled { spotlightApps.refresh() }
     }
     func setSpotlightCalculatorEnabled(_ enabled: Bool) { settings.spotlightCalculatorEnabled = enabled }
-    func setSpotlightCurrencyEnabled(_ enabled: Bool) { settings.spotlightCurrencyEnabled = enabled }
     func setSpotlightCurrency(_ currency: String) { settings.spotlightCurrency = currency }
     func setSpotlightConvertersEnabled(_ enabled: Bool) { settings.spotlightConvertersEnabled = enabled }
     func setSpotlightTimeEnabled(_ enabled: Bool) { settings.spotlightTimeEnabled = enabled }
@@ -164,7 +168,8 @@ extension AppContainer {
         if settings.shortcutsToolEnabled {
             providers.append(ShortcutToolProvider())
         }
-        let tools: any ToolProvider = CompositeToolProvider(providers)
+        let tools: any ToolProvider = ApprovedToolProvider(
+            provider: CompositeToolProvider(providers), confirmation: NotificationService.shared)
         toolSpecs = tools.specs
         Task { await conversation.setTools(tools) }
     }

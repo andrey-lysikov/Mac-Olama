@@ -333,7 +333,7 @@ public actor MLXEngine: InferenceEngine {
         var best: (index: Int, reuse: Int)?
         for (index, session) in sessions.enumerated() {
             guard session.images == images, let reuse = session.reusablePrefix(for: prompt) else { continue }
-            if !images.isEmpty, prompt[reuse...].contains(where: mediaTokenIDs.contains) || mediaTokenIDs.isEmpty { continue }
+            if !images.isEmpty && (mediaTokenIDs.isEmpty || prompt[reuse...].contains(where: mediaTokenIDs.contains)) { continue }
             let continues = reuse >= session.promptCount || reuse * 2 >= session.tokens.count
             guard continues || (full && index == 0) else { continue }
             if reuse > (best?.reuse ?? 0) { best = (index, reuse) }

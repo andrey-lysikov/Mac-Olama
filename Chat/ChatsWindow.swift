@@ -86,6 +86,8 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     deinit {
         // Do not leak monitors if the model is recreated.
         changesTask?.cancel()
+        trailingMessagesTask?.cancel()
+        generatingPoll?.cancel()
         nonisolated(unsafe) let pasteMonitor = pasteMonitor
         nonisolated(unsafe) let activationObserver = activationObserver
         DispatchQueue.main.async {
@@ -243,7 +245,8 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     private(set) var generatingChatIDs: Set<UUID> = []
     @ObservationIgnored private var generatingPoll: Task<Void, Never>?
-    // Remote generation persists ~4×/s; reloading the whole chat that often stalls scrolling.
+    @ObservationIgnored private var trailingMessagesTask: Task<Void, Never>?
+    // Remote generation persists about once a second; reloading the whole chat on every write stalls scrolling.
     @ObservationIgnored private var lastStoreReload = ContinuousClock.now
 
     private func refreshGeneratingChats() async {
@@ -281,7 +284,20 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     // Throttled reload for a chat another surface is writing: two hertz is plenty for a watcher.
     private func loadMessagesThrottled() async {
-        guard ContinuousClock.now - lastStoreReload >= .milliseconds(500) else { return }
+        let elapsed = ContinuousClock.now - lastStoreReload
+        guard elapsed >= .milliseconds(500) else {
+            guard trailingMessagesTask == nil else { return }
+            trailingMessagesTask = Task { [weak self] in
+                try? await Task.sleep(for: .milliseconds(500) - elapsed)
+                guard let self, !Task.isCancelled else { return }
+                self.trailingMessagesTask = nil
+                self.lastStoreReload = .now
+                await self.loadMessages()
+            }
+            return
+        }
+        trailingMessagesTask?.cancel()
+        trailingMessagesTask = nil
         lastStoreReload = .now
         await loadMessages()
     }
@@ -489,27 +505,43 @@ private struct ChatActivityIcon: View {
 
 // Spinner
 
-/// A spinning arc driven by a repeating Core Animation, so it keeps turning under load:
-/// a TimelineView's schedule can stall while the window redraws for the streaming text.
+/// Five dots follow staggered accelerating orbits; each gathering point moves 15° for the next cycle.
 private struct Spinner: View {
     var color: Color = .accentColor
     var still = false
-    @State private var rotating = false
+    private let dotCount = 5
+    private let dotSize: CGFloat = 2.4
+    private let duration = 2.0
+    private let travelTime = 1.3
+    private let stagger = 0.1
+    private let cycleShift = Double.pi / 12
 
     var body: some View {
-        if still {
-            Circle().strokeBorder(color.opacity(0.4), lineWidth: 2).frame(width: 14, height: 14)
-        } else {
-            Circle()
-                .trim(from: 0.15, to: 0.85)
-                .stroke(color, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                .rotationEffect(.degrees(rotating ? 360 : 0))
-                .frame(width: 14, height: 14)
-                .frame(width: 20, height: 20)
-                .onAppear {
-                    withAnimation(.linear(duration: 0.9).repeatForever(autoreverses: false)) { rotating = true }
+        TimelineView(.animation(paused: still)) { timeline in
+            let elapsed = still ? Double(dotCount - 1) * stagger : timeline.date.timeIntervalSinceReferenceDate
+            let cycle = elapsed.truncatingRemainder(dividingBy: duration)
+            let cycleIndex = still ? 0 : floor(elapsed / duration).truncatingRemainder(dividingBy: 24)
+            let startAngle = -Double.pi / 2 + cycleIndex * cycleShift
+            Canvas { context, size in
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let radius = (min(size.width, size.height) - dotSize) / 2
+                for index in 0..<dotCount {
+                    let local = (cycle - Double(index) * stagger) / travelTime
+                    let progress = min(max(local, 0), 1)
+                    let eased = easeInOutCubic(progress)
+                    let angle = startAngle + (2 * Double.pi + cycleShift) * eased
+                    let x = center.x + radius * CGFloat(cos(angle))
+                    let y = center.y + radius * CGFloat(sin(angle))
+                    let rect = CGRect(x: x - dotSize / 2, y: y - dotSize / 2, width: dotSize, height: dotSize)
+                    context.fill(Path(ellipseIn: rect), with: .color(color))
                 }
+            }
         }
+        .frame(width: 16, height: 16)
+    }
+
+    private func easeInOutCubic(_ value: Double) -> Double {
+        value < 0.5 ? 4 * value * value * value : 1 - pow(-2 * value + 2, 3) / 2
     }
 }
 
@@ -761,9 +793,9 @@ private struct ChatsSplitView: View {
                                 Button {
                                     viewModel.stop(chatID: chat.id)
                                 } label: {
-                                    Label(String(localized: "Stop Generation"), systemImage: "stop.fill")
+                                    Label(String(localized: "Stop"), systemImage: "stop.fill")
                                 }
-                                .tint(.red)
+                                .tint(.blue)
                             }
                         }
                         // Swipe left to delete, as in Mail.
@@ -795,16 +827,21 @@ private struct ChatsSplitView: View {
 
     private func chatRow(_ chat: Chat, isChosen: Bool) -> some View {
         let isAnswering = viewModel.generatingChatIDs.contains(chat.id)
-        let isCoding = container.settings.chatProjectPaths[chat.id.uuidString] != nil
+        let projectPath = container.settings.chatProjectPaths[chat.id.uuidString]
+        let isCoding = projectPath != nil
         return HStack(alignment: .top, spacing: 6) {
             ChatActivityIcon(isAnswering: isAnswering, isCoding: isCoding, isChosen: isChosen)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
-                // Title from the first question, followed by the answer's first words.
+                // Coding chats lead with the project folder, not its absolute path.
                 let title = Text(Hyphenation.soft(chat.title.isEmpty ? String(localized: "Untitled chat") : chat.title))
+                let heading = projectPath.map {
+                    let project = Text(verbatim: URL(fileURLWithPath: $0, isDirectory: true).lastPathComponent).bold()
+                    return Text("\(project): \(title)")
+                } ?? title
                 let answer = Text(viewModel.answerStarts[chat.id].map { "  " + Hyphenation.soft($0) } ?? "")
                     .foregroundStyle(isChosen ? AnyShapeStyle(.white.opacity(0.7)) : AnyShapeStyle(.secondary))
-                Text("\(title)\(answer)")
+                Text("\(heading)\(answer)")
                     .font(.system(size: 12)).lineLimit(4)
                 // Plain date, no ticking relative time.
                 HStack(spacing: 4) {
@@ -1000,23 +1037,27 @@ private struct ChatsSplitView: View {
     private var transcript: some View {
         // Only the tail is rendered; scrolling to the top pulls in older messages.
         let shown = visibleMessages.suffix(historyLimit)
+        let context = Array(shown)
+        let compactedMessageID = viewModel.selectedChat?.compactedAt.flatMap { cut in
+            visibleMessages.first(where: { $0.createdAt > cut })?.id
+        }
+        let lastMessageID = visibleMessages.last?.id
         return ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { position, m in
                     // The summary replaces the older history for the model; a divider marks the cut for the reader.
-                    if let cut = viewModel.selectedChat?.compactedAt,
-                        m.id == visibleMessages.first(where: { $0.createdAt > cut })?.id {
+                    if let compactedMessageID, m.id == compactedMessageID {
                         CompactionDivider()
                     }
                     TranscriptRow(
-                        message: m, position: position, context: Array(shown),
+                        message: m, position: position, context: context,
                         isStreamedPlaceholder: isStreamedPlaceholder(m),
                         thoughtSeconds: viewModel.thoughtSeconds[m.id]
                     ) { message, summary in
                         ChatMessageView(
                             message: message, summary: summary, maps: transcriptMaps[message.id] ?? [],
-                            onRegenerate: message.id == visibleMessages.last?.id && message.role == .assistant && !viewModel.isGenerating
+                            onRegenerate: message.id == lastMessageID && message.role == .assistant && !viewModel.isGenerating
                                 && !viewModel.stream.isGenerating
                                 ? { viewModel.regenerate() } : nil)
                     }
@@ -1142,8 +1183,8 @@ private struct ChatsSplitView: View {
                     onPreview: { previewedImage = img },
                     onRemove: { viewModel.removeImage(img.id) }
                 )
-                .popover(isPresented: previewBinding(for: img)) {
-                    ImagePreviewPopover(image: img.thumbnail, isPresented: previewBinding(for: img))
+                .popover(isPresented: AttachmentPreviewBindings.image(img, selection: $previewedImage)) {
+                    ImagePreviewPopover(image: img.thumbnail, isPresented: AttachmentPreviewBindings.image(img, selection: $previewedImage))
                 }
             }
             ForEach(viewModel.pendingDocuments, id: \.name) { doc in
@@ -1152,52 +1193,13 @@ private struct ChatsSplitView: View {
                     onPreview: { previewedDocument = doc },
                     onRemove: { viewModel.removeDocument(doc.name) }
                 )
-                .popover(isPresented: previewBinding(for: doc)) {
-                    DocumentPreviewPopover(document: doc, isPresented: previewBinding(for: doc))
+                .popover(isPresented: AttachmentPreviewBindings.document(doc, selection: $previewedDocument)) {
+                    DocumentPreviewPopover(document: doc, isPresented: AttachmentPreviewBindings.document(doc, selection: $previewedDocument))
                 }
             }
             Spacer()
         }
         .padding(.horizontal, 16).padding(.top, 10)
-    }
-
-    private func previewBinding(for image: ConversationStreamCoordinator.PendingImage) -> Binding<Bool> {
-        Binding(
-            get: { previewedImage?.id == image.id },
-            set: { if !$0, previewedImage?.id == image.id { previewedImage = nil } })
-    }
-
-    private func previewBinding(for document: DocumentInput) -> Binding<Bool> {
-        Binding(
-            get: { previewedDocument?.name == document.name },
-            set: { if !$0, previewedDocument?.name == document.name { previewedDocument = nil } })
-    }
-
-    private func modelImage(_ model: ModelDescriptor) -> Image {
-        _ = ModelIcons.shared.revision
-        if container.isQuotaExhausted(model) { return Image(systemName: "exclamationmark.triangle") }
-        return ModelIcons.shared.menuImage(for: model, size: 16).map { Image(nsImage: $0) } ?? Image(systemName: model.source.symbol)
-    }
-
-    private func compactName(_ model: ModelDescriptor) -> String {
-        func isSuffix(_ part: Substring) -> Bool {
-            let p = part.lowercased()
-            if ["mlx", "gguf", "it", "instruct", "chat", "base"].contains(p) { return true }
-            if p.hasPrefix("q"), p.dropFirst().first?.isNumber == true { return true }
-            if p.hasSuffix("bit"), p.dropLast(3).allSatisfy(\.isNumber) { return true }
-            for prefix in ["bf", "fp", "int", "iq"] where p.hasPrefix(prefix) {
-                if p.dropFirst(prefix.count).allSatisfy(\.isNumber) { return true }
-            }
-            let size = p.hasPrefix("e") ? p.dropFirst() : p[...]
-            if let last = size.last, last == "b" || last == "m" {
-                let digits = size.dropLast()
-                if !digits.isEmpty, digits.allSatisfy({ $0.isNumber || $0 == "." }), digits.contains(where: \.isNumber) { return true }
-            }
-            return false
-        }
-        let parts = model.name.split(separator: "-", omittingEmptySubsequences: false)
-        guard let cut = parts.firstIndex(where: isSuffix), cut > 0 else { return model.name }
-        return parts[..<cut].joined(separator: "-")
     }
 
     private var modelPicker: some View {
@@ -1212,7 +1214,7 @@ private struct ChatsSplitView: View {
                         // Just the name.
                         Text(verbatim: m.name)
                     } icon: {
-                        modelImage(m)
+                        ModelIcons.shared.image(for: m, quotaExhausted: container.isQuotaExhausted(m))
                             .foregroundStyle(container.isQuotaExhausted(m) ? AnyShapeStyle(.red) : container.isAvailable(m) ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                     }
                     .labelStyle(.titleAndIcon)  // macOS 26 menus hide icons otherwise
@@ -1229,9 +1231,9 @@ private struct ChatsSplitView: View {
             if let model = viewModel.activeModel {
                 // An unreachable server greys the chat's model out, like its row in the list.
                 Label {
-                    Text(verbatim: compactName(model)).font(.callout).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: model.compactName).font(.callout).lineLimit(1).truncationMode(.middle)
                 } icon: {
-                    modelImage(model)
+                    ModelIcons.shared.image(for: model, quotaExhausted: container.isQuotaExhausted(model))
                         .foregroundStyle(container.isQuotaExhausted(model) ? AnyShapeStyle(.red) : container.isAvailable(model) ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                 }
                 .foregroundStyle(container.isAvailable(model) ? .primary : .tertiary)  // VERIFY(mac): menu label keeps the style
@@ -1279,11 +1281,12 @@ private struct ChatStreamTail: View {
         ) {
             // While the model's thinking is shown, the raw stream goes in and the view splits it.
             let thinkingShown = viewModel.activeModel.map { container.showsReasoning(modelID: $0.id) } ?? false
-            if !viewModel.visibleStreamingText.isEmpty || (thinkingShown && !viewModel.streamingText.isEmpty) {
+            let visible = viewModel.visibleStreamingText
+            if !visible.isEmpty || (thinkingShown && !viewModel.streamingText.isEmpty) {
                 ChatMessageView(
                     message: Message(
                         chatID: UUID(), role: .assistant,
-                        text: thinkingShown ? viewModel.streamingText : viewModel.visibleStreamingText, isPartial: true,
+                        text: thinkingShown ? viewModel.streamingText : visible, isPartial: true,
                         modelID: thinkingShown ? viewModel.activeModel?.id : nil),
                     onRegenerate: nil
                 )
@@ -1339,6 +1342,7 @@ struct ChatMessageView: View {
     }
 
     var body: some View {
+        let answer = self.answer
         if message.role == .user {
             HStack {
                 Spacer(minLength: 40)

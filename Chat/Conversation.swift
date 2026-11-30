@@ -23,6 +23,7 @@ public enum ConversationEvent: Sendable, Equatable {
     case toolCallStarted(ToolCall)
     case toolCallFinished(ToolCall, resultPreview: String)
     case retrying
+    case retryingConnection(attempt: Int, maximum: Int)
     case finished(Message)
     case failed(String)
 }
@@ -32,6 +33,8 @@ public enum ConversationError: Error, Equatable {
     case chatNotFound(UUID)
     case unknownTool(String)
     case tooManyToolIterations
+    case cloudModelRequestFailed(retries: Int, reason: String)
+    case failedRunNotFound
 }
 
 // The chat shows the reason in red, so these read as sentences rather than enum dumps.
@@ -43,6 +46,10 @@ extension ConversationError: CustomStringConvertible {
         case .unknownTool(let name): String(localized: "The model asked for an unknown tool: \(name)")
         case .tooManyToolIterations:
             String(localized: "The model kept calling tools without answering; the round limit was reached.")
+        case .cloudModelRequestFailed(let retries, let reason):
+            String(localized: "The cloud model request failed after \(retries) automatic retries: \(reason)")
+        case .failedRunNotFound:
+            String(localized: "The failed response is no longer available. Send the question again.")
         }
     }
 }
@@ -66,6 +73,8 @@ public actor ConversationService {
         public var reasoningModelIDs: Set<String> = []
         public var thinkingEffortByModel: [String: String] = [:]
         public var preferredLanguage = ""
+        public var cloudTimeoutRetries = 3
+        public var prepareNewChat: @Sendable (UUID) async -> Void = { _ in }
         public var codingContext: @Sendable (UUID) async -> String? = { _ in nil }
         public var codingDynamicContext: @Sendable (UUID) async -> String? = { _ in nil }
         public var codingNeedsVerification: @Sendable (UUID) async -> Bool = { _ in false }
@@ -125,6 +134,7 @@ public actor ConversationService {
     public func newChat(origin: ChatOrigin, modelID: String? = nil, systemPrompt: String? = nil) async throws -> Chat {
         let chat = Chat(modelID: modelID ?? activeModelID, systemPrompt: systemPrompt, origin: origin)
         try await store.insert(chat)
+        await configuration.prepareNewChat(chat.id)
         activeChatID = chat.id
         return chat
     }
@@ -201,7 +211,8 @@ public actor ConversationService {
 
     public func send(
         chatID: UUID, text: String, images: [ImageInput] = [], documents: [DocumentInput] = [],
-        sampling: SamplingParams? = nil, keepAlive: KeepAlive = .default, modelID shownModelID: String? = nil
+        sampling: SamplingParams? = nil, keepAlive: KeepAlive = .default, modelID shownModelID: String? = nil,
+        resumingFailure: Bool = false
     ) async throws -> AsyncStream<ConversationEvent> {
         guard runningTasks[chatID] == nil, startingChats.insert(chatID).inserted else { throw EngineError.busy }
         defer { startingChats.remove(chatID) }
@@ -215,14 +226,24 @@ public actor ConversationService {
         }
         if !images.isEmpty, model.kind != .vlm { throw EngineError.imagesNotSupported }
 
-        let attachments =
-            try images.map { try storeAttachment($0, chatID: chatID) } + documents.map { try storeDocument($0, chatID: chatID) }
-        let userMessage = Message(chatID: chatID, role: .user, text: text, attachments: attachments)
-        try await store.insert(userMessage)
-        if chat.title.isEmpty {
-            var updated = chat
-            updated.title = Self.makeTitle(from: text)
-            try await store.update(updated)
+        if resumingFailure {
+            let history = try await store.messages(chatID: chatID)
+            guard let failed = history.last, failed.role == .assistant, failed.failure != nil,
+                let question = history.last(where: { $0.role == .user }), question.text == text
+            else { throw ConversationError.failedRunNotFound }
+            // Keep the question and every completed tool round; only the failed,
+            // partial assistant turn is replaced by the new attempt.
+            try await store.deleteMessage(id: failed.id)
+        } else {
+            let attachments =
+                try images.map { try storeAttachment($0, chatID: chatID) } + documents.map { try storeDocument($0, chatID: chatID) }
+            let userMessage = Message(chatID: chatID, role: .user, text: text, attachments: attachments)
+            try await store.insert(userMessage)
+            if chat.title.isEmpty {
+                var updated = chat
+                updated.title = Self.makeTitle(from: text)
+                try await store.update(updated)
+            }
         }
 
         let (stream, continuation) = AsyncStream.makeStream(of: ConversationEvent.self, bufferingPolicy: .unbounded)
@@ -271,6 +292,7 @@ public actor ConversationService {
             var readOnlyResults: [String: String] = [:]
             var finish: FinishReason = .stop
             var retriedEmptyAnswer = false
+            var transientRetries = 0
             loop: while true {
                 requestRounds += 1
                 let history = try await store.messages(chatID: chat.id).filter { $0.id != assistant.id }
@@ -291,25 +313,52 @@ public actor ConversationService {
                 var buffer = ""
                 var lastFlush = ContinuousClock.now
 
-                for try await event in await engineManager.generate(model: model, request: request) {
-                    switch event {
-                    case .token(let t):
-                        buffer += t
-                        continuation.yield(.token(t))
-                        // persist the partial reply ~4×/s so closing the panel loses nothing
-                        if lastFlush.duration(to: .now) > .milliseconds(250) {
-                            assistant.text += buffer; buffer = ""
-                            try await store.update(assistant)
-                            lastFlush = .now
+                while true {
+                    pendingCalls = []
+                    usage = nil
+                    buffer = ""
+                    lastFlush = .now
+                    finish = .stop
+                    let textBeforeAttempt = assistant.text
+                    do {
+                        for try await event in await engineManager.generate(model: model, request: request) {
+                            switch event {
+                            case .token(let t):
+                                buffer += t
+                                continuation.yield(.token(t))
+                                // Persist long answers periodically without rewriting the growing text on every token burst.
+                                let sinceFlush = lastFlush.duration(to: .now)
+                                if !buffer.isEmpty,
+                                    (sinceFlush > .seconds(1) && buffer.utf8.count >= 2_048) || sinceFlush > .seconds(3)
+                                {
+                                    assistant.text += buffer; buffer = ""
+                                    try await store.update(assistant)
+                                    lastFlush = .now
+                                }
+                            case .toolCall(let call):
+                                pendingCalls.append(call)
+                            case .usage(let u):
+                                usage = u
+                            case .generated(let count):
+                                continuation.yield(.generated(count))
+                            case .finished(let reason):
+                                finish = reason
+                            }
                         }
-                    case .toolCall(let call):
-                        pendingCalls.append(call)
-                    case .usage(let u):
-                        usage = u
-                    case .generated(let count):
-                        continuation.yield(.generated(count))
-                    case .finished(let reason):
-                        finish = reason
+                        break
+                    } catch {
+                        try Task.checkCancellation()
+                        guard model.source.isCloud, Self.isRetryableCloudError(error) else { throw error }
+                        guard transientRetries < configuration.cloudTimeoutRetries else {
+                            throw ConversationError.cloudModelRequestFailed(
+                                retries: transientRetries, reason: Self.describe(error))
+                        }
+                        transientRetries += 1
+                        assistant.text = textBeforeAttempt
+                        try await store.update(assistant)
+                        continuation.yield(
+                            .retryingConnection(attempt: transientRetries, maximum: configuration.cloudTimeoutRetries))
+                        try await Task.sleep(for: .seconds(min(transientRetries, 5)))
                     }
                 }
                 assistant.text += buffer
@@ -407,7 +456,8 @@ public actor ConversationService {
         }
     }
 
-    public static func describe(_ error: Error) -> String {        switch error {
+    public static func describe(_ error: Error) -> String {
+        switch error {
         case let engine as EngineError: engine.description
         case let conversation as ConversationError: conversation.description
         case let url as URLError:
@@ -415,6 +465,24 @@ public actor ConversationService {
         case is CancellationError: String(localized: "The answer was stopped.")
         default: error.localizedDescription
         }
+    }
+
+    private static func isRetryableCloudError(_ error: Error) -> Bool {
+        if let url = error as? URLError {
+            return [
+                .timedOut, .cannotFindHost, .cannotConnectToHost, .networkConnectionLost, .dnsLookupFailed,
+                .notConnectedToInternet, .secureConnectionFailed, .badServerResponse, .cannotLoadFromNetwork,
+            ].contains(url.code)
+        }
+        if let remote = error as? RemoteError {
+            switch remote {
+            case .timedOut: return true
+            case .http(let status, _):
+                return status == 408 || ((500...599).contains(status) && status != 501 && status != 505)
+            default: return false
+            }
+        }
+        return false
     }
 
     // Context

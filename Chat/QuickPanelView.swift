@@ -1,6 +1,7 @@
 //  Copyright © AndreyLysikov
 //  SPDX-License-Identifier: Apache-2.0
 
+import ImageIO
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -175,35 +176,6 @@ struct QuickPanelView: View {
         .padding(.vertical, 6)
     }
 
-    private func modelImage(_ model: ModelDescriptor) -> Image {
-        _ = ModelIcons.shared.revision
-        if container.isQuotaExhausted(model) { return Image(systemName: "exclamationmark.triangle") }
-        return ModelIcons.shared.menuImage(for: model, size: 16).map { Image(nsImage: $0) } ?? Image(systemName: model.source.symbol)
-    }
-
-    // "gemma-4-e4b-it-mlx-4bit" shows as "gemma-4": size, variant and quantization tails only eat the field's room.
-    private func compactName(_ model: ModelDescriptor) -> String {
-        func isSuffix(_ part: Substring) -> Bool {
-            let p = part.lowercased()
-            if ["mlx", "gguf", "it", "instruct", "chat", "base"].contains(p) { return true }
-            if p.hasPrefix("q"), p.dropFirst().first?.isNumber == true { return true }
-            if p.hasSuffix("bit"), p.dropLast(3).allSatisfy(\.isNumber) { return true }
-            for prefix in ["bf", "fp", "int", "iq"] where p.hasPrefix(prefix) {
-                if p.dropFirst(prefix.count).allSatisfy(\.isNumber) { return true }
-            }
-            // Parameter counts: 4b, 31b, e4b, 1.5b, 70m.
-            let size = p.hasPrefix("e") ? p.dropFirst() : p[...]
-            if let last = size.last, last == "b" || last == "m" {
-                let digits = size.dropLast()
-                if !digits.isEmpty, digits.allSatisfy({ $0.isNumber || $0 == "." }), digits.contains(where: \.isNumber) { return true }
-            }
-            return false
-        }
-        let parts = model.name.split(separator: "-", omittingEmptySubsequences: false)
-        guard let cut = parts.firstIndex(where: isSuffix), cut > 0 else { return model.name }
-        return parts[..<cut].joined(separator: "-")
-    }
-
     private var modelPicker: some View {
         // No check mark: the label already shows the model.
         Menu {
@@ -214,7 +186,7 @@ struct QuickPanelView: View {
                     Label {
                         Text(verbatim: m.name)
                     } icon: {
-                        modelImage(m)
+                        ModelIcons.shared.image(for: m, quotaExhausted: container.isQuotaExhausted(m))
                             .foregroundStyle(container.isQuotaExhausted(m) ? AnyShapeStyle(.red) : container.isAvailable(m) ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                     }
                     .labelStyle(.titleAndIcon)  // macOS 26 menus hide icons otherwise
@@ -230,9 +202,9 @@ struct QuickPanelView: View {
         } label: {
             if let model = viewModel.activeModel {
                 Label {
-                    Text(verbatim: compactName(model)).font(.callout).lineLimit(1).truncationMode(.middle)
+                    Text(verbatim: model.compactName).font(.callout).lineLimit(1).truncationMode(.middle)
                 } icon: {
-                    modelImage(model)
+                    ModelIcons.shared.image(for: model, quotaExhausted: container.isQuotaExhausted(model))
                         .foregroundStyle(container.isQuotaExhausted(model) ? AnyShapeStyle(.red) : container.isAvailable(model) ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
                 }
                 .foregroundStyle(container.isAvailable(model) ? .primary : .tertiary)
@@ -255,8 +227,8 @@ struct QuickPanelView: View {
                         onPreview: { previewedImage = img },
                         onRemove: { viewModel.removeImage(img.id) }
                     )
-                    .popover(isPresented: previewBinding(for: img)) {
-                        ImagePreviewPopover(image: img.thumbnail, isPresented: previewBinding(for: img))
+                    .popover(isPresented: AttachmentPreviewBindings.image(img, selection: $previewedImage)) {
+                        ImagePreviewPopover(image: img.thumbnail, isPresented: AttachmentPreviewBindings.image(img, selection: $previewedImage))
                     }
                 }
                 ForEach(viewModel.pendingDocuments, id: \.name) { doc in
@@ -265,8 +237,8 @@ struct QuickPanelView: View {
                         onPreview: { previewedDocument = doc },
                         onRemove: { viewModel.removeDocument(doc.name) }
                     )
-                    .popover(isPresented: previewBinding(for: doc)) {
-                        DocumentPreviewPopover(document: doc, isPresented: previewBinding(for: doc))
+                    .popover(isPresented: AttachmentPreviewBindings.document(doc, selection: $previewedDocument)) {
+                        DocumentPreviewPopover(document: doc, isPresented: AttachmentPreviewBindings.document(doc, selection: $previewedDocument))
                     }
                 }
             }
@@ -274,17 +246,6 @@ struct QuickPanelView: View {
         }
     }
 
-    private func previewBinding(for image: ConversationStreamCoordinator.PendingImage) -> Binding<Bool> {
-        Binding(
-            get: { previewedImage?.id == image.id },
-            set: { if !$0, previewedImage?.id == image.id { previewedImage = nil } })
-    }
-
-    private func previewBinding(for document: DocumentInput) -> Binding<Bool> {
-        Binding(
-            get: { previewedDocument?.name == document.name },
-            set: { if !$0, previewedDocument?.name == document.name { previewedDocument = nil } })
-    }
 }
 
 // SpotlightResultView
@@ -459,11 +420,12 @@ private struct PanelStreamTail: View {
         ) {
             // While the model's thinking is shown, the raw stream goes in and the view splits it.
             let thinkingShown = viewModel.activeModel.map { container.showsReasoning(modelID: $0.id) } ?? false
-            if !viewModel.visibleStreamingText.isEmpty || (thinkingShown && !viewModel.streamingText.isEmpty) {
+            let visible = viewModel.visibleStreamingText
+            if !visible.isEmpty || (thinkingShown && !viewModel.streamingText.isEmpty) {
                 MessageView(
                     message: Message(
                         chatID: UUID(), role: .assistant,
-                        text: thinkingShown ? viewModel.streamingText : viewModel.visibleStreamingText, isPartial: true,
+                        text: thinkingShown ? viewModel.streamingText : visible, isPartial: true,
                         modelID: thinkingShown ? viewModel.activeModel?.id : nil))
             }
         }
@@ -479,6 +441,32 @@ enum FieldCaret {
     }
 }
 
+@MainActor
+private enum AttachmentImageCache {
+    private static let cache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 200
+        return cache
+    }()
+
+    static func image(for attachment: Attachment, directory: URL) -> NSImage? {
+        let key = attachment.sha256 as NSString
+        if let cached = cache.object(forKey: key) { return cached }
+        let url = directory.appendingPathComponent(attachment.relativePath)
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 256,
+        ]
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let result = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
+        cache.setObject(result, forKey: key)
+        return result
+    }
+}
+
 // AttachmentStrip
 
 struct AttachmentStrip: View {
@@ -491,7 +479,7 @@ struct AttachmentStrip: View {
                 ForEach(attachments) { att in
                     if att.kind == .document {
                         DocumentChip(name: att.displayName ?? "file")
-                    } else if let image = NSImage(contentsOf: container.paths.attachments.appendingPathComponent(att.relativePath)) {
+                    } else if let image = AttachmentImageCache.image(for: att, directory: container.paths.attachments) {
                         ZoomableThumbnail(image: image, side: 64)
                     }
                 }
@@ -523,6 +511,7 @@ struct MessageView: View {
     private var answer: String { AnswerText.visible(message.text) }
 
     var body: some View {
+        let answer = self.answer
         HStack(alignment: .top, spacing: 10) {
             // Larger mark for whose turn it is.
             Image(systemName: message.role == .user ? "person.fill" : "sparkles")

@@ -14,7 +14,7 @@ struct MarkdownView: View {
         if streaming {
             let (stable, tail) = MarkdownStreamSplit.split(markdown)
             VStack(alignment: .leading, spacing: 8) {
-                if !stable.isEmpty { blocksView(MarkdownCache.blocks(for: String(stable))) }
+                if !stable.isEmpty { blocksView(MarkdownCache.streamingBlocks(for: String(stable))) }
                 // Unfinished markup is not drawn raw: a placeholder stands in until the block
                 // is complete, then it renders formatted. Plain prose keeps streaming as text.
                 switch MarkdownStreamSplit.tailKind(of: tail) {
@@ -196,6 +196,38 @@ enum MarkdownCache {
         cache.totalCostLimit = 8 << 20  // cost = source length
         return cache
     }()
+
+    private struct StreamingEntry {
+        var source: String
+        var blocks: [MarkdownBlocks.Block]
+    }
+
+    private static var streamingEntries: [String: StreamingEntry] = [:]
+
+    static func streamingBlocks(for text: String) -> [MarkdownBlocks.Block] {
+        let key = String(text.prefix(128))
+        let canAppend = !text.contains("$$") && !text.contains("\\[") && !text.contains("]:") && !text.contains("<")
+        if var entry = streamingEntries[key] {
+            if entry.source == text { return entry.blocks }
+            // References, HTML and multiline formulas can change earlier blocks; those need a full parse.
+            if canAppend && text.hasPrefix(entry.source) {
+                let suffix = String(text.dropFirst(entry.source.count))
+                let offset = entry.blocks.count
+                let added = MarkdownBlocks.parse(suffix).map {
+                    MarkdownBlocks.Block(
+                        id: offset + $0.id, kind: $0.kind, text: $0.text, indent: $0.indent, quoteDepth: $0.quoteDepth)
+                }
+                entry.source = text
+                entry.blocks.append(contentsOf: added)
+                streamingEntries[key] = entry
+                return entry.blocks
+            }
+        }
+        if streamingEntries.count >= 8 { streamingEntries.removeAll() }
+        let entry = StreamingEntry(source: text, blocks: MarkdownBlocks.parse(text))
+        streamingEntries[key] = entry
+        return entry.blocks
+    }
 
     static func blocks(for text: String) -> [MarkdownBlocks.Block] {
         let key = text as NSString

@@ -261,8 +261,14 @@ extension AppContainer {
         config.reasoningModelIDs = Set(settings.reasoningShown)
         config.thinkingEffortByModel = settings.modelThinkingEffort
         config.preferredLanguage = settings.preferredLanguage
+        config.cloudTimeoutRetries = settings.cloudTimeoutRetries
         let projects = codingProjects
         let appSettings = settings
+        config.prepareNewChat = { chatID in
+            await MainActor.run {
+                appSettings.setPermissionMode(appSettings.defaultPermissionMode, for: chatID)
+            }
+        }
         config.codingContext = { chatID in
             let allowed = await MainActor.run { appSettings.allowedFolders }
             return await projects.context(for: chatID, allowedFolders: allowed)

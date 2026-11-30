@@ -47,11 +47,6 @@ final class AppContainer {
     let draft = ComposerDraft()
     let spotlightApps = SpotlightApplicationIndex()
 
-    func openInChats(_ chatID: UUID?) {
-        section = .chat
-        requestedWindowChatID = chatID
-        WindowManager.shared.open(.chats)
-    }
     var unavailableModelIDs: Set<String> = []
     var lastAvailabilityCheck: ContinuousClock.Instant?
     var availabilityTask: Task<Void, Never>?
@@ -229,6 +224,10 @@ final class AppContainer {
         answersFinished += 1
         titleTasks[message.chatID]?.cancel()
         titleTasks[message.chatID] = Task { try? await conversation.refineTitle(chatID: message.chatID) }
+    }
+
+    func answerFailed() {
+        answersFinished += 1
     }
 
     func setActiveChat(_ id: UUID?) {

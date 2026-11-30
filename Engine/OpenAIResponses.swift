@@ -22,29 +22,6 @@ enum OpenAIResponses {
         var prompt_cache_key: String?
     }
 
-    private struct ReasoningTagger {
-        private static let tags = AnswerText.reasoningBlocks[0]
-        private var thinking = false
-
-        mutating func reasoning(_ text: String, into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation) {
-            guard !text.isEmpty else { return }
-            if !thinking { continuation.yield(.token(Self.tags.open)) }
-            thinking = true
-            continuation.yield(.token(text))
-        }
-
-        mutating func content(_ text: String, into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation) {
-            guard !text.isEmpty else { return }
-            close(into: continuation)
-            continuation.yield(.token(text))
-        }
-
-        mutating func close(into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation) {
-            if thinking { continuation.yield(.token(Self.tags.close)) }
-            thinking = false
-        }
-    }
-
     static func stream(
         _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest,
         into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
