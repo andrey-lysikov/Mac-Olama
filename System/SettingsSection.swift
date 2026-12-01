@@ -777,17 +777,16 @@ struct AboutSectionView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Top: icon fills the block's height; name, copyright, version on the left, buttons on the right.
-            HStack(alignment: .top, spacing: 20) {
-                HStack(alignment: .center, spacing: 16) {
+        VStack() {
+            HStack(alignment: .center) {
+                HStack(alignment: .center) {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable()
-                        .frame(width: 256, height: 256)
+                        .frame(width: 150, height: 150)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading) {
                         Text(verbatim: appName)
-                            .font(.system(size: 34, weight: .bold))
+                            .font(.system(size: 28, weight: .bold))
                         Text(verbatim: "Copyright © AndreyLysikov, SPDX-License-Identifier: Apache-2.0")
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -799,7 +798,6 @@ struct AboutSectionView: View {
                             .padding(.top, 2)
                     }
                 }
-                .frame(maxHeight: .infinity)
                 Spacer(minLength: 12)
                 VStack(alignment: .trailing, spacing: 10) {
                     Link(destination: Self.repositoryURL) {
@@ -829,11 +827,9 @@ struct AboutSectionView: View {
                     .controlSize(.large)
                     .disabled(container.updates.isCheckingApp)
                 }
-                .padding(.top, 8)
             }
             .padding(.horizontal, 24)
-            .padding(.top, 24)
-            .padding(.bottom, 16)
+            .padding(.vertical, 20)
 
             Divider()
                 .padding(.horizontal, 16)
