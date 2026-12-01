@@ -336,6 +336,12 @@ public actor EngineManager {
     }
 
     public func ensureLoaded(_ model: ModelDescriptor) async throws {
+        // A local model cannot be swapped while another chat is generating on it:
+        // unloading under an active run crashes Metal with out-of-memory. The caller
+        // must stop the other run first.
+        if localGenerating, await engine.loadedModel?.id != model.id {
+            throw EngineError.busy
+        }
         // Loop: every await is a suspension where another call may have installed its own load.
         while true {
             if await engine.loadedModel?.id == model.id { return }

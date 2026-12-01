@@ -757,8 +757,15 @@ private struct ShortcutField: NSViewRepresentable {
 struct AboutSectionView: View {
     @Environment(AppContainer.self) private var container
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var changelog: String = ""
+    @State private var changelogLoading = false
+    @State private var changelogError = false
 
     private static let repositoryURL = URL(string: "https://github.com/andrey-lysikov/Mac-Olama")!
+    private static let licenseURL = URL(string: "https://github.com/andrey-lysikov/Mac-Olama/blob/main/LICENSE")!
+    private static let changelogURL = URL(string: "https://raw.githubusercontent.com/andrey-lysikov/Mac-Olama/main/Changelog.md")!
+    private static let changelogCacheURL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+        .appendingPathComponent("MacOlama-changelog.md")
 
     private var appName: String {
         Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String
@@ -770,50 +777,100 @@ struct AboutSectionView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                Image(nsImage: NSApp.applicationIconImage)
-                    .resizable()
-                    .frame(width: 128, height: 128)
-                    .accessibilityHidden(true)
-                Text(verbatim: appName).font(.largeTitle.weight(.semibold))
-                // The same pitch as the README opens with.
-                Text(String(localized: "An LLM assistant for the Mac: run local MLX models or use Kimi, DeepSeek, Alibaba Cloud and OpenAI, as well as OpenAI-compatible API servers. Answers appear in a quick panel and a chat window. Local models run on your Mac; cloud models and online features use the services you connect or enable."))
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-                Text(versionLine).font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
-                    .padding(.top, 10)
-                // Result arrives as a notification.
-                Button {
-                    container.updates.checkApp(force: true)
-                } label: {
-                    HStack(spacing: 6) {
-                        if container.updates.isCheckingApp { WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion) }
-                        Text(String(localized: "Check for Updates"))
+        VStack(spacing: 0) {
+            // Top: icon fills the block's height; name, copyright, version on the left, buttons on the right.
+            HStack(alignment: .top, spacing: 20) {
+                HStack(alignment: .center, spacing: 16) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .frame(width: 256, height: 256)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(verbatim: appName)
+                            .font(.system(size: 34, weight: .bold))
+                        Text(verbatim: "Copyright © AndreyLysikov, SPDX-License-Identifier: Apache-2.0")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                        Text(versionLine)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
+                            .padding(.top, 2)
                     }
                 }
-                .buttonStyle(.glass)
-                .controlSize(.large)
-                .disabled(container.updates.isCheckingApp)
-                .padding(.top, 2)
-                // Word for word the header every source file carries.
-                Text(verbatim: "Copyright © AndreyLysikov, SPDX-License-Identifier: Apache-2.0")
-                    .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
-                    .padding(.top, 14)
-                Link(destination: Self.repositoryURL) {
-                    Text(verbatim: "github.com/andrey-lysikov/Mac-Olama")
+                .frame(maxHeight: .infinity)
+                Spacer(minLength: 12)
+                VStack(alignment: .trailing, spacing: 10) {
+                    Link(destination: Self.repositoryURL) {
+                        Label(String(localized: "Program Website"), systemImage: "link")
+                            .frame(minWidth: 160)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    Link(destination: Self.licenseURL) {
+                        Label(String(localized: "License"), systemImage: "doc.text")
+                            .frame(minWidth: 160)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    Button {
+                        container.updates.checkApp(force: true)
+                    } label: {
+                        HStack(spacing: 6) {
+                            if container.updates.isCheckingApp {
+                                WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
+                            }
+                            Text(String(localized: "Check for Updates"))
+                        }
+                        .frame(minWidth: 160)
+                    }
+                    .buttonStyle(.glass)
+                    .controlSize(.large)
+                    .disabled(container.updates.isCheckingApp)
                 }
-                .font(.caption)
+                .padding(.top, 8)
             }
-            .frame(maxWidth: 520)
-            .padding(.horizontal, 16).padding(.vertical, 24)
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 24)
+            .padding(.top, 24)
+            .padding(.bottom, 16)
+
+            Divider()
+                .padding(.horizontal, 16)
+
+            // Changelog loaded from GitHub, scrollable.
+            ScrollView {
+                Group {
+                    if changelogLoading {
+                        HStack {
+                            WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
+                            Text(String(localized: "Loading changelog…"))
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, 24)
+                    } else if changelogError {
+                        VStack(spacing: 8) {
+                            Text(String(localized: "Could not load the changelog."))
+                                .foregroundStyle(.secondary)
+                            Button(String(localized: "Retry")) { loadChangelog() }
+                                .buttonStyle(.glass)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, 24)
+                    } else if !changelog.isEmpty {
+                        MarkdownView(markdown: changelog)
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 24)
+                            .padding(.vertical, 16)
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .scrollEdgeEffectHidden(true, for: .top)
         }
-        // Centred when short, scrolls from the top when tall.
-        .defaultScrollAnchor(.center, for: .alignment)
-        .scrollContentBackground(.hidden)
-        .scrollEdgeEffectHidden(true, for: .top)  // no band under the toolbar, as in the chat
+        .onAppear { if changelog.isEmpty, !changelogLoading { loadChangelog() } }
     }
 
     private var versionLine: String {
@@ -821,5 +878,33 @@ struct AboutSectionView: View {
         return build.isEmpty || build == version
             ? String(localized: "Version \(version)")
             : String(localized: "Version \(version) (\(build))")
+    }
+
+    private func loadChangelog() {
+        changelogLoading = true
+        changelogError = false
+        Task {
+            do {
+                let (data, _) = try await HTTP.get(Self.changelogURL, timeout: 20, userAgent: nil, accept: "text/plain")
+                let text = String(data: data, encoding: .utf8) ?? ""
+                // Cache the successful load; the cache is the fallback when offline.
+                try? text.write(to: Self.changelogCacheURL, atomically: true, encoding: .utf8)
+                await MainActor.run {
+                    changelog = text
+                    changelogLoading = false
+                }
+            } catch {
+                // Network failed: show the cached changelog if we have one.
+                let cached = try? String(contentsOf: Self.changelogCacheURL, encoding: .utf8)
+                await MainActor.run {
+                    if let cached, !cached.isEmpty {
+                        changelog = cached
+                    } else {
+                        changelogError = true
+                    }
+                    changelogLoading = false
+                }
+            }
+        }
     }
 }

@@ -100,18 +100,15 @@ extension AppContainer {
 
     func chooseModel(_ model: ModelDescriptor, chatID: UUID? = nil) {
         setActiveModel(model)
-        // A chat switch is a view change, not a second model switch: the session
-        // owns the chat, the active model here is the same one used to send/compact.
+        // Explicit model choice always updates the chat: the picker shows it at once.
+        // The context banner (suggestCompaction / needsNewChat) warns on overflow;
+        // the user decides there whether to compact or start fresh.
         let chatIDs = chatID.map { Set([$0]) } ?? Set([session.currentChatID].compactMap { $0 })
         Task {
             for id in chatIDs {
                 guard var chat = try? await chatStore.chat(id: id), chat.modelID != model.id else { continue }
-                if await chatFits(chat, in: model) {
-                    chat.modelID = model.id
-                    try? await chatStore.update(chat)
-                }
-                // A chat that no longer fits keeps its model: the user decides on send
-                // whether to compact it or start a new one. No silent replacement.
+                chat.modelID = model.id
+                try? await chatStore.update(chat)
             }
         }
     }

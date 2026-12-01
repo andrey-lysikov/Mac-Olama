@@ -600,7 +600,7 @@ public actor ConversationService {
         }
         if names.contains("calendar_events") {
             lines.append(
-                "The user's day, meetings and plans come from calendar_events and reminders_list, never guessed. Adding an event or a reminder is approved by the user."
+                "The user's day, meetings and plans come from calendar_events and reminders_list, never guessed. Adding an event or a reminder is approved by the user. A reminder can name its list (e.g. \"Shopping\"), an event can name its calendar (e.g. \"Work\"), a note can name its folder (e.g. \"Recipes\")."
             )
         }
         if names.contains("set_timer") {

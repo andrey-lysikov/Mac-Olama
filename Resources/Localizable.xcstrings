@@ -564,6 +564,7 @@
       }
     },
     "An LLM assistant for the Mac: run local MLX models or use Kimi, DeepSeek, Alibaba Cloud and OpenAI, as well as OpenAI-compatible API servers. Answers appear in a quick panel and a chat window. Local models run on your Mac; cloud models and online features use the services you connect or enable." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1775,6 +1776,16 @@
         }
       }
     },
+    "Could not load the changelog." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить список изменений."
+          }
+        }
+      }
+    },
     "Could not load the page: %@" : {
       "localizations" : {
         "ru" : {
@@ -2919,6 +2930,16 @@
         }
       }
     },
+    "Loading changelog…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружаю список изменений…"
+          }
+        }
+      }
+    },
     "Loading model %@… %@" : {
       "localizations" : {
         "ru" : {
@@ -2985,6 +3006,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Службы геолокации"
+          }
+        }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лицензия"
           }
         }
       }
@@ -4333,6 +4364,16 @@
         }
       }
     },
+    "Program Website" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт программы"
+          }
+        }
+      }
+    },
     "Project files" : {
       "localizations" : {
         "ru" : {
@@ -4819,6 +4860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перезагрузить"
+          }
+        }
+      }
+    },
+    "Retry" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
           }
         }
       }
@@ -5414,6 +5465,7 @@
       }
     },
     "Summary of the conversation before compaction:" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -5966,6 +6018,7 @@
       }
     },
     "The model returned an empty summary." : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {

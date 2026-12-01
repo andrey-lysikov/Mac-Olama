@@ -121,9 +121,9 @@ public struct NotesToolProvider: ToolProvider {
                 name: "notes_read", description: "Read one note from Notes in full, by its title.",
                 parametersJSONSchema: #"{"type":"object","properties":{"title":{"type":"string"}},"required":["title"]}"#),
             ToolSpec(
-                name: "notes_create", description: "Create a note in Notes.",
+                name: "notes_create", description: "Create a note in Notes, optionally in a named folder.",
                 parametersJSONSchema:
-                    #"{"type":"object","properties":{"title":{"type":"string"},"text":{"type":"string"}},"required":["title","text"]}"#
+                    #"{"type":"object","properties":{"title":{"type":"string"},"text":{"type":"string"},"folder":{"type":"string","description":"Notes folder name, e.g. Recipes"}},"required":["title","text"]}"#
             ),
         ]
     }
@@ -175,13 +175,22 @@ public struct NotesToolProvider: ToolProvider {
             guard let title = args.string("title"), !title.isEmpty, let text = args.string("text") else {
                 return toolFailure(missing: "title or text")
             }
-            out = try await JXA.run(
-                """
+            let folder = args.string("folder")
+            let folderClause = """
                 const N = Application('Notes');
+                """ + (folder.map { f in
+                """
+                const F = N.folders.whose({ name: { _contains: \(JXA.literal(f)) } })();
+                if (!F.length) return 'ERROR: no folder named \(f)';
+                F[0].notes.push(N.Note({ body: \(JXA.literal(Self.html(title: title, text: text))) }));
+                return 'ok:' + F[0].name();
+                """
+            } ?? """
                 N.defaultAccount.defaultFolder.notes.push(N.Note({ body: \(JXA.literal(Self.html(title: title, text: text))) }));
-                return 'ok';
+                return 'ok:' + N.defaultAccount.defaultFolder.name();
                 """)
-            if out == "ok" { return "Created the note “\(title)” in Notes." }
+            out = try await JXA.run(folderClause)
+            if out.hasPrefix("ok:") { return "Created the note “\(title)” in \(out.dropFirst(3))." }
         default:
             throw ConversationError.unknownTool(call.name)
         }

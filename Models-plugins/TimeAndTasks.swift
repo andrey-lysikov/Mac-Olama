@@ -44,9 +44,9 @@ public struct CalendarToolProvider: ToolProvider {
             ),
             ToolSpec(
                 name: "calendar_add_event",
-                description: "Add an event to the user's default calendar.",
+                description: "Add an event to the user's calendar. Optionally name a calendar such as \"Work\" or \"Home\".",
                 parametersJSONSchema:
-                    #"{"type":"object","properties":{"title":{"type":"string"},"start":{"type":"string","description":"Local date and time, e.g. 2026-09-26 15:00; a date alone makes an all-day event"},"minutes":{"type":"integer","description":"Length, default 60"},"location":{"type":"string"},"notes":{"type":"string"}},"required":["title","start"]}"#
+                    #"{"type":"object","properties":{"title":{"type":"string"},"start":{"type":"string","description":"Local date and time, e.g. 2026-09-26 15:00; a date alone makes an all-day event"},"minutes":{"type":"integer","description":"Length, default 60"},"location":{"type":"string"},"notes":{"type":"string"},"calendar":{"type":"string","description":"Calendar name, e.g. Work"}},"required":["title","start"]}"#
             ),
             ToolSpec(
                 name: "reminders_list",
@@ -55,9 +55,9 @@ public struct CalendarToolProvider: ToolProvider {
             ToolSpec(
                 name: "reminders_add",
                 description:
-                    "Add a reminder to the user's default Reminders list, optionally due at a time (Reminders then alerts).",
+                    "Add a reminder to the user's default Reminders list, optionally due at a time (Reminders then alerts). Optionally name a list such as \"Shopping\".",
                 parametersJSONSchema:
-                    #"{"type":"object","properties":{"title":{"type":"string"},"due":{"type":"string","description":"Local date and time, e.g. 2026-09-22 18:00"},"notes":{"type":"string"}},"required":["title"]}"#
+                    #"{"type":"object","properties":{"title":{"type":"string"},"due":{"type":"string","description":"Local date and time, e.g. 2026-09-22 18:00"},"notes":{"type":"string"},"list":{"type":"string","description":"Reminders list name, e.g. Shopping"}},"required":["title"]}"#
             ),
         ]
     }
@@ -78,7 +78,8 @@ public struct CalendarToolProvider: ToolProvider {
             let minutes = max(args.int("minutes") ?? args.string("minutes").flatMap { Int($0) } ?? 60, 5)
             let place = args.string("location").flatMap { $0.isEmpty ? nil : $0 }
             return await Self.addEvent(
-                title: title, start: start, minutes: minutes, allDay: allDay, place: place, notes: args.string("notes"))
+                title: title, start: start, minutes: minutes, allDay: allDay, place: place, notes: args.string("notes"),
+                calendarName: args.string("calendar"))
         case "reminders_list":
             return await Self.reminders(list: args.string("list"))
         case "reminders_add":
@@ -87,7 +88,7 @@ public struct CalendarToolProvider: ToolProvider {
             if args.string("due").map({ !$0.isEmpty }) == true, due == nil {
                 return "error: due must be a local date and time such as 2026-09-22 18:00"
             }
-            return await Self.addReminder(title: title, due: due, notes: args.string("notes"))
+            return await Self.addReminder(title: title, due: due, notes: args.string("notes"), list: args.string("list"))
         default:
             throw ConversationError.unknownTool(call.name)
         }
@@ -123,12 +124,20 @@ public struct CalendarToolProvider: ToolProvider {
     }
 
     @MainActor
-    private static func addEvent(title: String, start: Date, minutes: Int, allDay: Bool, place: String?, notes: String?) async -> String {
+    private static func addEvent(title: String, start: Date, minutes: Int, allDay: Bool, place: String?, notes: String?, calendarName: String? = nil) async -> String {
         guard await CalendarAccess.allowed(.event) else { return noCalendar }
         let store = CalendarAccess.store
-        guard let calendar = store.defaultCalendarForNewEvents else { return "error: the user has no calendar to add to" }
+        let target: EKCalendar
+        if let calendarName, !calendarName.isEmpty {
+            let match = store.calendars(for: .event).first { $0.title.localizedCaseInsensitiveContains(calendarName) }
+            guard let match else { return "error: no calendar called \"\(calendarName)\"" }
+            target = match
+        } else {
+            guard let defaultCalendar = store.defaultCalendarForNewEvents else { return "error: the user has no calendar to add to" }
+            target = defaultCalendar
+        }
         let event = EKEvent(eventStore: store)
-        event.calendar = calendar
+        event.calendar = target
         event.title = title
         event.isAllDay = allDay
         event.startDate = allDay ? Calendar.current.startOfDay(for: start) : start
@@ -137,7 +146,7 @@ public struct CalendarToolProvider: ToolProvider {
         event.notes = notes
         do {
             try store.save(event, span: .thisEvent)
-            return "Added “\(title)” on \(ToolDate.string(event.startDate, time: !allDay)) to the calendar \(calendar.title)."
+            return "Added “\(title)” on \(ToolDate.string(event.startDate, time: !allDay)) to the calendar \(target.title)."
         } catch {
             return "error: the calendar did not save it (\(error.localizedDescription))"
         }
@@ -178,12 +187,20 @@ public struct CalendarToolProvider: ToolProvider {
     }
 
     @MainActor
-    private static func addReminder(title: String, due: Date?, notes: String?) async -> String {
+    private static func addReminder(title: String, due: Date?, notes: String?, list: String? = nil) async -> String {
         guard await CalendarAccess.allowed(.reminder) else { return noReminders }
         let store = CalendarAccess.store
-        guard let list = store.defaultCalendarForNewReminders() else { return "error: the user has no Reminders list to add to" }
+        let target: EKCalendar
+        if let list, !list.isEmpty {
+            let match = store.calendars(for: .reminder).first { $0.title.localizedCaseInsensitiveContains(list) }
+            guard let match else { return "error: no Reminders list called \"\(list)\"" }
+            target = match
+        } else {
+            guard let defaultList = store.defaultCalendarForNewReminders() else { return "error: the user has no Reminders list to add to" }
+            target = defaultList
+        }
         let reminder = EKReminder(eventStore: store)
-        reminder.calendar = list
+        reminder.calendar = target
         reminder.title = title
         reminder.notes = notes
         if let due {
@@ -192,7 +209,7 @@ public struct CalendarToolProvider: ToolProvider {
         }
         do {
             try store.save(reminder, commit: true)
-            return "Added the reminder “\(title)” to \(list.title)" + (due.map { ", due \(ToolDate.string($0))." } ?? ".")
+            return "Added the reminder “\(title)” to \(target.title)" + (due.map { ", due \(ToolDate.string($0))." } ?? ".")
         } catch {
             return "error: Reminders did not save it (\(error.localizedDescription))"
         }
