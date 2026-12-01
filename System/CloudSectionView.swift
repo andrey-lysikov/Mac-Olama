@@ -10,6 +10,7 @@ struct CloudSectionView: View {
     @State private var baseDraft = ""
     @State private var keyDraft = ""
     @State private var showAdvanced = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var store: CloudStore { container.cloudStore(for: provider) }
     private var centered: Bool { !store.isSignedIn && !store.isSigningIn }
@@ -132,7 +133,7 @@ struct CloudSectionView: View {
         }
         row(String(localized: "Waiting for confirmation…")) {
             HStack(spacing: 10) {
-                ProgressView().controlSize(.small)
+                WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                 if let url = store.signInURL {
                     Button(String(localized: "Open Browser")) { NSWorkspace.shared.open(url) }
                         .buttonStyle(.glass)
@@ -177,7 +178,7 @@ struct CloudSectionView: View {
                     Task { await store.refresh() }
                 } label: {
                     if store.isRefreshing {
-                        ProgressView().controlSize(.small)
+                        WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                     } else {
                         Image(systemName: "arrow.clockwise")
                     }
@@ -268,7 +269,7 @@ struct CloudSectionView: View {
     private func loadingMetric(_ title: String) -> some View {
         HStack(spacing: 8) {
             Text(title).foregroundStyle(.secondary)
-            if store.isRefreshing { ProgressView().controlSize(.small) }
+            if store.isRefreshing { WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion) }
         }
     }
 

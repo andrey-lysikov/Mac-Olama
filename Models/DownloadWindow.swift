@@ -390,6 +390,7 @@ final class DownloadViewModel {
 // edits update it in place.
 struct APIConnectionForm: View {
     @Bindable var viewModel: DownloadViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var draft: DownloadViewModel.RemoteDraft {
         viewModel.remoteDrafts.first ?? DownloadViewModel.RemoteDraft(name: "")
@@ -413,7 +414,7 @@ struct APIConnectionForm: View {
                     get: { draft.token }, set: { value in update { $0.token = value } }))
                     .textFieldStyle(.plain).frame(maxWidth: 180).searchCapsule()
                 if draft.isSaving {
-                    ProgressView().controlSize(.small).frame(width: 24)
+                    WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion).frame(width: 24)
                 } else {
                     Button(String(localized: "Connect")) { viewModel.saveRemote(draft.id) }
                         .buttonStyle(.glass).buttonBorderShape(.capsule).controlSize(.large)
@@ -539,6 +540,7 @@ struct ModelLibraryView: View {
     @Environment(AppContainer.self) private var container
     @State private var drafterTarget: String?
     @State private var drafterCandidates: [String: [String]] = [:]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     // The API section lists only remote models and connection drafts; the local
     // library keeps everything else.
     var apiOnly = false
@@ -587,7 +589,7 @@ struct ModelLibraryView: View {
             Divider()
         }
         if vm.isSearching {
-            ProgressView().controlSize(.small).frame(maxWidth: .infinity).padding(12)
+            WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion).frame(maxWidth: .infinity).padding(12)
         } else if visible.isEmpty, vm.searchError == nil {
             Text("Nothing found.").foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(24)
         }
@@ -991,7 +993,7 @@ struct ModelLibraryView: View {
             } else if let download = container.drafterDownload(for: model) {
                 // Drafter install in progress.
                 HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
+                    WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                     Text(verbatim: download.repoID).font(.callout).lineLimit(1).truncationMode(.middle)
                 }
                 if let error = download.error {
@@ -1022,7 +1024,7 @@ struct ModelLibraryView: View {
                     }
                 } else {
                     HStack(spacing: 8) {
-                        ProgressView().controlSize(.small)
+                        WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                         Text(String(localized: "Looking for a drafter…")).font(.callout)
                     }
                 }
@@ -1207,6 +1209,7 @@ private struct RemoteDraftRow: View {
     @Binding var draft: DownloadViewModel.RemoteDraft
     var onSave: () -> Void
     var onCancel: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
@@ -1226,7 +1229,7 @@ private struct RemoteDraftRow: View {
             }
             .disabled(draft.isSaving)
             if draft.isSaving {
-                ProgressView().controlSize(.small).frame(width: 24)
+                WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion).frame(width: 24)
             } else {
                 SymbolButton(
                     symbol: "checkmark.circle", help: String(localized: "Save: check the model on the server and add it"),

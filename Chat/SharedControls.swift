@@ -33,6 +33,11 @@ struct ContextPermissionControl: View {
     let isEnabled: Bool
     let onMode: (PermissionMode) -> Void
     let onCompact: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    // Fast tooltip: a hover popover instead of the system's multi-second .help delay.
+    @State private var hovering = false
+    @State private var showTip = false
+    @State private var tipTask: Task<Void, Never>?
 
     private var fraction: Double {
         guard let limit, limit > 0 else { return 0 }
@@ -89,7 +94,7 @@ struct ContextPermissionControl: View {
         Button(action: openMenu) {
             Group {
                 if compacting {
-                    ProgressView().controlSize(.small)
+                    WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                 } else {
                     ZStack {
                         Circle().stroke(Color.secondary.opacity(0.5), lineWidth: 4)
@@ -110,7 +115,23 @@ struct ContextPermissionControl: View {
         .frame(width: 24, height: 24)
         .fixedSize()
         .overlay { ContextMenuRightClick(action: openMenu, help: details) }
-        .help(details)
+        .onHover { inside in
+            hovering = inside
+            tipTask?.cancel()
+            if inside {
+                // 0.25 s instead of the ~2 s the system tooltip makes you wait.
+                tipTask = Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(250))
+                    guard !Task.isCancelled, hovering else { return }
+                    showTip = true
+                }
+            } else {
+                showTip = false
+            }
+        }
+        .popover(isPresented: $showTip, arrowEdge: .bottom) {
+            Text(details).font(.callout).padding(10).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 280)
+        }
         .accessibilityLabel(details)
     }
 
@@ -199,17 +220,29 @@ struct CompactionSuggestionView: View {
         Self.threshold.formatted(.percent.precision(.fractionLength(0)))
     }
 
+    // True when even a compacted summary would not fit the model's window:
+    // compacting is not offered, only a fresh chat or continuing as-is.
+    var tooBigToCompact = false
     let onCompact: () -> Void
+    let onNewChat: () -> Void
     let onDismiss: () -> Void
     let onDisable: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label(String(localized: "Context is at least \(thresholdText) full. Compact it before sending?"), systemImage: "rectangle.compress.vertical")
+            Label(
+                tooBigToCompact
+                    ? String(localized: "This conversation no longer fits the chosen model, even compacted. Start a new chat?")
+                    : String(localized: "Context is at least \(thresholdText) full. Compact it before sending?"),
+                systemImage: "rectangle.compress.vertical")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                Button(String(localized: "Compact"), action: onCompact)
+                if !tooBigToCompact {
+                    Button(String(localized: "Compact"), action: onCompact)
+                        .buttonStyle(.glass)
+                }
+                Button(String(localized: "New Chat"), action: onNewChat)
                     .buttonStyle(.glass)
                 Button(String(localized: "Not Now"), action: onDismiss)
                     .buttonStyle(.glass)

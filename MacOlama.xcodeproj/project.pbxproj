@@ -64,6 +64,8 @@
 				ConversationStream.swift,
 				FormulaView.swift,
 				GenerationProgress.swift,
+				GenerationRun.swift,
+				ChatSession.swift,
 				MarkdownBlocks.swift,
 				MarkdownView.swift,
 				MathText.swift,
@@ -126,6 +128,7 @@
 				SystemServices.swift,
 				Updates.swift,
 				WindowManager.swift,
+				WindowPresenter.swift,
 			);
 			target = E100000000000000000000E1 /* MacOlama */;
 		};

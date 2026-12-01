@@ -42,6 +42,7 @@ extension ConversationStreamHosting {
     }
 
     func removeQueued(_ id: UUID) { stream.removeQueued(id) }
+    func sendQueuedNow(_ id: UUID) { stream.sendQueuedNow(id) }
     func pasteFromClipboard() -> Bool { stream.pasteFromClipboard() }
     func attach(image: NSImage) { stream.attach(image: image) }
     func attach(fileURL: URL) { stream.attach(fileURL: fileURL) }
@@ -71,18 +72,25 @@ final class ConversationStreamCoordinator {
     let container: AppContainer
     weak var delegate: (any ConversationStreamDelegate)?
 
-    // Unsent draft shared by the panel and the chats window via the container.
+    // The draft of the chat this surface shows. Panel and chats window get the
+    // same ComposerDraft for the same chatID; different chats get different drafts.
+    private var draftChatID: UUID?
+    private var currentDraft: ComposerDraft {
+        draftChatID.map { container.draft(for: $0) } ?? container.activeDraft
+    }
+
+    // Unsent draft of the displayed chat only.
     var input: String {
-        get { container.draft.input }
-        set { container.draft.input = newValue }
+        get { currentDraft.input }
+        set { currentDraft.input = newValue }
     }
     var pendingImages: [PendingImage] {
-        get { container.draft.images }
-        set { container.draft.images = newValue }
+        get { currentDraft.images }
+        set { currentDraft.images = newValue }
     }
     var pendingDocuments: [DocumentInput] {
-        get { container.draft.documents }
-        set { container.draft.documents = newValue }
+        get { currentDraft.documents }
+        set { currentDraft.documents = newValue }
     }
     private enum PreparedAttachment: @unchecked Sendable {
         case image(data: Data, thumbnail: NSImage)
@@ -134,7 +142,11 @@ final class ConversationStreamCoordinator {
     var streamsHere: Bool { progress != nil }
     var visibleStreamingText: String { AnswerText.visible(streamingText) }
 
-    func display(chatID: UUID?) { displayedChatID = chatID }
+    func display(chatID: UUID?) {
+        displayedChatID = chatID
+        // The composer follows the displayed chat: its own text, images and documents.
+        draftChatID = chatID
+    }
 
     // A chat whose stream task is alive here: covers the whole consume(), including
     // the gap where the service has not registered the run yet.
@@ -233,6 +245,27 @@ final class ConversationStreamCoordinator {
 
     func removeQueued(_ id: UUID) {
         queuedQuestions.removeAll { $0.id == id }
+    }
+
+    // Sends a queued question right away: the current answer is stopped and the
+    // question goes to the model as soon as the run's task unwinds.
+    func sendQueuedNow(_ id: UUID) {
+        guard let index = queuedQuestions.firstIndex(where: { $0.id == id }) else { return }
+        let question = queuedQuestions.remove(at: index)
+        let chatID = question.chatID ?? displayedChatID
+        guard let chatID else { return }
+        // A failed run waits for the user: sending over it starts fresh, like Send does.
+        runStates[chatID]?.errorMessage = nil
+        guard let task = streamTasks[chatID] else {
+            // Nothing is generating: the question simply goes next.
+            ask(question)
+            return
+        }
+        Task { [weak self] in
+            await self?.container.conversation.cancel(chatID: chatID)
+            await task.value
+            self?.ask(question)
+        }
     }
 
     func drainQueue() {
@@ -404,6 +437,9 @@ final class ConversationStreamCoordinator {
             queuedQuestions.insert(question, at: 0)
             return
         }
+        // A new run starts from a clean slate: the previous run's failure must not
+        // hang over the new answer as a red line while the model is already replying.
+        runStates[chatID]?.errorMessage = nil
         runStates[chatID] = RunState(progress: GenerationProgress())
         publishProgress(chatID: chatID)
         let task = Task { await consume(question, chatID: chatID) }
@@ -412,6 +448,21 @@ final class ConversationStreamCoordinator {
 
     private func consume(_ question: QueuedQuestion, chatID: UUID) async {
         var answerCompleted = false
+        // Whatever ends this run — a reply, an error, Stop, a hung engine — the chat
+        // always leaves the generating state. This used to run only on a clean path,
+        // so a stream that ended without a terminal event left the chat "thinking".
+        defer {
+            streamTasks[chatID] = nil
+            runStates[chatID]?.streamingText = ""
+            dropUnshown(chatID: chatID)
+            runStates[chatID]?.progress = nil
+            runStates[chatID]?.answerStarted = false
+            publishProgress(chatID: chatID)
+            Task {
+                await reloadIfDisplayed(chatID)
+                drainQueue(chatID: chatID)
+            }
+        }
         // The question of a failed run is already in the history (send() persists
         // it before the first engine request). Resending must replace that copy —
         // deleting it along with the partial answer — not add a duplicate user
@@ -482,8 +533,16 @@ final class ConversationStreamCoordinator {
                     thoughtSeconds[message.id] = runStates[chatID]?.progress?.reportedThoughtSeconds
                     answerCompleted = true
                     container.answerFinished(message)
+                case .cancelled:
+                    // Stop is not an error: keep the partial text, show no red line.
+                    showUnshown(chatID: chatID)
+                    runStates[chatID]?.progress?.endThinking()
+                    answerCompleted = true
                 }
             }
+        } catch is CancellationError {
+            // The consumer itself was cancelled: the run is already ending.
+            runStates[chatID]?.progress?.endThinking()
         } catch {
             runStates[chatID]?.errorMessage = ConversationService.describe(error)
             if !answerCompleted { container.answerFailed() }
@@ -496,14 +555,6 @@ final class ConversationStreamCoordinator {
                 runStates[chatID]?.restoredFromHistory = true
             }
         }
-        streamTasks[chatID] = nil
-        runStates[chatID]?.streamingText = ""
-        dropUnshown(chatID: chatID)
-        runStates[chatID]?.progress = nil
-        runStates[chatID]?.answerStarted = false
-        publishProgress(chatID: chatID)
-        await reloadIfDisplayed(chatID)
-        drainQueue(chatID: chatID)
     }
 
     private func showUnshown(chatID: UUID) {
@@ -532,19 +583,19 @@ final class ConversationStreamCoordinator {
     }
 
     private func restoreToComposer(_ question: QueuedQuestion, chatID: UUID? = nil) {
-        if let chatID, displayedChatID != chatID {
+        // The failed question returns to its own chat's draft, not to whatever the
+        // user happens to be looking at now.
+        let targetID = question.chatID ?? chatID ?? displayedChatID
+        guard let targetID else {
             queuedQuestions.insert(question, at: 0)
             return
         }
-        guard question.chatID == nil || displayedChatID == question.chatID else {
-            queuedQuestions.insert(question, at: 0)
-            return
-        }
-        if input.isEmpty { input = question.text }
+        let draft = container.draft(for: targetID)
+        if draft.input.isEmpty { draft.input = question.text }
         for image in question.images {
             guard let thumbnail = NSImage(data: image.data) else { continue }
-            pendingImages.append(PendingImage(data: image.data, mimeType: image.mimeType, thumbnail: thumbnail))
+            draft.images.append(PendingImage(data: image.data, mimeType: image.mimeType, thumbnail: thumbnail))
         }
-        pendingDocuments.append(contentsOf: question.documents)
+        draft.documents.append(contentsOf: question.documents)
     }
 }

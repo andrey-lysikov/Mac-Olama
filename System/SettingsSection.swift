@@ -756,6 +756,7 @@ private struct ShortcutField: NSViewRepresentable {
 
 struct AboutSectionView: View {
     @Environment(AppContainer.self) private var container
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let repositoryURL = URL(string: "https://github.com/andrey-lysikov/Mac-Olama")!
 
@@ -788,7 +789,7 @@ struct AboutSectionView: View {
                     container.updates.checkApp(force: true)
                 } label: {
                     HStack(spacing: 6) {
-                        if container.updates.isCheckingApp { ProgressView() }
+                        if container.updates.isCheckingApp { WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion) }
                         Text(String(localized: "Check for Updates"))
                     }
                 }

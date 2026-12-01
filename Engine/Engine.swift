@@ -491,8 +491,10 @@ public actor EngineManager {
         do {
             for try await event in await engine.generate(request, model: model) {
                 if Task.isCancelled {
-                    if let chatID = request.chatID { await engine.cancel(chatID: chatID) } else { await engine.cancelCurrent() }
-                    continuation.yield(.finished(.cancelled))
+                    // Propagate cancellation as an error, not a normal finish: the run
+                    // above must see that the answer was stopped, not completed.
+                    await engine.cancelCurrent()
+                    continuation.finish(throwing: CancellationError())
                     break
                 }
                 if case .token = event {
@@ -512,7 +514,14 @@ public actor EngineManager {
                 }
                 continuation.yield(event)
             }
-            continuation.finish()
+            // A cancelled task can leave the loop without throwing: finish with an
+            // error anyway, so the run never sees a silent, eventless end of stream.
+            if Task.isCancelled {
+                await engine.cancelCurrent()
+                continuation.finish(throwing: CancellationError())
+            } else {
+                continuation.finish()
+            }
         } catch {
             continuation.finish(throwing: error)
         }
@@ -568,7 +577,9 @@ public actor EngineManager {
     }
 
     public func cancel(chatID: UUID) async {
-        generationTasks[chatID]?.task.cancel()
+        // Only the engine's own request is cancelled here. The run's task (owned by
+        // GenerationRun) is what unwinds and ends the conversation stream; cancelling
+        // this manager's internal task too would end the stream without an event.
         await engine.cancel(chatID: chatID)
     }
 

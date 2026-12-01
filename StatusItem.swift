@@ -56,7 +56,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             return
         }
         panel.hide()
-        WindowManager.shared.open(.chats)
+        WindowPresenter.shared.present(.chats)
     }
 
     private func showMenu() {
@@ -273,7 +273,7 @@ final class MenuActions: NSObject {
         self.container = container
     }
 
-    @objc func openChats() { WindowManager.shared.open(.chats) }
+    @objc func openChats() { WindowPresenter.shared.present(.chats) }
     @objc func toggleLaunchAtLogin() {
         container.settings.launchAtLogin.toggle()
         LaunchAtLogin.sync(enabled: container.settings.launchAtLogin)
@@ -282,8 +282,8 @@ final class MenuActions: NSObject {
         guard let id = sender.representedObject as? String, let model = container.models.first(where: { $0.id == id }) else { return }
         container.chooseModel(model)
     }
-    @objc func openSettings() { WindowManager.shared.openSettings() }
-    @objc func openAbout() { WindowManager.shared.openAbout() }
+    @objc func openSettings() { WindowPresenter.shared.present(.settings) }
+    @objc func openAbout() { WindowPresenter.shared.present(.about) }
     @objc func checkUpdates() { container.updates.checkAll(force: true) }
     @objc func quit() { NSApp.terminate(nil) }
 }

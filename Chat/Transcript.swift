@@ -55,7 +55,9 @@ struct TranscriptTail<Streaming: View>: View {
         ForEach(approvals) { request in
             ToolApprovalCard(request: request)
         }
-        if let errorMessage {
+        // A running answer replaces the previous failure: never show a stale error
+        // above a live reply. It reappears only if the new run fails too.
+        if let errorMessage, progress == nil {
             HStack(alignment: .top, spacing: 8) {
                 ErrorLine(text: errorMessage)
                 if let onRetry {

@@ -299,12 +299,13 @@ enum MarkdownStreamSplit {
 private struct TailPlaceholder: View {
     let symbol: String
     let title: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: symbol)
             Text(title)
-            ProgressView().controlSize(.small)
+            WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
         }
         .font(.callout)
         .foregroundStyle(.secondary)

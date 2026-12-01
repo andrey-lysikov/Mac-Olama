@@ -36,16 +36,30 @@ final class AppContainer {
     }
     var section: Section = .chat
     var tokenPromptRequested = false
-    var panelChatID: UUID?
     private(set) var answersFinished = 0
     private var titleTasks: [UUID: Task<Void, Never>] = [:]
-    var windowChatID: UUID?
-    var requestedWindowChatID: UUID?
 
     var liveProgress: [UUID: GenerationProgress] = [:]
     var toolSpecs: [ToolSpec] = []
-    let draft = ComposerDraft()
+    // One composer draft per chat; the panel and the chats window share the draft
+    // of the chat they both look at. A draft for a chat that no longer exists is
+    // dropped on the next store reload.
+    private var drafts: [UUID: ComposerDraft] = [:]
+    // Panel with no chat yet: a scratch draft, not tied to any history.
+    let activeDraft = ComposerDraft()
     let spotlightApps = SpotlightApplicationIndex()
+    @ObservationIgnored lazy var session = ChatSession(container: self)
+
+    func draft(for chatID: UUID) -> ComposerDraft {
+        if let existing = drafts[chatID] { return existing }
+        let draft = ComposerDraft()
+        drafts[chatID] = draft
+        return draft
+    }
+
+    func dropDrafts(keeping ids: Set<UUID>) {
+        drafts = drafts.filter { ids.contains($0.key) }
+    }
 
     var unavailableModelIDs: Set<String> = []
     var lastAvailabilityCheck: ContinuousClock.Instant?

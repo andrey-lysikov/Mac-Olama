@@ -206,14 +206,14 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate, Too
             case .updateModel:
                 if let repo = info["repoID"] as? String { container?.updates.updateModel(repoID: repo) }
             case .openChats:
-                WindowManager.shared.open(.chats)
+                WindowPresenter.shared.present(.chats)
             case nil:
                 if let s = info["url"] as? String, let url = URL(string: s) {
                     NSWorkspace.shared.open(url)
                 } else if info["repoID"] != nil {
-                    WindowManager.shared.openModels()
+                    WindowPresenter.shared.present(.models)
                 } else if response.notification.request.content.categoryIdentifier == Category.downloadFinished.rawValue {
-                    WindowManager.shared.open(.chats)
+                    WindowPresenter.shared.present(.chats)
                 }
             }
         }

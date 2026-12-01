@@ -145,9 +145,54 @@ extension AnswerText {
 
 // Views
 
+struct WindowsSpinner: View {
+    var dotCount = 7
+    var dotSize: CGFloat = 5
+    var diameter: CGFloat = 40
+    var color: Color = .accentColor
+    var cycleDuration: Double = 2.0
+    var stagger: Double = 0.17
+    var drift: Double = 25
+    var easingPower: Double = 2.6
+    var startAngle: Double = 0
+    var still = false
+
+    var body: some View {
+        TimelineView(.animation(paused: still)) { timeline in
+            let t = still ? 0 : timeline.date.timeIntervalSinceReferenceDate
+            let driftAngle = (drift * t).truncatingRemainder(dividingBy: 360)
+
+            Canvas { context, size in
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let radius = (min(size.width, size.height) - dotSize) / 2
+
+                for index in 0..<dotCount {
+                    let u = (t - Double(index) * stagger) / cycleDuration
+                    let f = u - floor(u)
+                    let degrees = startAngle + driftAngle + 360 * easeInOut(f)
+                    let angle = (degrees - 90) * .pi / 180
+                    let x = center.x + radius * CGFloat(cos(angle))
+                    let y = center.y + radius * CGFloat(sin(angle))
+                    let rect = CGRect(x: x - dotSize / 2, y: y - dotSize / 2, width: dotSize, height: dotSize)
+                    context.fill(Path(ellipseIn: rect), with: .color(color))
+                }
+            }
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityHidden(true)
+    }
+
+    private func easeInOut(_ value: Double) -> Double {
+        value < 0.5
+            ? 0.5 * pow(2 * value, easingPower)
+            : 1 - 0.5 * pow(2 * (1 - value), easingPower)
+    }
+}
+
 struct GenerationProgressView: View {
     let progress: GenerationProgress
     let engineState: EngineState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -155,12 +200,12 @@ struct GenerationProgressView: View {
             // Only the current activity belongs at the bottom of the stream.
             if case .loading(_, let fraction) = engineState {
                 HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
+                    WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                     Text(String(localized: "Loading model… \(fraction.formatted(.percent.precision(.fractionLength(0))))"))
                 }
             } else if let retry = progress.connectionRetry {
                 HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
+                    WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                     Text(String(localized: "Cloud connection failed. Retry \(retry.attempt) of \(retry.maximum)…"))
                 }
             } else if let since = progress.thinkingSince {
@@ -176,12 +221,13 @@ struct GenerationProgressView: View {
 
 struct GenerationProgressStepsView: View {
     let steps: [GenerationProgress.Step]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             ForEach(steps) { step in
                 HStack(spacing: 8) {
-                    if step.done { Image(systemName: "checkmark").frame(width: 16) } else { ProgressView().controlSize(.small) }
+                    if step.done { Image(systemName: "checkmark").frame(width: 16) } else { WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion) }
                     // A finished step keeps its wording, without the ellipsis that says it is still running.
                     Text(step.done ? step.activity.text.replacingOccurrences(of: "…", with: "") : step.activity.text)
                         .lineLimit(2).truncationMode(.middle)
@@ -197,12 +243,13 @@ private struct LiveLine: View {
     let since: Date
     let tokens: Int
     let firstToken: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TimelineView(.periodic(from: since, by: 1)) { context in
             let seconds = max(0, Int(context.date.timeIntervalSince(since)))
             HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
+                WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                 Text(text(seconds: seconds))
                     .monospacedDigit()
             }
@@ -255,6 +302,7 @@ struct QueuedQuestionsView: View {
     @Environment(AppContainer.self) private var container
     let questions: [QueuedQuestion]
     var onRemove: (UUID) -> Void
+    var onSendNow: (UUID) -> Void
 
     // A waiting question is read next to the answers, so it keeps their size (⌘+ / ⌘−).
     private var scaledText: CGFloat { container.settings.chatFontSize }
@@ -272,6 +320,14 @@ struct QueuedQuestionsView: View {
                         Label(String(localized: "Queued"), systemImage: "clock").font(.caption2).foregroundStyle(.secondary)
                     }
                     .foregroundStyle(.secondary)
+                    // Interrupts the current answer and sends this question at once.
+                    Button {
+                        onSendNow(question.id)
+                    } label: {
+                        Image(systemName: "arrow.up.circle")
+                    }
+                    .buttonStyle(.plain).foregroundStyle(.secondary)
+                    .help(String(localized: "Send Now"))
                     Button {
                         onRemove(question.id)
                     } label: {

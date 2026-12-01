@@ -25,6 +25,7 @@ public enum ConversationEvent: Sendable, Equatable {
     case retrying
     case retryingConnection(attempt: Int, maximum: Int)
     case finished(Message)
+    case cancelled
     case failed(String)
 }
 
@@ -92,7 +93,8 @@ public actor ConversationService {
     public var configuration: Configuration
     public private(set) var activeChatID: UUID?
     public private(set) var activeModelID: String?
-    private var runningTasks: [UUID: Task<Void, Never>] = [:]
+    // One run per chat owns the answer's task, its cancellation and its terminal event.
+    private var runs: [UUID: GenerationRun] = [:]
     private var startingChats: Set<UUID> = []
 
     public init(
@@ -146,23 +148,23 @@ public actor ConversationService {
     }
 
     public func isGenerating(chatID: UUID) -> Bool {
-        runningTasks[chatID] != nil || startingChats.contains(chatID)
+        runs[chatID] != nil || startingChats.contains(chatID)
     }
 
-    public var generatingChatIDs: Set<UUID> { Set(runningTasks.keys).union(startingChats) }
+    public var generatingChatIDs: Set<UUID> { Set(runs.keys).union(startingChats) }
 
     public func cancel(chatID: UUID) async {
-        runningTasks[chatID]?.cancel()
-        await engineManager.cancel(chatID: chatID)
+        // One cancel call cancels the run's own task — including a retry's sleep —
+        // and the run tears the engine request down from inside that same task.
+        await runs[chatID]?.cancel()
     }
 
     // Compact
 
     // Summarize the chat into its system prompt; the transcript keeps the full history for the reader.
-    public func compact(chatID: UUID) async throws {
-        print("compact started")
+    public func compact(chatID: UUID, modelID requestedModelID: String? = nil) async throws {
         guard let chat = try await store.chat(id: chatID) else { throw ConversationError.chatNotFound(chatID) }
-        guard let modelID = chat.modelID ?? activeModelID, let model = await catalog.model(id: modelID) else {
+        guard let modelID = requestedModelID ?? chat.modelID ?? activeModelID, let model = await catalog.model(id: modelID) else {
             throw ConversationError.noActiveModel
         }
         let history = try await store.messages(chatID: chatID).filter { !$0.isPartial }
@@ -179,42 +181,30 @@ public actor ConversationService {
                     Describe any images or documents by their content. Write in the conversation's language. \
                     Answer with the summary only, no preamble.
                     """))
+        let request = GenerationRequest(
+            messages: engineMessages, sampling: SamplingParams(maxTokens: 1024), contextTokens: effectiveContext(for: model))
+        var summary = ""
+        for try await event in await engineManager.generate(model: model, request: request) {
+            if case .token(let text) = event { summary += text }
+        }
+        summary = AnswerText.visible(summary)
+        guard !summary.isEmpty else { return }
         var updated = chat
-        // Mark the cut at once so the divider shows while the summary is being written.
+        // Replace the previous compaction summary, never append summary after summary.
+        let basePrompt = chat.systemPrompt?.components(separatedBy: "\n\nSummary of the conversation so far: ").first
+        updated.systemPrompt = [basePrompt, "Summary of the conversation so far: \(summary)"].compactMap { $0 }.joined(separator: "\n\n")
+        updated.modelID = model.id
         updated.compactedAt = .now
         try await store.update(updated)
-        do {
-            let request = GenerationRequest(
-                messages: engineMessages, sampling: SamplingParams(maxTokens: replyBudget(for: model)),
-                chatID: chatID, contextTokens: effectiveContext(for: model))
-            var summary = ""
-            for try await event in await engineManager.generate(model: model, request: request) {
-                if case .token(let text) = event { summary += text }
-            }
-            let compressed = AnswerText.visible(summary).trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !compressed.isEmpty else { throw EngineError.generationFailed(String(localized: "The model returned an empty summary.")) }
-            let header = String(localized: "Summary of the conversation before compaction:")
-            let originalPrompt = chat.systemPrompt?.components(separatedBy: "\n\n\(header)").first ?? chat.systemPrompt
-            updated.systemPrompt = [originalPrompt, "\(header)\n\(compressed)"].compactMap { $0 }.joined(separator: "\n\n")
-            try await store.update(updated)
-            print("compact finished: \(compressed.count) characters")
-        } catch {
-            // A failed compaction must not hide the history from the model: roll the cut back.
-            var reverted = updated
-            reverted.compactedAt = chat.compactedAt
-            try? await store.update(reverted)
-            throw error
-        }
     }
 
     // Send
 
     public func send(
-        chatID: UUID, text: String, images: [ImageInput] = [], documents: [DocumentInput] = [],
-        sampling: SamplingParams? = nil, keepAlive: KeepAlive = .default, modelID shownModelID: String? = nil,
-        resumingFailure: Bool = false
+        chatID: UUID, text: String, images: [ImageInput] = [], documents: [DocumentInput] = [], modelID shownModelID: String? = nil,
+        sampling: SamplingParams? = nil, keepAlive: KeepAlive = .default, resumingFailure: Bool = false
     ) async throws -> AsyncStream<ConversationEvent> {
-        guard runningTasks[chatID] == nil, startingChats.insert(chatID).inserted else { throw EngineError.busy }
+        guard runs[chatID] == nil, startingChats.insert(chatID).inserted else { throw EngineError.busy }
         defer { startingChats.remove(chatID) }
         guard var chat = try await store.chat(id: chatID) else { throw ConversationError.chatNotFound(chatID) }
         if let shownModelID, shownModelID != chat.modelID {
@@ -257,30 +247,40 @@ public actor ConversationService {
         if configuration.speculativeModelIDs.contains(model.id), configuration.greedyModelIDs.contains(model.id) {
             resolvedSampling.temperature = 0
         }
+        let run = GenerationRun(chatID: chatID)
         let task = Task { [weak self] in
             guard let self else { return }
             await self.runGeneration(
                 chat: chat, model: model, sampling: resolvedSampling,
-                keepAlive: keepAlive, continuation: continuation
+                keepAlive: keepAlive, continuation: continuation, run: run
             )
-            await self.finishedRun(chatID: chatID)
+            await run.emitTerminalIfNeeded(continuation: continuation)
+            continuation.finish()
+            await self.finishedRun(chatID: chatID, run: run)
         }
-        runningTasks[chatID] = task
+        await run.install(task)
+        runs[chatID] = run
         return stream
     }
 
-    private func finishedRun(chatID: UUID) { runningTasks[chatID] = nil }
+    private func finishedRun(chatID: UUID, run: GenerationRun) {
+        if runs[chatID] === run { runs[chatID] = nil }
+    }
 
     private func runGeneration(
         chat: Chat, model: ModelDescriptor, sampling: SamplingParams, keepAlive: KeepAlive,
-        continuation: AsyncStream<ConversationEvent>.Continuation
+        continuation: AsyncStream<ConversationEvent>.Continuation, run: GenerationRun
     ) async {
         var totalPromptTokens = 0
         var totalCompletionTokens = 0
         var totalCachedTokens = 0
         var requestRounds = 0
+        // Cancellation tears down the engine's request from inside this same task:
+        // no second, independently cancelled task to get out of sync with.
         defer {
-            continuation.finish()
+            if Task.isCancelled {
+                Task { await engineManager.cancel(chatID: chat.id) }
+            }
         }
         var assistant = Message(chatID: chat.id, role: .assistant, text: "", isPartial: true, modelID: model.id)
         do {
@@ -345,6 +345,10 @@ public actor ConversationService {
                                 finish = reason
                             }
                         }
+                        // The request went through: the retry counter starts over, so a
+                        // failure in the next round (after tool calls) is retried from
+                        // scratch, not from where this round's failures left off.
+                        transientRetries = 0
                         break
                     } catch {
                         try Task.checkCancellation()
@@ -439,11 +443,28 @@ public actor ConversationService {
             assistant.cachedTokens = totalCachedTokens
             assistant.toolRounds = requestRounds
             try await store.update(assistant)
-            continuation.yield(.finished(assistant))
-            // Explain a reply cut off while still reasoning.
-            if finish == .length {
-                continuation.yield(.failed(String(localized: "The answer stopped at the limit of \(sampling.maxTokens ?? 0) tokens.")))
+            if finish == .cancelled || Task.isCancelled {
+                // Stop is not a failure: the partial answer is kept, the run ends cleanly.
+                await run.markCancelled()
+                if await run.claimTerminal() { continuation.yield(.cancelled) }
+            } else {
+                await run.markFinished()
+                if await run.claimTerminal() { continuation.yield(.finished(assistant)) }
+                // Explain a reply cut off while still reasoning.
+                if finish == .length {
+                    continuation.yield(.failed(String(localized: "The answer stopped at the limit of \(sampling.maxTokens ?? 0) tokens.")))
+                }
             }
+        } catch is CancellationError {
+            // Cancelled mid-request or mid-retry (Task.sleep): the same clean end as Stop.
+            assistant.isPartial = true
+            assistant.promptTokens = totalPromptTokens
+            assistant.outputTokens = totalCompletionTokens
+            assistant.cachedTokens = totalCachedTokens
+            assistant.toolRounds = requestRounds
+            try? await store.update(assistant)
+            await run.markCancelled()
+            if await run.claimTerminal() { continuation.yield(.cancelled) }
         } catch {
             assistant.isPartial = true
             assistant.promptTokens = totalPromptTokens
@@ -452,7 +473,8 @@ public actor ConversationService {
             assistant.toolRounds = requestRounds
             assistant.failure = Self.describe(error)
             try? await store.update(assistant)
-            continuation.yield(.failed(assistant.failure ?? "\(error)"))
+            await run.markFailed(assistant.failure ?? "\(error)")
+            if await run.claimTerminal() { continuation.yield(.failed(assistant.failure ?? "\(error)")) }
         }
     }
 
@@ -502,7 +524,7 @@ public actor ConversationService {
 
     private static let attachmentReaderSpec = ToolSpec(
         name: "read_attachment",
-        description: "Read another range of an attached text document by attachment_id. Offset and limit are characters.",
+        description: "Read another range of an attached text file by its attachment_id. Offset and limit are characters.",
         parametersJSONSchema: #"{"type":"object","properties":{"attachment_id":{"type":"string"},"offset":{"type":"integer"},"limit":{"type":"integer"}},"required":["attachment_id"]}"#)
 
     static func isReadOnlyTool(_ name: String) -> Bool {
@@ -769,7 +791,7 @@ public actor ConversationService {
         let history = history.filter { message in
             chat?.compactedAt.map { message.createdAt > $0 } ?? true
         }
-        let specs = requestToolSpecs(toolSpecs, history: history, hasProject: codingContext != nil)
+        let specs = toolSpecs
         let system = [
             preferredLanguage.isEmpty ? "" : "Always reply in \(preferredLanguage) unless the user explicitly asks for another language.",
             guidance(toolSpecs: specs), codingContext ?? "", chat?.systemPrompt ?? "",
@@ -904,7 +926,7 @@ public actor ConversationService {
 
 enum AnswerText {
     static let reasoningBlocks: [(open: String, close: String)] = [
-        ("<think>", "</think>"),  // Qwen3, DeepSeek-R1, QwQ, GLM, MiniMax, Phi-4, Nemotron, ERNIE, Hunyuan
+        ("<think>", "</think>"),  // DeepSeek-R1, Qwen, Kimi, QwQ, GLM, MiniMax, Phi-4, Nemotron, ERNIE, Hunyuan
         ("<thinking>", "</thinking>"), ("<reasoning>", "</reasoning>"),
         ("[THINK]", "[/THINK]"),  // Magistral
         ("<seed:think>", "</seed:think>"),  // Seed-OSS
@@ -1040,7 +1062,7 @@ enum AnswerText {
                 shown.text("location").map { String(localized: "Checking the weather in \($0)…") } ?? String(localized: "Checking the weather…"),
                 "cloud.sun")
         case "calendar_events":
-            let days = shown.number("days").flatMap { $0 == "1" ? nil : $0 }
+            let days = shown.text("days").flatMap { $0 == "1" ? nil : $0 }
             let text =
                 switch (shown.text("from"), days) {
                 case (let from?, let days?): String(localized: "Looking at the calendar: \(days) days from \(from)…")

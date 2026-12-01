@@ -100,19 +100,18 @@ extension AppContainer {
 
     func chooseModel(_ model: ModelDescriptor, chatID: UUID? = nil) {
         setActiveModel(model)
-        let chatIDs = chatID.map { Set([$0]) } ?? Set([panelChatID, windowChatID].compactMap { $0 })
+        // A chat switch is a view change, not a second model switch: the session
+        // owns the chat, the active model here is the same one used to send/compact.
+        let chatIDs = chatID.map { Set([$0]) } ?? Set([session.currentChatID].compactMap { $0 })
         Task {
             for id in chatIDs {
                 guard var chat = try? await chatStore.chat(id: id), chat.modelID != model.id else { continue }
                 if await chatFits(chat, in: model) {
                     chat.modelID = model.id
                     try? await chatStore.update(chat)
-                } else {
-                    // The conversation outgrew this model's window: continue in a fresh chat.
-                    if let fresh = try? await conversation.newChat(origin: chat.origin, modelID: model.id) {
-                        setActiveChat(fresh.id)
-                    }
                 }
+                // A chat that no longer fits keeps its model: the user decides on send
+                // whether to compact it or start a new one. No silent replacement.
             }
         }
     }
@@ -126,20 +125,6 @@ extension AppContainer {
             preferredLanguage: settings.preferredLanguage,
             codingDynamicContext: await conversation.codingDynamicContext(for: chat.id))
         return used <= limit
-    }
-
-    func chatForOpening(origin: ChatOrigin, chatID: UUID? = nil) async throws -> Chat {
-        let chat: Chat
-        if let chatID, let stored = try await chatStore.chat(id: chatID) {
-            chat = stored
-        } else {
-            chat = try await conversation.activeChat(origin: origin)
-        }
-        let model = activeModel ?? chat.modelID.flatMap { id in models.first { $0.id == id } }
-        if let model, await !chatFits(chat, in: model) {
-            return try await conversation.newChat(origin: origin, modelID: model.id)
-        }
-        return chat
     }
 
     func setActiveModel(_ model: ModelDescriptor?) {

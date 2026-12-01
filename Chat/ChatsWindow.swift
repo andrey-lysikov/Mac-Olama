@@ -21,12 +21,15 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     func focusComposer() { focusToken += 1 }
     var selectedChatID: UUID? {
         didSet {
-            container.windowChatID = selectedChatID
             stream.display(chatID: selectedChatID)
             guard selectedChatID != oldValue else { return }
             compactionSuggestionChatID = nil
+            contextSuggestion = nil
             // The chat open here is the one the panel opens too: one chat for both.
-            if let selectedChatID { container.setActiveChat(selectedChatID) }
+            if let selectedChatID {
+                container.setActiveChat(selectedChatID)
+                Task { await container.session.select(chatID: selectedChatID) }
+            }
             Task { await loadMessages() }
         }
     }
@@ -67,6 +70,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     var quotaBlocked: Bool { activeModel.map { container.isQuotaExhausted($0) } ?? false }
     private(set) var compacting = false
     private(set) var compactionSuggestionChatID: UUID?
+    private(set) var contextSuggestion: ChatSession.ContextAction?
 
     init(container: AppContainer) {
         self.container = container
@@ -107,10 +111,9 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         if let chatID = selectedChatID { return chatID }
         // First question: create and select the chat first.
         container.section = .chat
-        guard let chat = try? await container.conversation.newChat(origin: .window) else { return nil }
+        guard let chat = try? await container.session.newChat(origin: .window) else { return nil }
         await reload()
         selectedChatID = chat.id
-        container.setActiveChat(chat.id)
         return chat.id
     }
 
@@ -207,11 +210,15 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     }
 
     private func openActiveChat() async {
-        let id = container.settings.activeChatID ?? chats.first?.id
-        guard let chat = try? await container.chatForOpening(origin: .window, chatID: id) else { return }
+        // The session owns which chat is active; opening a window never creates one.
+        await container.session.open(origin: .window)
+        guard let id = container.session.currentChatID,
+            let chat = try? await container.chatStore.chat(id: id)
+        else { return }
         if !chats.contains(where: { $0.id == chat.id }) { await reload() }
         selectedChatID = chat.id
         container.setActiveChat(chat.id)
+        await evaluateContextSuggestion(chatID: chat.id)
     }
 
     private func observe() {
@@ -317,10 +324,9 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     func newChat() {
         container.section = .chat
         Task {
-            let chat = try? await container.conversation.newChat(origin: .window)
+            guard let chat = try? await container.session.newChat(origin: .window) else { return }
             await reload()
-            selectedChatID = chat?.id
-            container.setActiveChat(chat?.id)
+            selectedChatID = chat.id
         }
     }
 
@@ -335,6 +341,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         // Shown at once; the store update follows.
         if let i = chats.firstIndex(where: { $0.id == selectedChatID }) { chats[i].modelID = model.id }
         container.chooseModel(model, chatID: selectedChatID)
+        Task { await evaluateContextSuggestion(chatID: selectedChatID) }
     }
 
     // Context
@@ -342,22 +349,26 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     var contextLimit: Int? { activeModel.flatMap { container.contextTokens(for: $0) } }
 
     var contextUsed: Int { stream.contextUsed(chat: selectedChat, model: activeModel) }
-    private var shouldSuggestCompaction: Bool {
-        guard let selectedChatID, let contextLimit, !messages.isEmpty, !isGenerating,
-            !container.settings.compactionPromptDisabled(for: selectedChatID)
-        else { return false }
-        return Double(contextUsed) >= Double(contextLimit) * CompactionSuggestionView.threshold
+
+    func evaluateContextSuggestion(chatID: UUID?) async {
+        guard let chatID, !isGenerating else { return }
+        let action = await container.session.contextAction(chatID: chatID, messageCount: messages.count, shownModel: activeModel)
+        guard chatID == selectedChatID else { return }
+        contextSuggestion = action
+        compactionSuggestionChatID = action == nil ? nil : chatID
     }
 
     // Messages
 
     func send() {
         guard !quotaBlocked, !compacting else { return }
-        if shouldSuggestCompaction {
-            compactionSuggestionChatID = selectedChatID
-            return
+        if let action = contextSuggestion, compactionSuggestionChatID == selectedChatID {
+            return  // The banner is already visible; the user must choose.
         }
-        sendNow()
+        Task {
+            await evaluateContextSuggestion(chatID: selectedChatID)
+            if contextSuggestion == nil { sendNow() }
+        }
     }
 
     private func sendNow() {
@@ -370,6 +381,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         guard let chatID = compactionSuggestionChatID else { return }
         if permanently { container.settings.setCompactionPromptDisabled(true, for: chatID) }
         compactionSuggestionChatID = nil
+        contextSuggestion = nil
         sendNow()
     }
 
@@ -390,7 +402,8 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         Task {
             var succeeded = false
             do {
-                try await container.conversation.compact(chatID: chatID)
+                // Compact with the model shown in the composer, not a stale chat model.
+                try await container.conversation.compact(chatID: chatID, modelID: activeModel?.id)
                 await loadMessages()
                 succeeded = true
             } catch {
@@ -404,6 +417,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     func compactSuggestedChat() {
         guard compactionSuggestionChatID != nil, !isGenerating, !compacting else { return }
         compactionSuggestionChatID = nil
+        contextSuggestion = nil
         compact(sendAfter: true)
     }
 
@@ -437,12 +451,13 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 struct ChatsWindowView: View {
     @Environment(AppContainer.self) private var container
     @State private var viewModel: ChatsViewModel?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
             if let failure = container.storeFailure { StoreFailureBanner(failure: failure) }
             Group {
-                if let viewModel { ChatsSplitView(viewModel: viewModel) } else { ProgressView() }
+                if let viewModel { ChatsSplitView(viewModel: viewModel) } else { WindowsSpinner(still: reduceMotion) }
             }
         }
         .onAppear { if viewModel == nil { viewModel = ChatsViewModel(container: container) } }
@@ -490,9 +505,8 @@ private struct ChatActivityIcon: View {
     var body: some View {
         Group {
             if isAnswering {
-                // A custom spinner: ProgressView stops animating when nothing else redraws,
-                // which is exactly what a long thinking pause looks like.
-                Spinner(color: isChosen ? .white : .accentColor, still: reduceMotion)
+                WindowsSpinner(
+                    dotSize: 2.4, diameter: 16, color: isChosen ? .white : .accentColor, still: reduceMotion)
             } else {
                 Image(systemName: isCoding ? "chevron.left.forwardslash.chevron.right" : "bubble.left")
                     .foregroundStyle(isChosen ? AnyShapeStyle(.white) : AnyShapeStyle(Color.accentColor))
@@ -500,48 +514,6 @@ private struct ChatActivityIcon: View {
         }
         .frame(width: 20, height: 20)
         .font(.system(size: 16))
-    }
-}
-
-// Spinner
-
-/// Five dots follow staggered accelerating orbits; each gathering point moves 15° for the next cycle.
-private struct Spinner: View {
-    var color: Color = .accentColor
-    var still = false
-    private let dotCount = 5
-    private let dotSize: CGFloat = 2.4
-    private let duration = 2.0
-    private let travelTime = 1.3
-    private let stagger = 0.1
-    private let cycleShift = Double.pi / 12
-
-    var body: some View {
-        TimelineView(.animation(paused: still)) { timeline in
-            let elapsed = still ? Double(dotCount - 1) * stagger : timeline.date.timeIntervalSinceReferenceDate
-            let cycle = elapsed.truncatingRemainder(dividingBy: duration)
-            let cycleIndex = still ? 0 : floor(elapsed / duration).truncatingRemainder(dividingBy: 24)
-            let startAngle = -Double.pi / 2 + cycleIndex * cycleShift
-            Canvas { context, size in
-                let center = CGPoint(x: size.width / 2, y: size.height / 2)
-                let radius = (min(size.width, size.height) - dotSize) / 2
-                for index in 0..<dotCount {
-                    let local = (cycle - Double(index) * stagger) / travelTime
-                    let progress = min(max(local, 0), 1)
-                    let eased = easeInOutCubic(progress)
-                    let angle = startAngle + (2 * Double.pi + cycleShift) * eased
-                    let x = center.x + radius * CGFloat(cos(angle))
-                    let y = center.y + radius * CGFloat(sin(angle))
-                    let rect = CGRect(x: x - dotSize / 2, y: y - dotSize / 2, width: dotSize, height: dotSize)
-                    context.fill(Path(ellipseIn: rect), with: .color(color))
-                }
-            }
-        }
-        .frame(width: 16, height: 16)
-    }
-
-    private func easeInOutCubic(_ value: Double) -> Double {
-        value < 0.5 ? 4 * value * value * value : 1 - pow(-2 * value + 2, 3) / 2
     }
 }
 
@@ -593,11 +565,10 @@ private struct ChatsSplitView: View {
         .onAppear {
             if models == nil { models = DownloadViewModel(container: container) }
         }
-        // "Open in Chats" from the panel selects that chat.
-        .onChange(of: container.requestedWindowChatID, initial: true) { _, id in
-            guard let id else { return }
+        // "Open in Chats" from the panel selects that chat through the session.
+        .onChange(of: container.session.currentChatID, initial: true) { _, id in
+            guard let id, id != viewModel.selectedChatID else { return }
             viewModel.selectedChatID = id
-            container.requestedWindowChatID = nil
         }
         // No toggle button outside the chat: the sidebar is how the other sections are reached.
         .toolbar(removing: container.section == .chat ? nil : .sidebarToggle)
@@ -1015,12 +986,15 @@ private struct ChatsSplitView: View {
             }
             // Queued questions pinned above the composer.
             if !viewModel.queuedHere.isEmpty {
-                QueuedQuestionsView(questions: viewModel.queuedHere, onRemove: viewModel.removeQueued)
+                QueuedQuestionsView(
+                    questions: viewModel.queuedHere, onRemove: viewModel.removeQueued, onSendNow: viewModel.sendQueuedNow)
                     .padding(.horizontal, 16).padding(.bottom, 8)
             }
             if viewModel.compactionSuggestionChatID != nil {
                 CompactionSuggestionView(
+                    tooBigToCompact: viewModel.contextSuggestion == .needsNewChat,
                     onCompact: viewModel.compactSuggestedChat,
+                    onNewChat: { viewModel.newChat() },
                     onDismiss: { viewModel.dismissCompactionSuggestion() },
                     onDisable: { viewModel.dismissCompactionSuggestion(permanently: true) })
                     .padding(.horizontal, 16).padding(.top, 8)

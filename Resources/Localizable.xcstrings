@@ -5153,6 +5153,16 @@
         }
       }
     },
+    "Send Now" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить сейчас"
+          }
+        }
+      }
+    },
     "Server error %lld: %@" : {
       "localizations" : {
         "ru" : {
@@ -6111,6 +6121,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Этого чата больше нет."
+          }
+        }
+      }
+    },
+    "This conversation no longer fits the chosen model, even compacted. Start a new chat?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разговор больше не помещается в выбранную модель даже после сжатия. Начать новый чат?"
           }
         }
       }

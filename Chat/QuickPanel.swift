@@ -16,6 +16,7 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
     private let container: AppContainer
     private let viewModel: QuickPanelViewModel
     private var panel: QuickPanel!
+    var panelWindow: NSWindow? { panel }
     private var focusObserver: Any?
     private var screenObserver: Any?
     private var overlayObservers: [Any] = []
@@ -376,12 +377,15 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     var heightLimit: CGFloat = 480
     private(set) var chat: Chat? {
         didSet {
-            if chat?.id != oldValue?.id { compactionSuggestionChatID = nil }
-            container.panelChatID = chat?.id
+            if chat?.id != oldValue?.id {
+                compactionSuggestionChatID = nil
+                contextSuggestion = nil
+            }
             stream.display(chatID: chat?.id)
         }
     }
     private(set) var compactionSuggestionChatID: UUID?
+    private(set) var contextSuggestion: ChatSession.ContextAction?
     private(set) var transcriptToken = 0
     private var storeTask: Task<Void, Never>?
     private var spotlightTask: Task<Void, Never>?
@@ -402,7 +406,10 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     // Show steps of a reply the chats window writes into the panel's chat.
     var progress: GenerationProgress? { stream.progress ?? chat.flatMap { container.liveProgress[$0.id] } }
 
-    var activeModel: ModelDescriptor? { container.activeModel }
+    var activeModel: ModelDescriptor? {
+        if let id = chat?.modelID, let m = container.models.first(where: { $0.id == id }) { return m }
+        return container.activeModel
+    }
     var canAttachImages: Bool { activeModel?.kind == .vlm }
     var quotaBlocked: Bool { activeModel.map { container.isQuotaExhausted($0) } ?? false }
     private(set) var compacting = false
@@ -410,10 +417,15 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     var contextLimit: Int? { activeModel.flatMap { container.contextTokens(for: $0) } }
     var contextUsed: Int { stream.contextUsed(chat: chat, model: activeModel) }
     private var shouldSuggestCompaction: Bool {
-        guard let chat, let contextLimit, !messages.isEmpty, !isGenerating,
-            !container.settings.compactionPromptDisabled(for: chat.id)
-        else { return false }
-        return contextUsed * 5 >= contextLimit * 2
+        contextSuggestion != nil && compactionSuggestionChatID == chat?.id
+    }
+
+    func evaluateContextSuggestion(chatID: UUID?) async {
+        guard let chatID, !isGenerating else { return }
+        let action = await container.session.contextAction(chatID: chatID, messageCount: messages.count, shownModel: activeModel)
+        guard chatID == chat?.id else { return }
+        contextSuggestion = action
+        compactionSuggestionChatID = action == nil ? nil : chatID
     }
     var engineState: EngineState { container.engineState }
 
@@ -783,16 +795,17 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     func loadActiveChat() async {
         isLoadingChat = true
         defer { isLoadingChat = false }
-        do {
-            let chat = try await container.chatForOpening(origin: .panel)
-            self.chat = chat
-            container.setActiveChat(chat.id)
-            stream.setMessages(try await container.chatStore.messages(chatID: chat.id))
-            await stream.refreshContext(chatID: chat.id)
-            transcriptToken += 1
-        } catch {
-            stream.errorMessage = ConversationService.describe(error)
-        }
+        // The session decides which chat is active; opening the panel never creates one.
+        await container.session.open(origin: .panel)
+        guard let id = container.session.currentChatID,
+            let chat = try? await container.chatStore.chat(id: id)
+        else { return }
+        self.chat = chat
+        container.setActiveChat(chat.id)
+        stream.setMessages((try? await container.chatStore.messages(chatID: chat.id)) ?? [])
+        await stream.refreshContext(chatID: chat.id)
+        transcriptToken += 1
+        await evaluateContextSuggestion(chatID: id)
     }
 
     func clear() {
@@ -800,9 +813,8 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         stream.reset()
         refreshSpotlight()
         Task {
-            let chat = try? await container.conversation.newChat(origin: .panel)
+            let chat = try? await container.session.newChat(origin: .panel)
             self.chat = chat
-            container.setActiveChat(chat?.id)
         }
     }
 
@@ -814,7 +826,8 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         Task {
             var succeeded = false
             do {
-                try await container.conversation.compact(chatID: chat.id)
+                // Compact with the model shown in the composer, not a stale chat model.
+                try await container.conversation.compact(chatID: chat.id, modelID: container.activeModel?.id)
                 await loadActiveChat()
                 succeeded = true
             } catch {
@@ -828,6 +841,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     func compactSuggestedChat() {
         guard compactionSuggestionChatID != nil, !isGenerating, !compacting else { return }
         compactionSuggestionChatID = nil
+        contextSuggestion = nil
         compact(sendAfter: true)
     }
 
@@ -835,6 +849,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         guard let chatID = compactionSuggestionChatID else { return }
         if permanently { container.settings.setCompactionPromptDisabled(true, for: chatID) }
         compactionSuggestionChatID = nil
+        contextSuggestion = nil
         sendNow()
     }
 
@@ -858,11 +873,11 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             stream.errorMessage = String(localized: "No model selected. Download one from the menu.")
             return
         }
-        if shouldSuggestCompaction {
-            compactionSuggestionChatID = chat?.id
-            return
+        if shouldSuggestCompaction { return }  // Banner already visible; user must choose.
+        Task {
+            await evaluateContextSuggestion(chatID: chat?.id)
+            if !shouldSuggestCompaction { sendNow() }
         }
-        sendNow()
     }
 
     private func sendNow() {

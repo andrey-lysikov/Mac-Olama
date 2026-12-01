@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         WindowManager.shared.configure(container: container)
         WindowManager.shared.applyAppearance()
+        WindowPresenter.shared.configure(container: container, panel: panel)
         // The panel's shortcut: registered now and again whenever the settings change it.
         container.hotkeyChanged = { [weak self] in self?.applyHotkey() }
         NotificationService.shared.configure(container: container)
@@ -74,7 +75,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func applyHotkey() {
         GlobalHotkey.shared.register(container.hotkey) { [weak self] in self?.panel.toggle() }
-        GlobalHotkey.shared.register(container.chatsHotkey, id: 2) { WindowManager.shared.open(.chats) }
+        GlobalHotkey.shared.register(container.chatsHotkey, id: 2) { WindowPresenter.shared.present(.chats) }
     }
 
     private func installMainMenu() {
@@ -112,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         if WindowManager.shared.isOpen(.chats) {
             panel?.hide()
-            WindowManager.shared.open(.chats)
+            WindowPresenter.shared.present(.chats)
         } else {
             panel?.show()
         }

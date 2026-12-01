@@ -37,12 +37,15 @@ struct QuickPanelView: View {
             VStack(spacing: 0) {
                 // Questions asked while the model works stay pinned over the field until their turn comes.
                 if !viewModel.queuedQuestions.isEmpty {
-                    QueuedQuestionsView(questions: viewModel.queuedQuestions, onRemove: viewModel.removeQueued)
+                    QueuedQuestionsView(
+                        questions: viewModel.queuedQuestions, onRemove: viewModel.removeQueued, onSendNow: viewModel.sendQueuedNow)
                         .padding(.horizontal, 16).padding(.top, 10)
                 }
                 if viewModel.compactionSuggestionChatID != nil {
                     CompactionSuggestionView(
+                        tooBigToCompact: viewModel.contextSuggestion == .needsNewChat,
                         onCompact: viewModel.compactSuggestedChat,
+                        onNewChat: { viewModel.clear() },
                         onDismiss: { viewModel.dismissCompactionSuggestion() },
                         onDisable: { viewModel.dismissCompactionSuggestion(permanently: true) })
                         .padding(.horizontal, 16).padding(.top, 10)
@@ -252,6 +255,7 @@ struct QuickPanelView: View {
 
 private struct SpotlightResultView: View {
     @Bindable var viewModel: QuickPanelViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 10) {
@@ -262,7 +266,7 @@ private struct SpotlightResultView: View {
                     Text(app.name).font(.system(size: 15, weight: .medium)).lineLimit(1)
                     if viewModel.spotlightIsLaunching {
                         HStack(spacing: 6) {
-                            ProgressView().controlSize(.small)
+                            WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                             Text(String(localized: "Launching…"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
@@ -272,7 +276,7 @@ private struct SpotlightResultView: View {
                     }
                 }
             } else if viewModel.spotlightIsLoading {
-                ProgressView().controlSize(.small)
+                WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                 Text(String(localized: "Getting Bank of Russia rates…"))
                     .font(.callout).foregroundStyle(.secondary)
             } else if let error = viewModel.spotlightFailure {

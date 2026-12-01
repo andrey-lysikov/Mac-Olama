@@ -238,12 +238,13 @@ struct VoiceInputButton: View {
     @State private var voice = VoiceInput()
     @State private var typed = ""
     @State private var showsFailure = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: toggle) {
             switch voice.state {
             case .idle: Image(systemName: "mic")
-            case .preparing: ProgressView().controlSize(.small)
+            case .preparing: WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
             case .listening:
                 Image(systemName: "waveform", variableValue: voice.level).foregroundStyle(.red)
             case .failed: Image(systemName: "mic.slash")
