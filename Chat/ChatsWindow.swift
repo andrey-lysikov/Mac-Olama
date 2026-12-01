@@ -362,7 +362,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     func send() {
         guard !quotaBlocked, !compacting else { return }
-        if let action = contextSuggestion, compactionSuggestionChatID == selectedChatID {
+        if contextSuggestion != nil, compactionSuggestionChatID == selectedChatID {
             return  // The banner is already visible; the user must choose.
         }
         Task {
@@ -733,7 +733,12 @@ private struct ChatsSplitView: View {
     // Sidebar
 
     private var sidebar: some View {
-        chatList
+        // A separate sibling gives the chat scroll view its own bounded height.
+        // safeAreaInset would let AppKit draw chat rows beneath the transparent footer.
+        VStack(spacing: 0) {
+            chatList
+            modelsEntry
+        }
     }
 
     private var chatList: some View {
@@ -787,9 +792,8 @@ private struct ChatsSplitView: View {
         .listStyle(.sidebar)
         // Picking a chat always leaves the model library.
         .onChange(of: viewModel.selectedChatID) { _, id in if id != nil { container.section = .chat } }
-        // The bottom block reserves its own space (no bar edge), so the models divider
-        // below stays the single full-width line.
-        .safeAreaInset(edge: .bottom, spacing: 0) { modelsEntry }
+        // The model and settings footer sits outside the list in the sidebar's VStack,
+        // so scrolling rows can never overlap it.
         // Scroll the open chat's row into view minimally.
         .onChange(of: viewModel.selectedChatID, initial: true) { _, _ in reveal(viewModel.selectedChatID, with: proxy) }
         .onChange(of: viewModel.focusToken) { _, _ in reveal(viewModel.selectedChatID, with: proxy) }

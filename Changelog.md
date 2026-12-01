@@ -1,4 +1,12 @@
 # Changelog
+## 1.4
+
+- More reliable generation lifecycle: stopping an answer keeps its partial text, and interrupted runs no longer leave chats thinking
+- Separate message drafts and attachments for each chat; send a queued question now
+- Model picker and context limit fixes, including protection against switching a local model during generation
+- Create reminders in a chosen list, events in a chosen calendar, and notes in a chosen folder
+- Redesigned About page with release notes
+- Bug fixes
 ## 1.3
 
 - Retry on cloud models
