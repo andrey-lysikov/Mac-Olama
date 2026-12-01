@@ -114,7 +114,7 @@ struct ContextPermissionControl: View {
         .buttonStyle(.plain)
         .frame(width: 24, height: 24)
         .fixedSize()
-        .overlay { ContextMenuRightClick(action: openMenu, help: details) }
+        .overlay { ContextMenuRightClick(action: openMenu) }
         .onHover { inside in
             hovering = inside
             tipTask?.cancel()
@@ -130,7 +130,8 @@ struct ContextPermissionControl: View {
             }
         }
         .popover(isPresented: $showTip, arrowEdge: .bottom) {
-            Text(details).font(.callout).padding(10).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 280)
+            Text(details).font(.callout).foregroundStyle(.primary)
+                .padding(10).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 280)
         }
         .accessibilityLabel(details)
     }
@@ -164,18 +165,15 @@ struct ContextPermissionControl: View {
 
 private struct ContextMenuRightClick: NSViewRepresentable {
     let action: () -> Void
-    let help: String
 
     func makeNSView(context: Context) -> ClickView {
         let view = ClickView()
         view.action = action
-        view.toolTip = help
         return view
     }
 
     func updateNSView(_ view: ClickView, context: Context) {
         view.action = action
-        view.toolTip = help
     }
 
     final class ClickView: NSView {
