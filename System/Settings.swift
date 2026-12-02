@@ -92,6 +92,7 @@ public enum SettingsKey: String, CaseIterable, Sendable {
     case voiceAutoSend = "voiceAutoSend"  // Bool: send dictated text after a pause
     case modelThinkingEffort = "modelThinkingEffort"  // [model id: String]: low/high/max; missing = server default
     case cloudAccounts = "cloudAccounts"  // [provider id: Data]: JSON cloud account, model selection and OAuth tokens
+    case cloudTokenStatistics = "cloudTokenStatistics"  // [provider id: Data]: JSON total and timestamped token usage
     case chatProjectPaths = "chatProjectPaths"  // [chat id: absolute project path] for coding tools
     case codingTaskStates = "codingTaskStates"  // [chat id: persistent goal, plan and verification state]
     case codingVerificationStatus = "codingVerificationStatus"  // [chat id: required/passed/failed/unavailable/declined]

@@ -16,6 +16,7 @@ final class ChatRecord {
     var systemPrompt: String?
     var originRaw: String
     var isArchived: Bool
+    var isUnread: Bool?
     var compactedAt: Date?
     @Relationship(deleteRule: .cascade, inverse: \MessageRecord.chat) var messages: [MessageRecord] = []
 
@@ -26,6 +27,7 @@ final class ChatRecord {
         updatedAt = chat.updatedAt
         originRaw = ""
         isArchived = false
+        isUnread = false
         apply(chat)
     }
 
@@ -36,6 +38,7 @@ final class ChatRecord {
         systemPrompt = chat.systemPrompt
         originRaw = chat.origin.rawValue
         isArchived = chat.isArchived
+        isUnread = chat.isUnread
         compactedAt = chat.compactedAt
     }
 
@@ -43,7 +46,7 @@ final class ChatRecord {
         Chat(
             id: id, title: title, createdAt: createdAt, updatedAt: updatedAt, modelID: modelID,
             systemPrompt: systemPrompt, origin: ChatOrigin(rawValue: originRaw) ?? .window, isArchived: isArchived,
-            compactedAt: compactedAt)
+            isUnread: isUnread ?? false, compactedAt: compactedAt)
     }
 }
 
@@ -194,6 +197,20 @@ actor SwiftDataChatStore: ModelActor, ChatStore {
         record.apply(chat)
         try modelContext.save()
         broadcast.yield(.chatUpdated(chat.id))
+    }
+
+    func setUnread(_ isUnread: Bool, chatID: UUID) async throws {
+        guard let record = try chatRecord(chatID) else { throw ChatStoreError.notFound(chatID) }
+        record.isUnread = isUnread
+        try modelContext.save()
+        broadcast.yield(.chatUnreadChanged(chatID: chatID, isUnread: isUnread))
+    }
+
+    func setModelID(_ modelID: String?, chatID: UUID) async throws {
+        guard let record = try chatRecord(chatID) else { throw ChatStoreError.notFound(chatID) }
+        record.modelID = modelID
+        try modelContext.save()
+        broadcast.yield(.chatUpdated(chatID))
     }
 
     func deleteChat(id: UUID) async throws {

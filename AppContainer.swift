@@ -37,7 +37,14 @@ final class AppContainer {
     var section: Section = .chat
     var tokenPromptRequested = false
     private(set) var answersFinished = 0
+    private(set) var unreadChatIDs: Set<UUID> = []
+    // Chats with a pending tool approval: the request needs the user's attention,
+    // so the chat is shown in the list the same way as an unread one.
+    private(set) var approvalChatIDs: Set<UUID> = []
+    var attentionChatIDs: Set<UUID> { unreadChatIDs.union(approvalChatIDs) }
+    var panelIsVisible: () -> Bool = { false }
     private var titleTasks: [UUID: Task<Void, Never>] = [:]
+    private var chatStoreTask: Task<Void, Never>?
 
     var liveProgress: [UUID: GenerationProgress] = [:]
     var toolSpecs: [ToolSpec] = []
@@ -186,6 +193,7 @@ final class AppContainer {
     func cloudStore(for provider: CloudProvider) -> CloudStore { cloudStores[provider]! }
 
     func start() {
+        observeChatStore()
         stateTask = Task { [engineManager] in
             for await state in await engineManager.states() { self.engineState = state }
         }
@@ -197,10 +205,14 @@ final class AppContainer {
                 await remoteEngine.setQuotaExhaustedHandler({ [store] in
                     await MainActor.run { store.markQuotaExhausted() }
                 }, for: store.provider.source)
+                await remoteEngine.setUsageHandler({ [store] usage in
+                    await MainActor.run { store.recordTokenUsage(usage) }
+                }, for: store.provider.source)
             }
         }
         Task {
             let chats = (try? await chatStore.allChats(includeArchived: true)) ?? []
+            unreadChatIDs = Set(chats.filter(\.isUnread).map(\.id))
             let chatIDs = Set(chats.map(\.id))
             await codingProjects.cleanupTemporaryDirectories(keeping: chatIDs)
             await codingSnapshots.prune(keeping: chatIDs)
@@ -226,6 +238,7 @@ final class AppContainer {
 
     func shutdown() {
         stateTask?.cancel()
+        chatStoreTask?.cancel()
         watcher = nil
         apiServer?.stop()
         for store in cloudStores.values { store.stop() }
@@ -236,12 +249,74 @@ final class AppContainer {
     func answerFinished(_ message: Message) {
         guard !message.isPartial else { return }
         answersFinished += 1
+        markAnswerUnread(chatID: message.chatID)
         titleTasks[message.chatID]?.cancel()
         titleTasks[message.chatID] = Task { try? await conversation.refineTitle(chatID: message.chatID) }
     }
 
     func answerFailed() {
         answersFinished += 1
+    }
+
+    private func markAnswerUnread(chatID: UUID) {
+        guard !isChatVisible(chatID) else {
+            markChatRead(chatID)
+            return
+        }
+        unreadChatIDs.insert(chatID)
+        Task { [weak self] in
+            guard let self else { return }
+            guard !self.isChatVisible(chatID) else {
+                self.markChatRead(chatID)
+                return
+            }
+            try? await self.chatStore.setUnread(true, chatID: chatID)
+            if self.isChatVisible(chatID) { self.markChatRead(chatID) }
+        }
+    }
+
+    func markChatReadIfVisible(_ chatID: UUID) {
+        guard isChatVisible(chatID) else { return }
+        markChatRead(chatID)
+        approvalChatIDs.remove(chatID)
+    }
+
+    func markChatRead(_ chatID: UUID) {
+        unreadChatIDs.remove(chatID)
+        Task { [weak self] in
+            try? await self?.chatStore.setUnread(false, chatID: chatID)
+        }
+    }
+
+    // A tool approval is pending in this chat: it needs the user's attention even
+    // while generation is still running, so the row is marked like an unread one.
+    func markChatAwaitingApproval(_ chatID: UUID) {
+        guard !isChatVisible(chatID) else { return }
+        approvalChatIDs.insert(chatID)
+    }
+
+    func clearChatAwaitingApproval(_ chatID: UUID) {
+        approvalChatIDs.remove(chatID)
+    }
+
+    private func isChatVisible(_ chatID: UUID) -> Bool {
+        if panelIsVisible(), session.displayedChatID(for: .panel) == chatID { return true }
+        guard section == .chat, session.displayedChatID(for: .window) == chatID,
+            let window = WindowManager.shared.window(.chats)
+        else { return false }
+        return window.isVisible && !window.isMiniaturized
+    }
+
+    private func observeChatStore() {
+        chatStoreTask = Task { [weak self] in
+            guard let self else { return }
+            for await change in self.chatStore.changes {
+                if case .chatDeleted(let chatID) = change {
+                    self.unreadChatIDs.remove(chatID)
+                    self.approvalChatIDs.remove(chatID)
+                }
+            }
+        }
     }
 
     func setActiveChat(_ id: UUID?) {

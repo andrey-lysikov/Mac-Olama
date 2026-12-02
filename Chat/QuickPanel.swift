@@ -158,13 +158,12 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
             panel.orderFrontRegardless()
             panel.makeKey()
             viewModel.panelDidAppear()
-            Task { await viewModel.loadActiveChat() }
             return
         }
         guard opening == nil else { return }
         // Load the chat first so the panel opens at the right height.
         opening = Task { [weak self] in
-            await self?.viewModel.loadActiveChat()
+            await self?.viewModel.prepareForOpening()
             guard let self, !Task.isCancelled else { return }
             opening = nil
             position()
@@ -447,7 +446,10 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     // ConversationStreamDelegate
 
     func chatIDForSending(question: QueuedQuestion) async -> UUID? {
-        if chat == nil { await loadActiveChat() }
+        if chat == nil {
+            guard let newChat = try? await container.session.newChat(origin: .panel) else { return nil }
+            await loadChat(newChat.id)
+        }
         return chat?.id
     }
 
@@ -461,6 +463,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     func panelDidAppear() {
         focusToken += 1
+        if let chat { container.markChatReadIfVisible(chat.id) }
         if container.settings.spotlightModeEnabled, container.settings.spotlightAppsEnabled {
             container.spotlightApps.start()
             container.spotlightApps.refresh()
@@ -792,20 +795,66 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     // Chat
 
-    func loadActiveChat() async {
+    func prepareForOpening() async {
         isLoadingChat = true
         defer { isLoadingChat = false }
-        // The session decides which chat is active; opening the panel never creates one.
+        let chats = (try? await container.chatStore.allChats(includeArchived: false)) ?? []
+        let generating = await container.conversation.generatingChatIDs
+        let activeChatID = container.session.currentChatID
+        let target = chats.first(where: \.isUnread)
+            ?? chats.first(where: { $0.id == activeChatID && generating.contains($0.id) })
+            ?? chats.first(where: { generating.contains($0.id) })
+        guard let target else {
+            clearPanelChat()
+            return
+        }
+        await loadChat(target.id)
+    }
+
+    func revealChatFromKeyboard() -> Bool {
+        guard chat == nil, !isLoadingChat else { return false }
+        Task { await revealActiveChat() }
+        return true
+    }
+
+    private func revealActiveChat() async {
+        isLoadingChat = true
+        defer { isLoadingChat = false }
         await container.session.open(origin: .panel)
-        guard let id = container.session.currentChatID,
-            let chat = try? await container.chatStore.chat(id: id)
-        else { return }
+        if let id = container.session.currentChatID {
+            await loadChat(id)
+        } else {
+            clearPanelChat()
+        }
+    }
+
+    private func loadActiveChat() async {
+        guard let id = chat?.id else { return }
+        isLoadingChat = true
+        defer { isLoadingChat = false }
+        await loadChat(id)
+    }
+
+    private func loadChat(_ id: UUID) async {
+        await container.session.select(chatID: id, origin: .panel)
+        guard let chat = try? await container.chatStore.chat(id: id) else {
+            if self.chat?.id == id { clearPanelChat() }
+            return
+        }
         self.chat = chat
         container.setActiveChat(chat.id)
         stream.setMessages((try? await container.chatStore.messages(chatID: chat.id)) ?? [])
         await stream.refreshContext(chatID: chat.id)
         transcriptToken += 1
+        container.markChatReadIfVisible(chat.id)
         await evaluateContextSuggestion(chatID: id)
+    }
+
+    private func clearPanelChat() {
+        container.session.clearDisplay(origin: .panel)
+        chat = nil
+        stream.setMessages([])
+        stream.errorMessage = nil
     }
 
     func clear() {
@@ -897,14 +946,17 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
                 guard let self, let current = self.chat, !self.isGenerating else { return }
                 self.chat = try? await self.container.chatStore.chat(id: current.id)
             },
+            onUnreadChanged: { [weak self] chatID, isUnread in
+                guard let self, self.chat?.id == chatID else { return }
+                self.chat?.isUnread = isUnread
+            },
             onMessages: { [weak self] chatID in
                 guard let self, let chat = self.chat, chatID == chat.id, !self.isGenerating else { return }
                 self.stream.setMessages((try? await self.container.chatStore.messages(chatID: chat.id)) ?? self.messages)
             },
             onChatDeleted: { [weak self] chatID in
                 guard let self, chatID == self.chat?.id else { return }
-                self.chat = nil
-                self.stream.setMessages([])
+                self.clearPanelChat()
             })
     }
 }

@@ -37,6 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         container.hotkeyChanged = { [weak self] in self?.applyHotkey() }
         NotificationService.shared.configure(container: container)
         panel = QuickPanelController(container: container)
+        container.panelIsVisible = { [weak panel] in panel?.isVisible == true }
         WindowManager.shared.hidePanel = { [weak panel] in panel?.hide() }
         statusItem = StatusItemController(container: container, panel: panel)
 

@@ -148,6 +148,7 @@ struct QuickPanelView: View {
                 onDismiss: {
                     if viewModel.hasSpotlightResult { viewModel.dismissSpotlight() } else { onClose() }
                 },
+                onRevealChat: viewModel.revealChatFromKeyboard,
                 onHeightChange: { composerHeight = $0 }
             )
             .frame(height: composerHeight)

@@ -166,6 +166,7 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate, Too
             await withCheckedContinuation { continuation in
                 pendingApprovals[request.id] = continuation
                 approvalRequests[request.id] = request
+                container?.markChatAwaitingApproval(chatID)
             }
         } onCancel: {
             Task { @MainActor in resolveApproval(id: request.id, allowed: false) }
@@ -178,6 +179,10 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate, Too
         guard let continuation = pendingApprovals.removeValue(forKey: id) else { return }
         continuation.resume(returning: allowed)
         if let request {
+            // The bold mark stays only while the chat still has other pending approvals.
+            if !approvalRequests.values.contains(where: { $0.chatID == request.chatID }) {
+                container?.clearChatAwaitingApproval(request.chatID)
+            }
             Task { await container?.conversation.recordApproval(request, allowed: allowed) }
         }
     }

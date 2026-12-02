@@ -189,11 +189,11 @@ public actor ConversationService {
         }
         summary = AnswerText.visible(summary)
         guard !summary.isEmpty else { return }
-        var updated = chat
+        guard var updated = try await store.chat(id: chat.id) else { throw ConversationError.chatNotFound(chat.id) }
         // Replace the previous compaction summary, never append summary after summary.
-        let basePrompt = chat.systemPrompt?.components(separatedBy: "\n\nSummary of the conversation so far: ").first
+        let basePrompt = updated.systemPrompt?.components(separatedBy: "\n\nSummary of the conversation so far: ").first
         updated.systemPrompt = [basePrompt, "Summary of the conversation so far: \(summary)"].compactMap { $0 }.joined(separator: "\n\n")
-        updated.modelID = model.id
+        if updated.modelID == chat.modelID { updated.modelID = model.id }
         updated.compactedAt = .now
         try await store.update(updated)
     }

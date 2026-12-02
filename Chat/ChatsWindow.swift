@@ -29,6 +29,8 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
             if let selectedChatID {
                 container.setActiveChat(selectedChatID)
                 Task { await container.session.select(chatID: selectedChatID) }
+            } else {
+                container.session.clearDisplay(origin: .window)
             }
             Task { await loadMessages() }
         }
@@ -500,6 +502,7 @@ private struct ChatActivityIcon: View {
     let isAnswering: Bool
     let isCoding: Bool
     let isChosen: Bool
+    let isAttention: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -510,10 +513,20 @@ private struct ChatActivityIcon: View {
             } else {
                 Image(systemName: isCoding ? "chevron.left.forwardslash.chevron.right" : "bubble.left")
                     .foregroundStyle(isChosen ? AnyShapeStyle(.white) : AnyShapeStyle(Color.accentColor))
+                    .fontWeight(isAttention ? .bold : .regular)
             }
         }
         .frame(width: 20, height: 20)
         .font(.system(size: 16))
+    }
+}
+
+private struct ChatRowBackground: View {
+    let isChosen: Bool
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 10, style: .continuous)
+            .fill(isChosen ? Color.accentColor : .clear)
     }
 }
 
@@ -757,9 +770,7 @@ private struct ChatsSplitView: View {
                         .contentShape(Rectangle())
                         .onTapGesture { viewModel.selectedChatID = chat.id }
                         .padding(.leading, 8).padding(.trailing, 4).padding(.vertical, 10)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(isChosen ? Color.accentColor : .clear))
+                        .background(ChatRowBackground(isChosen: isChosen))
                         .listRowInsets(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
                         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
                         // Rows run one under another; the only lines in the list are the ones between dates.
@@ -805,7 +816,12 @@ private struct ChatsSplitView: View {
         let projectPath = container.settings.chatProjectPaths[chat.id.uuidString]
         let isCoding = projectPath != nil
         return HStack(alignment: .top, spacing: 6) {
-            ChatActivityIcon(isAnswering: isAnswering, isCoding: isCoding, isChosen: isChosen)
+            ChatActivityIcon(
+                isAnswering: isAnswering,
+                isCoding: isCoding,
+                isChosen: isChosen,
+                isAttention: container.attentionChatIDs.contains(chat.id)
+            )
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 // Coding chats lead with the project folder, not its absolute path.
@@ -979,15 +995,19 @@ private struct ChatsSplitView: View {
 
     private var detail: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if viewModel.isLoadingChat {
-                Text(String(localized: "Loading…"))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if viewModel.messages.isEmpty && !viewModel.isGenerating && viewModel.errorMessage == nil {
-                emptyState
-            } else {
-                transcript
+            Group {
+                if viewModel.isLoadingChat {
+                    Text(String(localized: "Loading…"))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if viewModel.messages.isEmpty && !viewModel.isGenerating && viewModel.errorMessage == nil {
+                    emptyState
+                } else {
+                    transcript
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .layoutPriority(1)
             // Queued questions pinned above the composer.
             if !viewModel.queuedHere.isEmpty {
                 QueuedQuestionsView(

@@ -106,9 +106,7 @@ extension AppContainer {
         let chatIDs = chatID.map { Set([$0]) } ?? Set([session.currentChatID].compactMap { $0 })
         Task {
             for id in chatIDs {
-                guard var chat = try? await chatStore.chat(id: id), chat.modelID != model.id else { continue }
-                chat.modelID = model.id
-                try? await chatStore.update(chat)
+                try? await chatStore.setModelID(model.id, chatID: id)
             }
         }
     }

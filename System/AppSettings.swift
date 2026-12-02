@@ -250,6 +250,10 @@ final class AppSettings {
         accounts[provider.rawValue] = try? JSONCoding.encoder.encode(account)
         set(accounts, .cloudAccounts)
     }
+    var cloudTokenStatistics: [String: Data] {
+        get { dictionary(.cloudTokenStatistics) }
+        set { set(newValue, .cloudTokenStatistics) }
+    }
     var chatProjectPaths: [String: String] {
         get { dictionary(.chatProjectPaths) }
         set { set(newValue, .chatProjectPaths) }

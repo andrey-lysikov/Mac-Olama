@@ -6,6 +6,7 @@
 - Model picker and context limit fixes, including protection against switching a local model during generation
 - Create reminders in a chosen list, events in a chosen calendar, and notes in a chosen folder
 - Redesigned About page with release notes
+- Usage stats in cloud models
 - Bug fixes
 ## 1.3
 

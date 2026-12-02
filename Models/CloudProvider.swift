@@ -86,6 +86,14 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
     var checksAvailability: Bool { self == .kimi || self == .deepSeek }
     var usesResponsesAPI: Bool { self == .openAI }
     var quotaHTTPStatuses: Set<Int> { self == .deepSeek ? [402] : [402, 429] }
+    var defaultTokenUsageIntervals: [CloudUsageInterval] {
+        switch self {
+        case .kimi: [.fiveHours, .month]
+        case .openAI: [.fiveHours, .week]
+        case .alibaba: [.fiveHours, .week, .month]
+        case .deepSeek, .gigaChat: []
+        }
+    }
     var iconName: String { "Cloud\(rawValue.capitalized)" }
 
     func oauthHost(for baseAPI: URL) -> String? {
@@ -165,18 +173,54 @@ public struct CloudModel: Sendable, Equatable, Identifiable, Codable {
     }
 }
 
+public enum CloudUsageInterval: String, Codable, Sendable, CaseIterable {
+    case fiveHours, day, week, month
+
+    var title: String {
+        switch self {
+        case .fiveHours: String(localized: "5-hour window")
+        case .day: String(localized: "Today")
+        case .week: String(localized: "This week")
+        case .month: String(localized: "This month")
+        }
+    }
+
+    func start(now: Date, resetAt: Date?) -> Date {
+        let calendar = Calendar.current
+        switch self {
+        case .fiveHours:
+            if let resetAt, resetAt > now { return resetAt.addingTimeInterval(-5 * 3600) }
+            return now.addingTimeInterval(-5 * 3600)
+        case .day:
+            return calendar.startOfDay(for: now)
+        case .week:
+            if let resetAt, resetAt > now { return resetAt.addingTimeInterval(-7 * 24 * 3600) }
+            return now.addingTimeInterval(-7 * 24 * 3600)
+        case .month:
+            if let resetAt, resetAt > now {
+                return calendar.date(byAdding: .month, value: -1, to: resetAt) ?? now.addingTimeInterval(-30 * 24 * 3600)
+            }
+            return calendar.dateInterval(of: .month, for: now)?.start ?? now.addingTimeInterval(-30 * 24 * 3600)
+        }
+    }
+}
+
 public struct CloudQuota: Sendable, Equatable {
     public struct Entry: Sendable, Equatable, Identifiable {
         public var id: String
         public var title: String
         public var usedRatio: Double
         public var resetAt: Date?
+        public var interval: CloudUsageInterval?
 
-        public init(id: String, title: String, usedRatio: Double, resetAt: Date? = nil) {
+        public init(
+            id: String, title: String, usedRatio: Double, resetAt: Date? = nil, interval: CloudUsageInterval? = nil
+        ) {
             self.id = id
             self.title = title
             self.usedRatio = usedRatio
             self.resetAt = resetAt
+            self.interval = interval
         }
     }
     public var entries: [Entry]
@@ -185,6 +229,64 @@ public struct CloudQuota: Sendable, Equatable {
     public init(entries: [Entry], planName: String? = nil) {
         self.entries = entries
         self.planName = planName
+    }
+}
+
+public struct CloudTokenTotals: Codable, Sendable, Equatable {
+    public var input: Int
+    public var output: Int
+    public var cached: Int
+
+    public init(input: Int = 0, output: Int = 0, cached: Int = 0) {
+        self.input = input
+        self.output = output
+        self.cached = cached
+    }
+
+    public init(usage: GenerationUsage) {
+        let prompt = max(0, usage.promptTokens)
+        cached = min(max(0, usage.cachedTokens), prompt)
+        input = prompt - cached
+        output = max(0, usage.completionTokens)
+    }
+
+    var isEmpty: Bool { input == 0 && output == 0 && cached == 0 }
+
+    mutating func add(_ other: CloudTokenTotals) {
+        input += other.input
+        output += other.output
+        cached += other.cached
+    }
+}
+
+public struct CloudTokenUsageEvent: Codable, Sendable, Equatable {
+    public var date: Date
+    public var totals: CloudTokenTotals
+
+    public init(date: Date, totals: CloudTokenTotals) {
+        self.date = date
+        self.totals = totals
+    }
+}
+
+public struct CloudTokenStatistics: Codable, Sendable, Equatable {
+    public var total = CloudTokenTotals()
+    public var events: [CloudTokenUsageEvent] = []
+
+    public init() {}
+
+    mutating func record(_ usage: GenerationUsage, at date: Date = .now) {
+        let totals = CloudTokenTotals(usage: usage)
+        guard !totals.isEmpty else { return }
+        total.add(totals)
+        events.append(CloudTokenUsageEvent(date: date, totals: totals))
+        let cutoff = date.addingTimeInterval(-62 * 24 * 3600)
+        events.removeAll { $0.date < cutoff }
+    }
+
+    func totals(for interval: CloudUsageInterval, now: Date = .now, resetAt: Date? = nil) -> CloudTokenTotals {
+        let start = interval.start(now: now, resetAt: resetAt)
+        return events.filter { $0.date >= start && $0.date <= now }.reduce(into: CloudTokenTotals()) { $0.add($1.totals) }
     }
 }
 

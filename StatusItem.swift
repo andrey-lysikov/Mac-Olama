@@ -14,7 +14,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var observationTask: Task<Void, Never>?
     private var blinkTimer: Timer?
     private var blinkStart = ContinuousClock.now
-    private var seenAnswers = 0
     private static let icon: NSImage? = {
         let configuration = NSImage.SymbolConfiguration(pointSize: 16, weight: .regular)
         let image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: String(localized: "Mac-Olama"))?
@@ -44,7 +43,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     // Clicks
 
     @objc private func handleClick(_ sender: NSStatusBarButton) {
-        stopBlinking()
         guard let event = NSApp.currentEvent else { return }
         if event.type == .rightMouseUp || event.modifierFlags.contains(.control) { showMenu() } else { activate() }
     }
@@ -83,7 +81,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                         withObservationTracking {
                             _ = container.engineState
                             _ = container.downloads
-                            _ = container.answersFinished
+                            _ = container.unreadChatIDs
                         } onChange: {
                             c.resume()
                         }
@@ -91,28 +89,26 @@ final class StatusItemController: NSObject, NSMenuDelegate {
                 }
                 guard let self else { return }
                 self.render(container.engineState)
-                self.noticeAnswers()
+                self.updateBlinking()
             }
         }
         render(container.engineState)
+        updateBlinking()
     }
 
-    // Unseen answer
+    // Unread answers
 
-    private func noticeAnswers() {
-        guard container.answersFinished != seenAnswers else { return }
-        seenAnswers = container.answersFinished
-        guard !answerIsVisible, blinkTimer == nil else { return }
+    private func updateBlinking() {
+        guard !container.unreadChatIDs.isEmpty else { return stopBlinking() }
+        guard blinkTimer == nil else { return }
         blinkStart = .now
         blinkTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.blink() }
         }
     }
 
-    private var answerIsVisible: Bool { panel.isVisible || WindowManager.shared.isOnScreen(.chats) }
-
     private func blink() {
-        guard let button = item.button, !answerIsVisible else { return stopBlinking() }
+        guard let button = item.button else { return }
         let phase = blinkStart.duration(to: .now) / .milliseconds(1600)
         button.alphaValue = 0.75 + 0.25 * cos(2 * .pi * phase)
     }

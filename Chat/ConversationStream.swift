@@ -207,6 +207,7 @@ final class ConversationStreamCoordinator {
 
     func observeStoreChanges(
         onChats: (@MainActor () async -> Void)? = nil,
+        onUnreadChanged: (@MainActor (UUID, Bool) -> Void)? = nil,
         onMessages: @escaping @MainActor (UUID) async -> Void,
         onChatDeleted: (@MainActor (UUID) -> Void)? = nil
     ) -> Task<Void, Never> {
@@ -219,6 +220,8 @@ final class ConversationStreamCoordinator {
                     await onChats?()
                 case .chatInserted, .chatUpdated:
                     await onChats?()
+                case .chatUnreadChanged(let chatID, let isUnread):
+                    onUnreadChanged?(chatID, isUnread)
                 case .messageInserted(let chatID, _), .messageUpdated(let chatID, _), .messageDeleted(let chatID, _):
                     // The store stamps the chat's updatedAt with every message, but the list
                     // reloads only on the question and on the final reply — the handler decides.

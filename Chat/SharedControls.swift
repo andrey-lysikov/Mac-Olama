@@ -235,24 +235,42 @@ struct CompactionSuggestionView: View {
                 systemImage: "rectangle.compress.vertical")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 8) {
-                if !tooBigToCompact {
-                    Button(String(localized: "Compact"), action: onCompact)
-                        .buttonStyle(.glass)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    primaryActions
+                    Spacer(minLength: 0)
+                    disableButton
                 }
-                Button(String(localized: "New Chat"), action: onNewChat)
-                    .buttonStyle(.glass)
-                Button(String(localized: "Not Now"), action: onDismiss)
-                    .buttonStyle(.glass)
-                Spacer(minLength: 0)
-                Button(String(localized: "Don't Ask Again for This Chat"), action: onDisable)
-                    .buttonStyle(.glass)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        primaryActions
+                        Spacer(minLength: 0)
+                    }
+                    disableButton
+                }
             }
             .controlSize(.small)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .glassCard(radius: 14)
+    }
+
+    @ViewBuilder
+    private var primaryActions: some View {
+        if !tooBigToCompact {
+            Button(String(localized: "Compact"), action: onCompact)
+                .buttonStyle(.glass)
+        }
+        Button(String(localized: "New Chat"), action: onNewChat)
+            .buttonStyle(.glass)
+        Button(String(localized: "Not Now"), action: onDismiss)
+            .buttonStyle(.glass)
+    }
+
+    private var disableButton: some View {
+        Button(String(localized: "Don't Ask Again for This Chat"), action: onDisable)
+            .buttonStyle(.glass)
     }
 }
 

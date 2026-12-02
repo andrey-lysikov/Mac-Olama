@@ -336,16 +336,16 @@ public enum CloudClient {
     private static func kimiUsage(baseAPI: URL, token: String) async throws -> CloudQuota {
         let object = try await get(baseAPI.appending(path: "v1/usages"), token: token, provider: .kimi)
         let usages = object["usages"] as? [String: Any]
-        func entry(_ key: String, id: String, title: String) -> CloudQuota.Entry? {
+        func entry(_ key: String, id: String, title: String, interval: CloudUsageInterval) -> CloudQuota.Entry? {
             guard let raw = usages?[key] as? [String: Any], let ratio = number(raw["used_ratio"]) else { return nil }
             return CloudQuota.Entry(
                 id: id, title: title, usedRatio: ratio,
-                resetAt: (raw["reset_time"] as? String).flatMap(isoDate))
+                resetAt: (raw["reset_time"] as? String).flatMap(isoDate), interval: interval)
         }
         let entries = [
-            entry("limit_5h", id: "primary", title: String(localized: "5-hour window")),
-            entry("limit_month_total", id: "monthly", title: String(localized: "This month"))
-                ?? entry("limit_month_code", id: "monthly", title: String(localized: "This month")),
+            entry("limit_5h", id: "primary", title: String(localized: "5-hour window"), interval: .fiveHours),
+            entry("limit_month_total", id: "monthly", title: String(localized: "This month"), interval: .month)
+                ?? entry("limit_month_code", id: "monthly", title: String(localized: "This month"), interval: .month),
         ].compactMap { $0 }
         return CloudQuota(entries: entries)
     }
@@ -366,7 +366,7 @@ public enum CloudClient {
             entries.append(
                 CloudQuota.Entry(
                     id: "monthly", title: String(localized: "This month"), usedRatio: used / limit,
-                    resetAt: date(individual["resets_at"] ?? individual["reset_at"])))
+                    resetAt: date(individual["resets_at"] ?? individual["reset_at"]), interval: .month))
         }
         let plan = (object["plan_type"] as? String) ?? (limits["plan_type"] as? String)
         return CloudQuota(entries: entries, planName: plan.map { $0.replacingOccurrences(of: "_", with: " ").capitalized })
@@ -380,8 +380,14 @@ public enum CloudClient {
             case 604_800: String(localized: "This week")
             default: fallback
             }
+        let interval: CloudUsageInterval? = switch seconds {
+        case 18_000: .fiveHours
+        case 86_400: .day
+        case 604_800: .week
+        default: nil
+        }
         let used = (number(raw["used_percent"]) ?? 0) / 100
-        return CloudQuota.Entry(id: id, title: title, usedRatio: used, resetAt: date(raw["reset_at"]))
+        return CloudQuota.Entry(id: id, title: title, usedRatio: used, resetAt: date(raw["reset_at"]), interval: interval)
     }
 
     private static func number(_ value: Any?) -> Double? {

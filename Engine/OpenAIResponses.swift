@@ -24,7 +24,8 @@ enum OpenAIResponses {
 
     static func stream(
         _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest,
-        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
+        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation,
+        onUsage: (@Sendable (GenerationUsage) async -> Void)?
     ) async throws {
         let lite = endpoint.responsesLite == true
         let toolDefinitions = request.tools.map {
@@ -124,7 +125,10 @@ enum OpenAIResponses {
             continuation.yield(.toolCall(call))
         }
         if !calls.isEmpty { finish = .toolCalls }
-        if let usage { continuation.yield(.usage(usage)) }
+        if let usage {
+            await onUsage?(usage)
+            continuation.yield(.usage(usage))
+        }
         continuation.yield(.finished(finish))
     }
 

@@ -17,6 +17,7 @@ final class CloudStore {
     private(set) var usage: CloudQuota?
     private(set) var balances: [DeepSeekBalance] = []
     private(set) var profile: CloudProfile?
+    private(set) var tokenStatistics: CloudTokenStatistics
     private(set) var isRefreshing = false
     private var serverExhausted = false
     var errorMessage: String?
@@ -34,6 +35,8 @@ final class CloudStore {
         self.settings = settings
         self.modelsDirectory = modelsDirectory
         self.catalog = settings.cloudAccount(for: provider).modelSnapshot
+        self.tokenStatistics = settings.cloudTokenStatistics[provider.rawValue]
+            .flatMap { try? JSONCoding.decoder.decode(CloudTokenStatistics.self, from: $0) } ?? CloudTokenStatistics()
     }
 
     private var configuration: CloudAccountConfiguration {
@@ -55,6 +58,33 @@ final class CloudStore {
     var accountName: String? {
         if let profile { return profile.name }
         return isSignedIn ? String(localized: "Connected") : nil
+    }
+
+    var tokenUsageIntervals: [CloudUsageInterval] {
+        let reported = usage?.entries.compactMap(\.interval) ?? []
+        return CloudUsageInterval.allCases.filter { provider.defaultTokenUsageIntervals.contains($0) || reported.contains($0) }
+    }
+
+    func tokenTotals(for interval: CloudUsageInterval) -> CloudTokenTotals {
+        let resetAt = usage?.entries.first(where: { $0.interval == interval })?.resetAt
+        return tokenStatistics.totals(for: interval, resetAt: resetAt)
+    }
+
+    func recordTokenUsage(_ usage: GenerationUsage) {
+        tokenStatistics.record(usage)
+        persistTokenStatistics()
+    }
+
+    func resetTokenUsage() {
+        tokenStatistics = CloudTokenStatistics()
+        persistTokenStatistics()
+    }
+
+    private func persistTokenStatistics() {
+        guard let data = try? JSONCoding.encoder.encode(tokenStatistics) else { return }
+        var saved = settings.cloudTokenStatistics
+        saved[provider.rawValue] = data
+        settings.cloudTokenStatistics = saved
     }
 
     func validToken() async throws -> String {

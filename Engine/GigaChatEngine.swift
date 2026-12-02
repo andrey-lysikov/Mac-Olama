@@ -6,7 +6,8 @@ import Foundation
 enum GigaChatEngine {
     static func stream(
         _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest,
-        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
+        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation,
+        onUsage: (@Sendable (GenerationUsage) async -> Void)?
     ) async throws {
         var body: [String: Any] = [
             "model": endpoint.model,
@@ -80,7 +81,10 @@ enum GigaChatEngine {
         }
         for call in calls { continuation.yield(.toolCall(call)) }
         if !calls.isEmpty { finish = .toolCalls }
-        if let usage { continuation.yield(.usage(usage)) }
+        if let usage {
+            await onUsage?(usage)
+            continuation.yield(.usage(usage))
+        }
         continuation.yield(.finished(finish))
     }
 

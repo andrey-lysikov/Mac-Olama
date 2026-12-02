@@ -17,6 +17,7 @@ struct SpotlightComposer: NSViewRepresentable {
     var onSubmit: () -> Void
     var onAcceptCompletion: () -> Void
     var onDismiss: () -> Void
+    var onRevealChat: () -> Bool = { false }
     var onHeightChange: (CGFloat) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
@@ -51,6 +52,7 @@ struct SpotlightComposer: NSViewRepresentable {
         field.onSubmit = onSubmit
         field.onAcceptCompletion = onAcceptCompletion
         field.onDismiss = onDismiss
+        field.onRevealChat = onRevealChat
         field.completion = completion
         field.string = text
         scroll.documentView = field
@@ -76,6 +78,7 @@ struct SpotlightComposer: NSViewRepresentable {
         field.onSubmit = onSubmit
         field.onAcceptCompletion = onAcceptCompletion
         field.onDismiss = onDismiss
+        field.onRevealChat = onRevealChat
         if context.coordinator.focusToken != focusToken {
             context.coordinator.focusToken = focusToken
             DispatchQueue.main.async {
@@ -123,6 +126,7 @@ final class SpotlightComposerTextView: NSTextView {
     var onSubmit: () -> Void = {}
     var onAcceptCompletion: () -> Void = {}
     var onDismiss: () -> Void = {}
+    var onRevealChat: () -> Bool = { false }
 
     override func keyDown(with event: NSEvent) {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
@@ -140,6 +144,9 @@ final class SpotlightComposerTextView: NSTextView {
         }
         if event.keyCode == 124, !completion.isEmpty, selectedRange().location == (string as NSString).length {
             onAcceptCompletion()
+            return
+        }
+        if event.keyCode == 126, flags.intersection([.command, .option, .control, .shift]).isEmpty, onRevealChat() {
             return
         }
         if event.keyCode == 53 {

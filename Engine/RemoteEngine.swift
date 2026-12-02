@@ -58,6 +58,7 @@ actor RemoteEngine: InferenceEngine {
     private(set) var loadedModel: ModelDescriptor?
     private var tokenRefreshers: [ModelSource: @Sendable () async throws -> String] = [:]
     private var quotaExhaustedHandlers: [ModelSource: @Sendable () async -> Void] = [:]
+    private var usageHandlers: [ModelSource: @Sendable (GenerationUsage) async -> Void] = [:]
     private var currents: [UUID: GenerationTaskBox] = [:]
 
     func setTokenRefresher(_ refresher: @escaping @Sendable () async throws -> String, for source: ModelSource) {
@@ -66,6 +67,10 @@ actor RemoteEngine: InferenceEngine {
 
     func setQuotaExhaustedHandler(_ handler: @escaping @Sendable () async -> Void, for source: ModelSource) {
         quotaExhaustedHandlers[source] = handler
+    }
+
+    func setUsageHandler(_ handler: @escaping @Sendable (GenerationUsage) async -> Void, for source: ModelSource) {
+        usageHandlers[source] = handler
     }
 
     func load(_ model: ModelDescriptor, progress: @Sendable @escaping (Double) -> Void) async throws {
@@ -102,20 +107,21 @@ actor RemoteEngine: InferenceEngine {
         let token = RemoteTokens.token(for: model.id)
         let source = model.source
         let refresher = tokenRefreshers[source]
+        let usageHandler = usageHandlers[source]
         let key = request.chatID ?? UUID()
         let current = GenerationTaskBox()
         currents[key] = current
         return .engine(current: current) { continuation in
             defer { Task { await self.removeCurrent(current, for: key) } }
             do {
-                try await Self.stream(endpoint, token: token, request: request, source: source, into: continuation)
+                try await Self.stream(endpoint, token: token, request: request, source: source, into: continuation, onUsage: usageHandler)
             } catch let error as RemoteError {
                 await self.reportQuotaIfNeeded(error, source: source)
                 guard case .http(let status, _) = error, status == 401, let refresher else { throw error }
                 // The OAuth token expired: refresh it once and retry the request.
                 let fresh = try await refresher()
                 do {
-                    try await Self.stream(endpoint, token: fresh, request: request, source: source, into: continuation)
+                    try await Self.stream(endpoint, token: fresh, request: request, source: source, into: continuation, onUsage: usageHandler)
                 } catch let retryError as RemoteError {
                     await self.reportQuotaIfNeeded(retryError, source: source)
                     throw retryError
@@ -130,15 +136,16 @@ actor RemoteEngine: InferenceEngine {
 
     private static func stream(
         _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest, source: ModelSource?,
-        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
+        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation,
+        onUsage: (@Sendable (GenerationUsage) async -> Void)?
     ) async throws {
         let provider = CloudProvider(source: source ?? .remote)
         if provider == .gigaChat {
-            try await GigaChatEngine.stream(endpoint, token: token, request: request, into: continuation)
+            try await GigaChatEngine.stream(endpoint, token: token, request: request, into: continuation, onUsage: onUsage)
         } else if provider?.usesResponsesAPI == true {
-            try await OpenAIResponses.stream(endpoint, token: token, request: request, into: continuation)
+            try await OpenAIResponses.stream(endpoint, token: token, request: request, into: continuation, onUsage: onUsage)
         } else {
-            try await streamOpenAI(endpoint, token: token, request: request, into: continuation)
+            try await streamOpenAI(endpoint, token: token, request: request, into: continuation, onUsage: onUsage)
         }
     }
 
@@ -199,7 +206,8 @@ actor RemoteEngine: InferenceEngine {
 
     private static func streamOpenAI(
         _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest,
-        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation
+        into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation,
+        onUsage: (@Sendable (GenerationUsage) async -> Void)?
     ) async throws {
         let body = OpenAIChatRequest(
             model: endpoint.model, messages: openAIMessages(request.messages), stream: true,
@@ -256,7 +264,10 @@ actor RemoteEngine: InferenceEngine {
                 .toolCall(ToolCall(id: call.id, name: call.name, argumentsJSON: call.arguments.isEmpty ? "{}" : call.arguments)))
             finish = .toolCalls
         }
-        if let usage { continuation.yield(.usage(usage)) }
+        if let usage {
+            await onUsage?(usage)
+            continuation.yield(.usage(usage))
+        }
         continuation.yield(.finished(finish))
     }
 

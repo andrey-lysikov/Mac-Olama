@@ -491,6 +491,16 @@
         }
       }
     },
+    "All time" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За всё время"
+          }
+        }
+      }
+    },
     "Allow" : {
       "localizations" : {
         "ru" : {
@@ -559,17 +569,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешено автоматически"
-          }
-        }
-      }
-    },
-    "An LLM assistant for the Mac: run local MLX models or use Kimi, DeepSeek, Alibaba Cloud and OpenAI, as well as OpenAI-compatible API servers. Answers appear in a quick panel and a chat window. Local models run on your Mac; cloud models and online features use the services you connect or enable." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "LLM-ассистент для Mac: запускайте локальные MLX-модели или используйте Kimi, DeepSeek, Alibaba Cloud и OpenAI, а также OpenAI-совместимые API-серверы. Ответы отображаются в быстрой панели и окне чатов. Локальные модели работают на вашем Mac; облачные модели и сетевые функции используют сервисы, которые вы подключили или включили."
           }
         }
       }
@@ -2616,6 +2615,16 @@
         }
       }
     },
+    "From cache" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из кеша"
+          }
+        }
+      }
+    },
     "From cache: %@ tokens" : {
       "localizations" : {
         "ru" : {
@@ -2869,6 +2878,16 @@
         }
       }
     },
+    "Input" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Входящие"
+          }
+        }
+      }
+    },
     "Installed drafter" : {
       "localizations" : {
         "ru" : {
@@ -2916,6 +2935,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запускаю…"
+          }
+        }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лицензия"
           }
         }
       }
@@ -3006,16 +3035,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Службы геолокации"
-          }
-        }
-      }
-    },
-    "License" : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Лицензия"
           }
         }
       }
@@ -4084,6 +4103,16 @@
         }
       }
     },
+    "Output" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исходящие"
+          }
+        }
+      }
+    },
     "Pack %@ into %@?" : {
       "localizations" : {
         "ru" : {
@@ -4844,6 +4873,16 @@
         }
       }
     },
+    "Reset" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить"
+          }
+        }
+      }
+    },
     "Resets %@" : {
       "localizations" : {
         "ru" : {
@@ -5464,17 +5503,6 @@
         }
       }
     },
-    "Summary of the conversation before compaction:" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Резюме разговора до сжатия:"
-          }
-        }
-      }
-    },
     "Switching to the dark appearance…" : {
       "localizations" : {
         "ru" : {
@@ -6017,17 +6045,6 @@
         }
       }
     },
-    "The model returned an empty summary." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Модель вернула пустое резюме."
-          }
-        }
-      }
-    },
     "The model server did not answer: %@" : {
       "localizations" : {
         "ru" : {
@@ -6344,6 +6361,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Токен (необязательно)"
+          }
+        }
+      }
+    },
+    "Token Usage" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использование токенов"
           }
         }
       }

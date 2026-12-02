@@ -8,7 +8,7 @@ import Foundation
 @MainActor
 @Observable
 final class ChatSession {
-    enum Origin {
+    enum Origin: Hashable {
         case window
         case panel
     }
@@ -21,6 +21,7 @@ final class ChatSession {
 
     private let container: AppContainer
     private(set) var currentChatID: UUID?
+    private var displayedChatIDs: [Origin: UUID] = [:]
 
     init(container: AppContainer) {
         self.container = container
@@ -42,10 +43,17 @@ final class ChatSession {
     }
 
     // Explicitly select a chat (from the list, a notification, etc.).
-    func select(chatID: UUID) async {
+    func select(chatID: UUID, origin: Origin = .window) async {
         guard let chat = try? await container.chatStore.chat(id: chatID) else { return }
         currentChatID = chatID
-        await show(chat, origin: .window)
+        await show(chat, origin: origin)
+        container.markChatReadIfVisible(chatID)
+    }
+
+    func displayedChatID(for origin: Origin) -> UUID? { displayedChatIDs[origin] }
+
+    func clearDisplay(origin: Origin) {
+        displayedChatIDs[origin] = nil
     }
 
     // Explicitly create a new chat (the + button, or the user confirming a fresh start).
@@ -53,6 +61,11 @@ final class ChatSession {
     func newChat(origin: ChatOrigin, modelID: String? = nil) async throws -> Chat {
         let chat = try await container.conversation.newChat(origin: origin, modelID: modelID)
         currentChatID = chat.id
+        switch origin {
+        case .panel: displayedChatIDs[.panel] = chat.id
+        case .window: displayedChatIDs[.window] = chat.id
+        case .api: break
+        }
         container.setActiveChat(chat.id)
         return chat
     }
@@ -89,6 +102,8 @@ final class ChatSession {
 
     private func show(_ chat: Chat, origin: Origin) async {
         currentChatID = chat.id
+        displayedChatIDs[origin] = chat.id
         container.setActiveChat(chat.id)
+        container.markChatReadIfVisible(chat.id)
     }
 }

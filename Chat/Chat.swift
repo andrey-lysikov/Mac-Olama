@@ -16,13 +16,14 @@ public struct Chat: Codable, Sendable, Identifiable, Hashable {
     public var systemPrompt: String?
     public var origin: ChatOrigin
     public var isArchived: Bool
+    public var isUnread: Bool
     // Messages up to this moment live only in the transcript; the model gets the summary in the system prompt.
     public var compactedAt: Date?
 
     public init(
         id: UUID = UUID(), title: String = "", createdAt: Date = .now, updatedAt: Date = .now,
         modelID: String? = nil, systemPrompt: String? = nil, origin: ChatOrigin, isArchived: Bool = false,
-        compactedAt: Date? = nil
+        isUnread: Bool = false, compactedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -32,6 +33,7 @@ public struct Chat: Codable, Sendable, Identifiable, Hashable {
         self.systemPrompt = systemPrompt
         self.origin = origin
         self.isArchived = isArchived
+        self.isUnread = isUnread
         self.compactedAt = compactedAt
     }
 }
@@ -139,6 +141,8 @@ public protocol ChatStore: Sendable {
     func chatIDs(matching query: String) async throws -> Set<UUID>
     func insert(_ chat: Chat) async throws
     func update(_ chat: Chat) async throws
+    func setUnread(_ isUnread: Bool, chatID: UUID) async throws
+    func setModelID(_ modelID: String?, chatID: UUID) async throws
     func deleteChat(id: UUID) async throws
     func insert(_ message: Message) async throws
     func update(_ message: Message) async throws
@@ -171,6 +175,7 @@ public final class ChatStoreBroadcast: @unchecked Sendable {
 
 public enum ChatStoreChange: Sendable, Equatable {
     case chatInserted(UUID), chatUpdated(UUID), chatDeleted(UUID)
+    case chatUnreadChanged(chatID: UUID, isUnread: Bool)
     case messageInserted(chatID: UUID, messageID: UUID)
     case messageUpdated(chatID: UUID, messageID: UUID)
     case messageDeleted(chatID: UUID, messageID: UUID)
@@ -214,6 +219,18 @@ public actor InMemoryChatStore: ChatStore {
         guard chats[chat.id] != nil else { throw ChatStoreError.notFound(chat.id) }
         chats[chat.id] = chat
         broadcast.yield(.chatUpdated(chat.id))
+    }
+
+    public func setUnread(_ isUnread: Bool, chatID: UUID) async throws {
+        guard chats[chatID] != nil else { throw ChatStoreError.notFound(chatID) }
+        chats[chatID]?.isUnread = isUnread
+        broadcast.yield(.chatUnreadChanged(chatID: chatID, isUnread: isUnread))
+    }
+
+    public func setModelID(_ modelID: String?, chatID: UUID) async throws {
+        guard chats[chatID] != nil else { throw ChatStoreError.notFound(chatID) }
+        chats[chatID]?.modelID = modelID
+        broadcast.yield(.chatUpdated(chatID))
     }
 
     public func deleteChat(id: UUID) async throws {
