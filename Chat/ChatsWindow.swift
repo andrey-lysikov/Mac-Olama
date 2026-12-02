@@ -114,7 +114,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         // First question: create and select the chat first.
         container.section = .chat
         guard let chat = try? await container.session.newChat(origin: .window) else { return nil }
-        await reload()
+        await upsertChat(chat.id)
         selectedChatID = chat.id
         return chat.id
     }
@@ -127,6 +127,8 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     // Data
 
+    // Full list load: once when the window opens. Afterwards the list is patched in
+    // place from store events (see `apply(_:)`), not rebuilt from scratch.
     func reload() async {
         chats = (try? await container.chatStore.allChats(includeArchived: false)) ?? []
         if let id = selectedChatID, !chats.contains(where: { $0.id == id }) { selectedChatID = chats.first?.id }
@@ -217,36 +219,84 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         guard let id = container.session.currentChatID,
             let chat = try? await container.chatStore.chat(id: id)
         else { return }
-        if !chats.contains(where: { $0.id == chat.id }) { await reload() }
+        if !chats.contains(where: { $0.id == chat.id }) { await upsertChat(chat.id) }
         selectedChatID = chat.id
         container.setActiveChat(chat.id)
         await evaluateContextSuggestion(chatID: chat.id)
     }
 
     private func observe() {
-        changesTask = stream.observeStoreChanges(
-            onChats: { [weak self] in await self?.reload() },
-            onMessages: { [weak self] chatID in
-                await self?.refreshGeneratingChats()
-                guard let self else { return }
-                // Follow replies written elsewhere through the store.
-                if chatID == self.selectedChatID, !self.streamsHere {
-                    await self.loadMessagesThrottled()
-                }
-                // The chat list updates twice per exchange: when the question lands and when
-                // the reply ends. Intermediate partial writes (several per second while two
-                // models generate) would only stall the sidebar, so they are skipped.
-                let generating = await self.container.conversation.generatingChatIDs
-                if generating.contains(chatID) {
-                    if !self.reloadedOnQuestion.contains(chatID) {
-                        self.reloadedOnQuestion.insert(chatID)
-                        await self.reload()
-                    }
-                } else {
-                    self.reloadedOnQuestion.remove(chatID)
-                    await self.reload()
-                }
-            })
+        changesTask = stream.observeChatChanges { [weak self] change in
+            await self?.apply(change)
+        }
+    }
+
+    // Incremental list maintenance: the full list is loaded once on open, afterwards
+    // single rows are inserted, replaced or removed as store events arrive.
+    private func apply(_ change: ChatStoreChange) async {
+        switch change {
+        case .chatInserted(let chatID):
+            await upsertChat(chatID)
+        case .chatUpdated(let chatID):
+            await upsertChat(chatID)
+        case .chatDeleted(let chatID):
+            removeChat(chatID)
+        case .chatUnreadChanged(let chatID, let isUnread):
+            if let index = chats.firstIndex(where: { $0.id == chatID }) {
+                chats[index].isUnread = isUnread
+            }
+        case .messageInserted(let chatID, _), .messageUpdated(let chatID, _), .messageDeleted(let chatID, _):
+            await applyMessageChange(chatID: chatID)
+        }
+    }
+
+    // Re-reads one chat and puts it back in updatedAt order; archived chats drop out.
+    private func upsertChat(_ chatID: UUID) async {
+        guard let chat = try? await container.chatStore.chat(id: chatID), !chat.isArchived else {
+            removeChat(chatID)
+            return
+        }
+        if let index = chats.firstIndex(where: { $0.id == chatID }) {
+            guard chats[index] != chat else { return }
+            chats[index] = chat
+        } else {
+            chats.append(chat)
+        }
+        sortChats()
+    }
+
+    private func removeChat(_ chatID: UUID) {
+        guard let index = chats.firstIndex(where: { $0.id == chatID }) else { return }
+        chats.remove(at: index)
+        answerStarts[chatID] = nil
+        if selectedChatID == chatID { selectedChatID = chats.first?.id }
+    }
+
+    private func sortChats() {
+        // Skip the sort when the order already holds: one chat usually just moved up.
+        let ordered = zip(chats, chats.dropFirst()).allSatisfy { $0.updatedAt >= $1.updatedAt }
+        if !ordered { chats.sort { $0.updatedAt > $1.updatedAt } }
+    }
+
+    private func applyMessageChange(chatID: UUID) async {
+        await refreshGeneratingChats()
+        // Follow replies written elsewhere through the store.
+        if chatID == selectedChatID, !streamsHere {
+            await loadMessagesThrottled()
+        }
+        // The chat list updates twice per exchange: when the question lands and when
+        // the reply ends. Intermediate partial writes (several per second while two
+        // models generate) would only stall the sidebar, so they are skipped.
+        let generating = await container.conversation.generatingChatIDs
+        if generating.contains(chatID) {
+            if !reloadedOnQuestion.contains(chatID) {
+                reloadedOnQuestion.insert(chatID)
+                await upsertChat(chatID)
+            }
+        } else {
+            reloadedOnQuestion.remove(chatID)
+            await upsertChat(chatID)
+        }
     }
 
     // Chats whose list reload for the current question already happened.
@@ -283,6 +333,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
                     .union(self.stream.locallyActiveChatIDs)
                 if active != self.generatingChatIDs { self.generatingChatIDs = active }
                 if active.isEmpty {
+                    // Generation ended: one last full pass to catch anything the events missed.
                     await self.reload()
                     break
                 }
@@ -327,7 +378,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         container.section = .chat
         Task {
             guard let chat = try? await container.session.newChat(origin: .window) else { return }
-            await reload()
+            await upsertChat(chat.id)
             selectedChatID = chat.id
         }
     }
@@ -335,7 +386,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     func delete(_ chat: Chat) {
         Task {
             try? await container.conversation.deleteChat(id: chat.id)
-            await reload()
+            removeChat(chat.id)
         }
     }
 
@@ -503,11 +554,14 @@ private struct ChatActivityIcon: View {
     let isCoding: Bool
     let isChosen: Bool
     let isAttention: Bool
+    let awaitsApproval: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
-            if isAnswering {
+            // A pending approval outranks the spinner: generation is paused on the
+            // user's decision, so the row shows a bold icon instead of activity.
+            if isAnswering && !awaitsApproval {
                 WindowsSpinner(
                     dotSize: 2.4, diameter: 16, color: isChosen ? .white : .accentColor, still: reduceMotion)
             } else {
@@ -820,7 +874,8 @@ private struct ChatsSplitView: View {
                 isAnswering: isAnswering,
                 isCoding: isCoding,
                 isChosen: isChosen,
-                isAttention: container.attentionChatIDs.contains(chat.id)
+                isAttention: container.attentionChatIDs.contains(chat.id),
+                awaitsApproval: container.approvalChatIDs.contains(chat.id)
             )
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {

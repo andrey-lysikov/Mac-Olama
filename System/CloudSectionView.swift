@@ -306,11 +306,11 @@ struct CloudSectionView: View {
                 tokenHeader(String(localized: "Output"))
                 tokenHeader(String(localized: "From cache"))
             }
-            tokenTotalsRow(String(localized: "All time"), totals: store.tokenStatistics.total)
             ForEach(store.tokenUsageIntervals, id: \.self) { interval in
-                Divider()
                 tokenTotalsRow(interval.title, totals: store.tokenTotals(for: interval))
+                Divider()
             }
+            tokenTotalsRow(String(localized: "All time"), totals: store.tokenStatistics.total)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
     }

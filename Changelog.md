@@ -7,6 +7,7 @@
 - Create reminders in a chosen list, events in a chosen calendar, and notes in a chosen folder
 - Redesigned About page with release notes
 - Usage stats in cloud models
+- Unread chats and pending approvals are marked with a bold icon in the chat list
 - Bug fixes
 ## 1.3
 

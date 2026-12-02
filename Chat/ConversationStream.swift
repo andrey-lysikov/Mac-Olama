@@ -231,6 +231,15 @@ final class ConversationStreamCoordinator {
         }
     }
 
+    // Chat-level changes with their details, so a listener can patch its list in place
+    // instead of reloading everything on every event.
+    func observeChatChanges(_ handler: @escaping @MainActor (ChatStoreChange) async -> Void) -> Task<Void, Never> {
+        let changes = container.chatStore.changes
+        return Task {
+            for await change in changes { await handler(change) }
+        }
+    }
+
     // Composer
 
     func send(chatID: UUID?, surfaceBusy: Bool = false) {
