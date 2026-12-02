@@ -1,18 +1,15 @@
 name: Release
 
-# Builds on every push to main, which is also the check that the app compiles; publishes a dmg only when
-# MARKETING_VERSION is higher than the latest release. A manual run with the version unchanged rebuilds that release
-# from the current main: its tag moves to this commit, the dmg and the notes are replaced.
+# A tag push runs the tests, builds the app and publishes that exact tag. Re-pushing a tag replaces its release assets.
 on:
   push:
-    branches: [main]
-  workflow_dispatch:
+    tags: ['[0-9]*']
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  release:
     runs-on: xcode-27
 
     steps:
@@ -25,38 +22,39 @@ jobs:
           xcodebuild -version
           xcodebuild -downloadComponent MetalToolchain || true
 
-      - name: Project version and latest release
+      - name: Run unit and UI tests
+        run: |
+          xcodebuild -skipMacroValidation -skipPackagePluginValidation \
+                     -project MacOlama.xcodeproj -scheme MacOlama -configuration Debug \
+                     -destination 'platform=macOS,arch=arm64' -derivedDataPath build/TestDerivedData \
+                     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= test
+
+      - name: Resolve and verify tag version
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(xcodebuild -project MacOlama.xcodeproj -target MacOlama -configuration Release \
+          tag="$GITHUB_REF_NAME"
+          version="$tag"
+          if ! [[ "$version" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "Tag must contain only a numeric version, for example 1.5" >&2
+            exit 1
+          fi
+          project=$(xcodebuild -project MacOlama.xcodeproj -target MacOlama -configuration Release \
                                -showBuildSettings 2>/dev/null \
                     | awk '$1 == "MARKETING_VERSION" { print $3; exit }')
-          if [ -z "$version" ]; then
+          if [ -z "$project" ]; then
             echo "MARKETING_VERSION for the MacOlama target not found" >&2
             exit 1
           fi
-
-          latest=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Project: $version, latest release: ${latest:-none}"
-
-          released="${latest:-0.0}"
-          highest=$(printf '%s\n%s\n' "$released" "$version" | sort -V | tail -1)
-          if [ "$version" != "$released" ] && [ "$highest" = "$version" ]; then
-            echo "release=new" >> "$GITHUB_OUTPUT"
-            echo "previous=$latest" >> "$GITHUB_OUTPUT"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$version" = "$released" ]; then
-            # The comparison link starts from the release before the one being rebuilt.
-            before=$(gh release list --limit 2 --json tagName -q '.[1].tagName' 2>/dev/null || true)
-            echo "release=rebuild" >> "$GITHUB_OUTPUT"
-            echo "previous=$before" >> "$GITHUB_OUTPUT"
-            echo "Manual run — rebuilding release $version"
-          else
-            echo "release=no" >> "$GITHUB_OUTPUT"
-            echo "Version was not raised — skipping publication"
+          if [ "$version" != "$project" ]; then
+            echo "Tag $tag does not match project MARKETING_VERSION $project" >&2
+            exit 1
           fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          previous=$(gh release list --limit 50 --json tagName -q '.[].tagName' 2>/dev/null \
+            | grep -vxF "$tag" | head -n 1 || true)
+          echo "previous=$previous" >> "$GITHUB_OUTPUT"
 
       - name: Build and export the app
         run: |
@@ -70,7 +68,6 @@ jobs:
                      -exportPath build -exportOptionsPlist ExportOptions.plist
 
       - name: Package dmg
-        if: steps.version.outputs.release != 'no'
         run: |
           version="${{ steps.version.outputs.version }}"
 
@@ -83,7 +80,6 @@ jobs:
           mv "Mac-Olama $version.dmg" "../Mac-Olama-$version.dmg"
 
       - name: Release notes
-        if: steps.version.outputs.release != 'no'
         env:
           VERSION: ${{ steps.version.outputs.version }}
           PREVIOUS: ${{ steps.version.outputs.previous }}
@@ -98,24 +94,25 @@ jobs:
             { if (started) printf "%s", blank; blank = ""; started = 1; print }
           ' > notes.md
 
+          if [ ! -s notes.md ]; then
+            echo "No \"## $VERSION\" section in Changelog.md" >&2
+            exit 1
+          fi
           if [ -n "$PREVIOUS" ]; then
-            if [ -s notes.md ]; then echo >> notes.md; fi
-            echo "**Full list of changes**: $REPO_URL/compare/$PREVIOUS...$VERSION" >> notes.md
+            echo >> notes.md
+            echo "**Full list of changes**: $REPO_URL/compare/$PREVIOUS...$GITHUB_REF_NAME" >> notes.md
           fi
 
-      - name: Publish
-        if: steps.version.outputs.release != 'no'
+      - name: Publish or update release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           version="${{ steps.version.outputs.version }}"
-          if [ "${{ steps.version.outputs.release }}" = "rebuild" ]; then
-            git tag -f "$version"
-            git push -f origin "refs/tags/$version"
-            gh release upload "$version" "Mac-Olama-$version.dmg" --clobber
-            gh release edit "$version" --notes-file notes.md
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "Mac-Olama-$version.dmg" --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "Version $version" --notes-file notes.md
           else
-            gh release create "$version" "Mac-Olama-$version.dmg" \
-               --title "Version $version" \
-               --notes-file notes.md
+            gh release create "$GITHUB_REF_NAME" "Mac-Olama-$version.dmg" \
+              --title "Version $version" \
+              --notes-file notes.md
           fi

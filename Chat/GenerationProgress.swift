@@ -328,12 +328,16 @@ struct QueuedQuestionsView: View {
                     }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
                     .help(String(localized: "Send Now"))
+                    .accessibilityLabel(String(localized: "Send Now"))
+                    .accessibilityIdentifier("queue.sendNow")
                     Button {
                         onRemove(question.id)
                     } label: {
                         Image(systemName: "xmark.circle")
                     }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
+                    .accessibilityLabel(String(localized: "Remove"))
+                    .accessibilityIdentifier("queue.remove")
                 }
             }
         }

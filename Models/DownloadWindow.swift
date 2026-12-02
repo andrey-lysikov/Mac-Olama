@@ -407,18 +407,22 @@ struct APIConnectionForm: View {
                 TextField(String(localized: "Model name"), text: Binding(
                     get: { draft.name }, set: { value in update { $0.name = value } }))
                     .textFieldStyle(.plain).frame(maxWidth: 200).searchCapsule()
+                    .accessibilityIdentifier("model.api.name")
                 TextField(String(localized: "Address and port, e.g. http://localhost:8080"), text: Binding(
                     get: { draft.address }, set: { value in update { $0.address = value } }))
                     .textFieldStyle(.plain).searchCapsule()
+                    .accessibilityIdentifier("model.api.address")
                 SecureField(String(localized: "Token (optional)"), text: Binding(
                     get: { draft.token }, set: { value in update { $0.token = value } }))
                     .textFieldStyle(.plain).frame(maxWidth: 180).searchCapsule()
+                    .accessibilityIdentifier("model.api.token")
                 if draft.isSaving {
                     WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion).frame(width: 24)
                 } else {
                     Button(String(localized: "Connect")) { viewModel.saveRemote(draft.id) }
                         .buttonStyle(.glass).buttonBorderShape(.capsule).controlSize(.large)
                         .frame(height: 38)
+                        .accessibilityIdentifier("model.api.connect")
                         .disabled(
                             draft.name.trimmingCharacters(in: .whitespaces).isEmpty
                                 || draft.address.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -802,7 +806,9 @@ struct ModelLibraryView: View {
                     // Remote models: server decides context and temperature.
                     if model.source != .remote {
                         contextPicker(model).disabled(unavailable)
+                            .accessibilityIdentifier("model.context")
                         temperaturePicker(model).disabled(unavailable)
+                            .accessibilityIdentifier("model.temperature")
                     }
                     reasoningButton(model)
                     if container.canSpeculate(model) { speculationButton(model) }
@@ -836,6 +842,7 @@ struct ModelLibraryView: View {
                     }
                     symbolButton("trash", String(localized: "Delete Model"), role: .destructive) { container.deleteModel(model) }
                         .disabled(update != nil)
+                        .accessibilityIdentifier("model.delete.\(model.id)")
                 }
                 if let update { updateProgress(update) }
                 if unavailable {

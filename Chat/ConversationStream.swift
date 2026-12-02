@@ -112,6 +112,7 @@ final class ConversationStreamCoordinator {
     }
 
     private var runStates: [UUID: RunState] = [:]
+    @ObservationIgnored private var unshownFlushTasks: [UUID: Task<Void, Never>] = [:]
     private var streamTasks: [UUID: Task<Void, Never>] = [:]
     private var startingChats: Set<UUID> = []
     private var startingNewChat = false
@@ -502,10 +503,14 @@ final class ConversationStreamCoordinator {
                     runStates[chatID]?.unshownText += text
                     runStates[chatID]?.unshownTokens += 1
                     // Show whole lines, not words: an update per finished line is far cheaper
-                    // than 30 per second. The time fallback keeps a long unbroken line moving.
+                    // than 30 per second. A scheduled flush also covers an engine pause after one token.
                     let pending = runStates[chatID]?.unshownText ?? ""
                     let due = (runStates[chatID]?.lastShown.duration(to: .now) ?? .zero) >= .milliseconds(150)
-                    if pending.hasSuffix("\n") || (due && !pending.isEmpty) { showUnshown(chatID: chatID) }
+                    if pending.hasSuffix("\n") || (due && !pending.isEmpty) {
+                        showUnshown(chatID: chatID)
+                    } else if !pending.isEmpty {
+                        scheduleUnshownFlush(chatID: chatID)
+                    }
                 case .generated(let count):
                     runStates[chatID]?.progress?.generated(count)
                     publishProgress(chatID: chatID)
@@ -569,7 +574,19 @@ final class ConversationStreamCoordinator {
         }
     }
 
+    private func scheduleUnshownFlush(chatID: UUID) {
+        guard unshownFlushTasks[chatID] == nil else { return }
+        unshownFlushTasks[chatID] = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(150))
+            guard !Task.isCancelled, let self else { return }
+            self.unshownFlushTasks[chatID] = nil
+            self.showUnshown(chatID: chatID)
+        }
+    }
+
     private func showUnshown(chatID: UUID) {
+        unshownFlushTasks[chatID]?.cancel()
+        unshownFlushTasks[chatID] = nil
         guard var state = runStates[chatID], state.unshownTokens > 0 else { return }
         state.streamingText += state.unshownText
         if !state.answerStarted { state.answerStarted = !AnswerText.visible(state.streamingText).isEmpty }
@@ -582,6 +599,8 @@ final class ConversationStreamCoordinator {
     }
 
     private func dropUnshown(chatID: UUID) {
+        unshownFlushTasks[chatID]?.cancel()
+        unshownFlushTasks[chatID] = nil
         runStates[chatID]?.unshownText = ""
         runStates[chatID]?.unshownTokens = 0
         runStates[chatID]?.lastShown = .now

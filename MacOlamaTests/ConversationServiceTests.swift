@@ -1,0 +1,196 @@
+//  Copyright © AndreyLysikov
+//  SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@testable import MacOlama
+
+final class ConversationServiceTests: XCTestCase {
+    func testSendPersistsQuestionAnswerUsageAndTitle() async throws {
+        let fixture = try await makeFixture(responses: [[
+            .token("Hello"), .token(" world"),
+            .usage(GenerationUsage(promptTokens: 10, completionTokens: 2, cachedTokens: 3, tokensPerSecond: 20)),
+            .finished(.stop),
+        ]])
+        let chat = try await fixture.service.newChat(origin: .window)
+        let stream = try await fixture.service.send(chatID: chat.id, text: "A test question")
+        var events: [ConversationEvent] = []
+        for await event in stream { events.append(event) }
+
+        XCTAssertEqual(events.compactMap { event -> String? in
+            if case .token(let text) = event { return text }
+            return nil
+        }.joined(), "Hello world")
+        guard case .finished(let answer)? = events.last else { return XCTFail("Expected finished event") }
+        XCTAssertEqual(answer.text, "Hello world")
+        XCTAssertEqual(answer.promptTokens, 10)
+        XCTAssertEqual(answer.outputTokens, 2)
+        XCTAssertEqual(answer.cachedTokens, 3)
+        XCTAssertFalse(answer.isPartial)
+
+        let messages = try await fixture.store.messages(chatID: chat.id)
+        XCTAssertEqual(messages.map(\.role), [.user, .assistant])
+        XCTAssertEqual(messages[0].text, "A test question")
+        let storedChat = try await fixture.store.chat(id: chat.id)
+        XCTAssertEqual(storedChat?.title, "A test question")
+        let request = await fixture.engine.requests.first
+        XCTAssertEqual(request?.messages.last?.content, "A test question")
+        XCTAssertEqual(request?.chatID, chat.id)
+    }
+
+    func testSendWithoutModelReturnsTypedError() async throws {
+        let fixture = try await makeFixture(withModel: false)
+        let chat = try await fixture.service.newChat(origin: .window)
+        do {
+            _ = try await fixture.service.send(chatID: chat.id, text: "Hello")
+            XCTFail("Expected noActiveModel")
+        } catch {
+            XCTAssertEqual(error as? ConversationError, .noActiveModel)
+        }
+        let messages = try await fixture.store.messages(chatID: chat.id)
+        XCTAssertEqual(messages, [])
+    }
+
+    func testTextOnlyModelRejectsImagesBeforeStartingRun() async throws {
+        let fixture = try await makeFixture()
+        let chat = try await fixture.service.newChat(origin: .window)
+        do {
+            _ = try await fixture.service.send(
+                chatID: chat.id, text: "Describe", images: [ImageInput(data: Data([1, 2, 3]))])
+            XCTFail("Expected imagesNotSupported")
+        } catch {
+            XCTAssertEqual(error as? EngineError, .imagesNotSupported)
+        }
+        let generating = await fixture.service.isGenerating(chatID: chat.id)
+        XCTAssertFalse(generating)
+        let messages = try await fixture.store.messages(chatID: chat.id)
+        XCTAssertEqual(messages, [])
+    }
+
+    func testToolRoundIsPersistedBetweenAssistantMessages() async throws {
+        let call = ToolCall(id: "call-1", name: "test_tool", argumentsJSON: #"{"value":42}"#)
+        let fixture = try await makeFixture(responses: [
+            [.toolCall(call), .finished(.toolCalls)],
+            [.token("Tool answer"), .finished(.stop)],
+        ], tools: StubToolProvider())
+        let chat = try await fixture.service.newChat(origin: .window)
+        let stream = try await fixture.service.send(chatID: chat.id, text: "Use the tool")
+        var sawStart = false, sawFinish = false
+        for await event in stream {
+            if case .toolCallStarted(let started) = event { sawStart = started == call }
+            if case .toolCallFinished(let finished, let preview) = event {
+                sawFinish = finished == call && preview == "tool result: 42"
+            }
+        }
+        XCTAssertTrue(sawStart)
+        XCTAssertTrue(sawFinish)
+
+        let messages = try await fixture.store.messages(chatID: chat.id)
+        XCTAssertEqual(messages.map(\.role), [.user, .assistant, .tool, .assistant])
+        XCTAssertEqual(messages[1].toolCalls, [call])
+        XCTAssertEqual(messages[2].toolCallID, call.id)
+        XCTAssertEqual(messages[2].text, "tool result: 42")
+        XCTAssertEqual(messages[3].text, "Tool answer")
+        let requests = await fixture.engine.requests
+        XCTAssertEqual(requests.count, 2)
+        let secondRequest = requests[1]
+        XCTAssertTrue(secondRequest.messages.contains { $0.role == .tool && $0.content == "tool result: 42" })
+    }
+
+    func testDocumentsAreStoredAndIncludedInModelContext() async throws {
+        let fixture = try await makeFixture(responses: [[.token("Read"), .finished(.stop)]])
+        let chat = try await fixture.service.newChat(origin: .window)
+        let stream = try await fixture.service.send(
+            chatID: chat.id, text: "Read this", documents: [DocumentInput(name: "note.txt", text: "Document body")])
+        for await _ in stream {}
+        let question = try await fixture.store.messages(chatID: chat.id).first
+        let attachment = try XCTUnwrap(question?.attachments.first)
+        XCTAssertEqual(attachment.kind, .document)
+        XCTAssertEqual(attachment.displayName, "note.txt")
+        let saved = try Data(contentsOf: fixture.attachments.appendingPathComponent(attachment.relativePath))
+        XCTAssertEqual(String(decoding: saved, as: UTF8.self), "Document body")
+        let request = await fixture.engine.requests.first
+        XCTAssertTrue(request?.messages.last?.content.contains("Document body") == true)
+        XCTAssertTrue(request?.messages.last?.content.contains("note.txt") == true)
+    }
+
+    func testDeleteActiveChatClearsSelection() async throws {
+        let fixture = try await makeFixture()
+        let chat = try await fixture.service.newChat(origin: .window)
+        try await fixture.service.deleteChat(id: chat.id)
+        let activeChatID = await fixture.service.activeChatID
+        XCTAssertNil(activeChatID)
+        let deletedChat = try await fixture.store.chat(id: chat.id)
+        XCTAssertNil(deletedChat)
+    }
+
+    private struct Fixture {
+        let service: ConversationService
+        let store: InMemoryChatStore
+        let engine: StubEngine
+        let attachments: URL
+    }
+
+    private func makeFixture(
+        withModel: Bool = true, responses: [[GenerationEvent]] = [[.token("Answer"), .finished(.stop)]],
+        tools: any ToolProvider = CompositeToolProvider([])
+    ) async throws -> Fixture {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let models = root.appendingPathComponent("models")
+        let attachments = root.appendingPathComponent("attachments")
+        let modelID = "test--Test-Model"
+        if withModel {
+            let directory = models.appendingPathComponent(modelID)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            try ModelManifest(
+                repoID: "test/Test-Model", kind: .llm, files: [], contextLength: 8192, supportsTools: true
+            ).save(to: directory)
+        }
+        let catalog = ModelCatalog(modelsDirectory: models)
+        await catalog.refresh()
+        let engine = StubEngine(responses: responses)
+        let manager = EngineManager(engine: engine, configuration: .init(idleUnloadSeconds: 0))
+        let store = InMemoryChatStore()
+        let service = ConversationService(
+            engineManager: manager, store: store, catalog: catalog, attachmentsDirectory: attachments,
+            tools: tools, activeModelID: withModel ? modelID : nil)
+        return Fixture(service: service, store: store, engine: engine, attachments: attachments)
+    }
+}
+
+private actor StubEngine: InferenceEngine {
+    private(set) var loadedModel: ModelDescriptor?
+    private var responses: [[GenerationEvent]]
+    private(set) var requests: [GenerationRequest] = []
+
+    init(responses: [[GenerationEvent]]) { self.responses = responses }
+
+    func load(_ model: ModelDescriptor, progress: @Sendable @escaping (Double) -> Void) async throws {
+        loadedModel = model
+        progress(1)
+    }
+
+    func unload() async { loadedModel = nil }
+
+    func generate(_ request: GenerationRequest, model: ModelDescriptor) -> AsyncThrowingStream<GenerationEvent, Error> {
+        requests.append(request)
+        let events = responses.isEmpty ? [.finished(.stop)] : responses.removeFirst()
+        return .engine { continuation in
+            for event in events { continuation.yield(event) }
+        }
+    }
+
+    func cancel(chatID: UUID) async {}
+    func cancelCurrent() async {}
+}
+
+private struct StubToolProvider: ToolProvider {
+    var specs: [ToolSpec] {
+        [ToolSpec(name: "test_tool", description: "Test tool", parametersJSONSchema: #"{"type":"object"}"#)]
+    }
+
+    func execute(_ call: ToolCall) async throws -> String {
+        let args = ToolArguments(call.argumentsJSON)
+        return "tool result: \(args.int("value") ?? 0)"
+    }
+}

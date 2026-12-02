@@ -1,0 +1,26 @@
+name: Tests
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: xcode-27
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Test environment
+        run: |
+          xcodebuild -version
+          xcodebuild -downloadComponent MetalToolchain || true
+
+      - name: Run unit and UI tests
+        run: |
+          xcodebuild -skipMacroValidation -skipPackagePluginValidation \
+                     -project MacOlama.xcodeproj -scheme MacOlama -configuration Debug \
+                     -destination 'platform=macOS,arch=arm64' -derivedDataPath build/DerivedData \
+                     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= test

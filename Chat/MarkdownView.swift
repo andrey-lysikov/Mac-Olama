@@ -138,18 +138,30 @@ struct MarkdownView: View {
         case .thematicBreak:
             Divider()
         case .table(let rows):
-            // No horizontal scroll (unclipped when nested); cells wrap.
-            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                    GridRow {
-                        ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
-                            text(cell).fontWeight(index == 0 ? .semibold : .regular)
-                        }
-                    }
-                    if index == 0 { Divider() }
+            let copied = rows.map { row in
+                row.map { String($0.characters) }.joined(separator: "\t")
+            }.joined(separator: "\n")
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Spacer()
+                    CopyButton(text: copied).buttonStyle(.plain).foregroundStyle(.secondary)
+                        .accessibilityIdentifier("markdown.copyTable")
                 }
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                Divider()
+                // No horizontal scroll (unclipped when nested); cells wrap.
+                Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 4) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                        GridRow {
+                            ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
+                                text(cell).fontWeight(index == 0 ? .semibold : .regular)
+                            }
+                        }
+                        if index == 0 { Divider() }
+                    }
+                }
+                .padding(12)
             }
-            .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 8))
         }
@@ -327,6 +339,7 @@ struct CodeBlockView: View {
                 Text(verbatim: language ?? "code").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 CopyButton(text: trimmed).buttonStyle(.plain).foregroundStyle(.secondary)
+                    .accessibilityIdentifier("markdown.copyCode")
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
             Divider()

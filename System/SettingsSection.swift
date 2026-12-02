@@ -231,7 +231,7 @@ struct SettingsSectionView: View {
                         options: [("DuckDuckGo", "duckduckgo"), ("Google", "google")]
                     )
                 }
-                smallSwitch(get: { container.settings.toolsEnabled }, set: { container.setToolsEnabled($0) })
+                smallSwitch(label: String(localized: "Web search"), get: { container.settings.toolsEnabled }, set: { container.setToolsEnabled($0) })
             }
         }
         pickerRow(
@@ -369,19 +369,21 @@ struct SettingsSectionView: View {
     // Accessors are `@MainActor @Sendable` to match `Binding`.
 
     private func smallSwitch(
+        label: String? = nil,
         get: @escaping @MainActor @Sendable () -> Bool, set: @escaping @MainActor @Sendable (Bool) -> Void
     ) -> some View {
         Toggle("", isOn: Binding(get: get, set: set))
             .labelsHidden()
             .toggleStyle(.switch)
             .controlSize(.small)
+            .accessibilityLabel(label ?? "")
     }
 
     private func switchRow(
         _ title: String, help: String? = nil, indented: Bool = false,
         get: @escaping @MainActor @Sendable () -> Bool, set: @escaping @MainActor @Sendable (Bool) -> Void
     ) -> some View {
-        row(title, help: help, indented: indented) { smallSwitch(get: get, set: set) }
+        row(title, help: help, indented: indented) { smallSwitch(label: title, get: get, set: set) }
     }
 
     // A glass pop-up: the title on the left, the chevrons at the right edge, the width fixed so the rows line up.
@@ -397,7 +399,7 @@ struct SettingsSectionView: View {
         get: @escaping @MainActor @Sendable () -> Value, set: @escaping @MainActor @Sendable (Value) -> Void,
         options: [(String, Value)]
     ) -> some View {
-        row(title, help: help) { picker(width: width, get: get, set: set, options: options) }
+        row(title, help: help) { picker(width: width, get: get, set: set, options: options).accessibilityLabel(title) }
     }
 
     private func row(_ title: String, help: String? = nil, indented: Bool = false, @ViewBuilder control: () -> some View) -> some View {
@@ -573,6 +575,7 @@ private struct GlassPopUp<Value: Hashable>: View {
         }
         .buttonStyle(.glass)
         .frame(width: width)
+        .accessibilityValue(title)
         .background { PopUpAnchorView(anchor: anchor) }
     }
 

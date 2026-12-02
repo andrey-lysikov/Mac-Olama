@@ -116,10 +116,12 @@ struct ToolApprovalCard: View {
             HStack(spacing: 12) {
                 Button(String(localized: "Allow")) { NotificationService.shared.resolveApproval(id: request.id, allowed: true) }
                     .buttonStyle(.glass)
+                    .accessibilityIdentifier("approval.allow")
                 Button(String(localized: "Deny"), role: .destructive) {
                     NotificationService.shared.resolveApproval(id: request.id, allowed: false)
                 }
                 .buttonStyle(.glass)
+                .accessibilityIdentifier("approval.deny")
             }
         }
         .padding(12)

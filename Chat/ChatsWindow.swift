@@ -621,6 +621,7 @@ private struct ChatsSplitView: View {
                                 Label(String(localized: "New Chat"), systemImage: "square.and.pencil")
                             }
                             .keyboardShortcut("n", modifiers: .command)
+                            .accessibilityIdentifier("chat.new")
                         }
                     }
                 }
@@ -827,6 +828,17 @@ private struct ChatsSplitView: View {
                         .background(ChatRowBackground(isChosen: isChosen))
                         .listRowInsets(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
                         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityIdentifier("chat.row.\(chat.id.uuidString)")
+                        .contextMenu {
+                            if isAnswering {
+                                Button { viewModel.stop(chatID: chat.id) } label: {
+                                    Label(String(localized: "Stop"), systemImage: "stop.fill")
+                                }
+                            }
+                            Button(role: .destructive) { viewModel.delete(chat) } label: {
+                                Label(String(localized: "Delete"), systemImage: "trash")
+                            }
+                        }
                         // Rows run one under another; the only lines in the list are the ones between dates.
                         .listRowSeparator(.hidden)
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -855,6 +867,7 @@ private struct ChatsSplitView: View {
         }
         // Finder-style sidebar sections.
         .listStyle(.sidebar)
+        .accessibilityIdentifier("chat.list")
         // Picking a chat always leaves the model library.
         .onChange(of: viewModel.selectedChatID) { _, id in if id != nil { container.section = .chat } }
         // The model and settings footer sits outside the list in the sidebar's VStack,
@@ -1013,6 +1026,16 @@ private struct ChatsSplitView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier({
+            switch section {
+            case .chat: "sidebar.chat"
+            case .cloud(let provider): "sidebar.cloud.\(provider.rawValue)"
+            case .models: "sidebar.models"
+            case .apiModels: "sidebar.apiModels"
+            case .settings: "sidebar.settings"
+            case .about: "sidebar.about"
+            }
+        }())
         .accessibilityAddTraits(isChosen ? [.isSelected] : [])
     }
 
@@ -1299,6 +1322,7 @@ private struct ChatsSplitView: View {
         .fixedSize(horizontal: true, vertical: false)
         // Locked while this chat is answering.
         .disabled(viewModel.isGenerating)
+        .accessibilityIdentifier("chat.modelPicker")
     }
 
     private func chooseFile() {
@@ -1403,6 +1427,7 @@ struct ChatMessageView: View {
                     AttachmentStrip(attachments: message.attachments)
                     if !message.text.isEmpty {
                         Text(message.text).textSelection(.enabled).font(.system(size: scaledText))
+                            .accessibilityIdentifier("chat.userMessage")
                             .padding(.horizontal, 14).padding(.vertical, 9)
                             .background(.quaternary, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
@@ -1420,10 +1445,12 @@ struct ChatMessageView: View {
                 if !message.isPartial, message.toolCalls.isEmpty {
                     HStack(spacing: 12) {
                         CopyButton(text: answer)
+                            .accessibilityIdentifier("chat.copyAnswer")
                         if let onRegenerate {
                             Button(action: onRegenerate) {
                                 Image(systemName: "arrow.clockwise")
                             }
+                            .accessibilityIdentifier("chat.regenerate")
                         }
                         // The count is read against its limit, so a reply cut short says what it ran into.
                         let limit = message.modelID.flatMap { container.replyLimit(forModel: $0) }

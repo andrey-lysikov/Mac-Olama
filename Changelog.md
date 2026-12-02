@@ -1,13 +1,14 @@
 # Changelog
-## 1.4
+## 1.5
 
 - More reliable generation lifecycle: stopping an answer keeps its partial text, and interrupted runs no longer leave chats thinking
 - Separate message drafts and attachments for each chat; send a queued question now
 - Model picker and context limit fixes, including protection against switching a local model during generation
 - Create reminders in a chosen list, events in a chosen calendar, and notes in a chosen folder
+- Unread chats and pending approvals are marked with a bold icon in the chat list
 - Redesigned About page with release notes
 - Usage stats in cloud models
-- Unread chats and pending approvals are marked with a bold icon in the chat list
+- Unit and UI  auto tests
 - Bug fixes
 ## 1.3
 

@@ -95,6 +95,7 @@ struct ContextPermissionControl: View {
             Group {
                 if compacting {
                     WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
+                        .accessibilityIdentifier("chat.compacting")
                 } else {
                     ZStack {
                         Circle().stroke(Color.secondary.opacity(0.5), lineWidth: 4)
@@ -132,8 +133,11 @@ struct ContextPermissionControl: View {
         .popover(isPresented: $showTip, arrowEdge: .bottom) {
             Text(details).font(.callout).foregroundStyle(.primary)
                 .padding(10).fixedSize(horizontal: false, vertical: true).frame(maxWidth: 280)
+                .accessibilityIdentifier("chat.contextTooltip")
         }
         .accessibilityLabel(details)
+        .accessibilityValue(compacting ? "Compacting" : mode.title)
+        .accessibilityIdentifier("chat.contextControl")
     }
 
     private func openMenu() {
@@ -305,6 +309,7 @@ struct DocumentChip: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Preview"))
+                .accessibilityIdentifier("document.preview")
             }
             if let onRemove {
                 Button(action: onRemove) {
@@ -339,6 +344,7 @@ struct AttachmentThumbnail: View {
                 .buttonStyle(.plain)
                 .frame(width: side, height: side)
                 .accessibilityLabel(String(localized: "Preview"))
+                .accessibilityIdentifier("image.preview")
             }
             if let onRemove {
                 Button(action: onRemove) {
@@ -346,6 +352,7 @@ struct AttachmentThumbnail: View {
                 }
                 .buttonStyle(.plain).offset(x: 4, y: -4)
                 .accessibilityLabel(String(localized: "Remove"))
+                .accessibilityIdentifier("image.remove")
             }
         }
         .contentShape(Rectangle())
@@ -362,6 +369,7 @@ struct ImagePreviewPopover: View {
     var body: some View {
         Image(nsImage: image).resizable().scaledToFit()
             .frame(width: size.width, height: size.height)
+            .accessibilityIdentifier("image.previewPopover")
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { isPresented = false }
             .contextMenu {
@@ -406,6 +414,7 @@ struct DocumentPreviewPopover: View {
         }
         .padding(12)
         .frame(width: 420, height: 360)
+        .accessibilityIdentifier("document.previewPopover")
     }
 }
 

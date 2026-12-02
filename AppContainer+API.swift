@@ -78,6 +78,9 @@ extension AppContainer {
     }
 
     func checkAPIPort() {
+#if DEBUG
+        guard !ProcessInfo.processInfo.arguments.contains("--ui-testing") else { return }
+#endif
         guard apiServer == nil else { return }
         let busy = !HTTPServer.portIsFree(host: settings.apiBindHost, port: settings.apiServerPort)
         guard busy != apiPortBusy else { return }

@@ -27,6 +27,9 @@ extension AppContainer {
     }
 
     func checkModelAvailability(force: Bool = false) {
+#if DEBUG
+        guard !ProcessInfo.processInfo.arguments.contains("--ui-testing") else { return }
+#endif
         let remotes = models.filter { $0.source.isRemote && CloudProvider(source: $0.source)?.checksAvailability != false }
         guard availabilityTask == nil else { return }
         guard !remotes.isEmpty else { return unavailableModelIDs = [] }
@@ -153,8 +156,19 @@ extension AppContainer {
             throw RemoteError.badAddress
         }
         let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
-        let probe = try await RemoteEngine.probe(
-            baseURL: base, model: model.trimmingCharacters(in: .whitespacesAndNewlines), token: token.isEmpty ? nil : token)
+        let name = model.trimmingCharacters(in: .whitespacesAndNewlines)
+        let probe: RemoteEngine.Probe
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+            probe = .init(model: name, supportsTools: true, supportsVision: true, contextLength: 8192)
+        } else {
+            probe = try await RemoteEngine.probe(
+                baseURL: base, model: name, token: token.isEmpty ? nil : token)
+        }
+#else
+        probe = try await RemoteEngine.probe(
+            baseURL: base, model: name, token: token.isEmpty ? nil : token)
+#endif
         let endpoint = RemoteEndpoint(baseURL: base, model: probe.model)
         let directory = paths.models.appendingPathComponent(endpoint.directoryName)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

@@ -143,33 +143,40 @@ final class AppContainer {
         saveStates: { [weak self] values in Task { @MainActor in self?.settings.codingTaskStates = values } },
         saveVerification: { [weak self] values in Task { @MainActor in self?.settings.codingVerificationStatus = values } })
 
-    init() {
-        let paths = AppPaths.standard()
+    init(
+        paths: AppPaths = .standard(), defaults: UserDefaults = .standard,
+        engine: (any InferenceEngine)? = nil, chatStore providedStore: (any ChatStore)? = nil
+    ) {
         try? paths.createAll()
         self.paths = paths
-        self.settings = AppSettings()
+        self.settings = AppSettings(defaults: defaults)
         self.hardware = HardwareProfile.current(recommendedWorkingSetBytes: MLXEngine.recommendedWorkingSetBytes())
         self.catalog = ModelCatalog(modelsDirectory: paths.models)
         let remote = RemoteEngine()
         self.remoteEngine = remote
         self.engineManager = EngineManager(
-            engine: RoutingEngine(local: MLXEngine(), remote: remote),
+            engine: engine ?? RoutingEngine(local: MLXEngine(), remote: remote),
             configuration: .init(idleUnloadSeconds: settings.idleUnloadSeconds))
 
         let store: any ChatStore
-        do {
-            store = try SwiftDataChatStore(directory: paths.database)
+        if let providedStore {
+            store = providedStore
             self.storeFailure = nil
-        } catch {
-            print("Chat store failed to open: \(error)")
-            // Move the broken files aside and retry with a fresh database; memory is the last resort.
-            let backup = SwiftDataChatStore.backUpStore(in: paths.database)
-            if backup != nil, let fresh = try? SwiftDataChatStore(directory: paths.database) {
-                store = fresh
-                self.storeFailure = StoreFailure(message: error.localizedDescription, backup: backup, recovered: true)
-            } else {
-                self.storeFailure = StoreFailure(message: error.localizedDescription, backup: backup, recovered: false)
-                store = InMemoryChatStore()
+        } else {
+            do {
+                store = try SwiftDataChatStore(directory: paths.database)
+                self.storeFailure = nil
+            } catch {
+                print("Chat store failed to open: \(error)")
+                // Move the broken files aside and retry with a fresh database; memory is the last resort.
+                let backup = SwiftDataChatStore.backUpStore(in: paths.database)
+                if backup != nil, let fresh = try? SwiftDataChatStore(directory: paths.database) {
+                    store = fresh
+                    self.storeFailure = StoreFailure(message: error.localizedDescription, backup: backup, recovered: true)
+                } else {
+                    self.storeFailure = StoreFailure(message: error.localizedDescription, backup: backup, recovered: false)
+                    store = InMemoryChatStore()
+                }
             }
         }
         self.chatStore = store

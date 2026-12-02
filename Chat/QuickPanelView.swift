@@ -128,6 +128,7 @@ struct QuickPanelView: View {
             .buttonStyle(.plain).font(.system(size: 16)).foregroundStyle(.secondary)
             .keyboardShortcut("k", modifiers: .command)
             .disabled(viewModel.messages.isEmpty && !viewModel.isGenerating && viewModel.input.isEmpty)
+            .accessibilityIdentifier("panel.new")
             if container.settings.voiceInputEnabled {
                 VoiceInputButton(text: $viewModel.input, disabled: viewModel.isGenerating) { viewModel.send() }
                     .buttonStyle(.plain).font(.system(size: 16)).foregroundStyle(.secondary)
@@ -220,6 +221,7 @@ struct QuickPanelView: View {
         .frame(maxWidth: 160)
         .fixedSize(horizontal: true, vertical: false)
         .disabled(viewModel.isGenerating)
+        .accessibilityIdentifier("chat.modelPicker")
     }
 
     private var attachmentsRow: some View {
@@ -315,6 +317,7 @@ private struct SpotlightResultView: View {
         .padding(.horizontal, 12).padding(.vertical, 10)
         .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())
+        .accessibilityIdentifier("spotlight.result")
         .onTapGesture {
             if viewModel.spotlightResult != nil { _ = viewModel.performSpotlight() }
         }

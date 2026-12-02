@@ -71,6 +71,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
                     root: AnyView(ChatsWindowView().environment(container)))
             }
             window.identifier = NSUserInterfaceItemIdentifier(id.rawValue)
+            window.setAccessibilityIdentifier(id.rawValue)
             windows[id] = window
         }
         hidePanel?()
@@ -121,11 +122,15 @@ final class WindowManager: NSObject, NSWindowDelegate {
                 window.toolbar?.displayMode = .iconOnly
             }
         }
-        if !window.setFrameUsingName(name), !window.setFrameUsingName("MacOlama.\(title)") { window.center() }
-        window.setFrameAutosaveName(name)
-        let defaults = UserDefaults.standard
-        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("NSWindow Frame MacOlama.") {
-            if key != "NSWindow Frame \(name)" { defaults.removeObject(forKey: key) }
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+            window.center()
+        } else {
+            if !window.setFrameUsingName(name), !window.setFrameUsingName("MacOlama.\(title)") { window.center() }
+            window.setFrameAutosaveName(name)
+            let defaults = UserDefaults.standard
+            for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("NSWindow Frame MacOlama.") {
+                if key != "NSWindow Frame \(name)" { defaults.removeObject(forKey: key) }
+            }
         }
         return window
     }

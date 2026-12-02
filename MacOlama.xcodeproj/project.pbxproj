@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C10000000000000000000001 /* MacOlamaTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* MacOlamaTests.swift */; };
+		C10000000000000000000002 /* MacOlamaUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000002 /* MacOlamaUITests.swift */; };
 		7FAA5828305E60610095ED87 /* Markdown in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000E5 /* Markdown */; };
 		7FAB000000000000000000A1 /* MacOlamaApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FAB000000000000000000B1 /* MacOlamaApp.swift */; };
 		7FAB000000000000000000A2 /* AppContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FAB000000000000000000B2 /* AppContainer.swift */; };
@@ -22,9 +24,25 @@
 		A100000000000000000000B4 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000E4 /* Tokenizers */; };
 		A100000000000000000000B6 /* SwiftSoup in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000E6 /* SwiftSoup */; };
 		A100000000000000000000B7 /* SwiftMath in Frameworks */ = {isa = PBXBuildFile; productRef = D100000000000000000000E7 /* SwiftMath */; };
+		C10000000000000000000010 /* APIModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000010 /* APIModelsTests.swift */; };
+		C10000000000000000000011 /* AnswerTextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000011 /* AnswerTextTests.swift */; };
+		C10000000000000000000012 /* ModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000012 /* ModelTests.swift */; };
+		C10000000000000000000013 /* ChatStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000013 /* ChatStoreTests.swift */; };
+		C10000000000000000000014 /* SettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000014 /* SettingsTests.swift */; };
+		C10000000000000000000015 /* ToolAndMapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000015 /* ToolAndMapTests.swift */; };
+		C10000000000000000000016 /* SpotlightTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000016 /* SpotlightTests.swift */; };
+		C10000000000000000000017 /* ConversationServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000017 /* ConversationServiceTests.swift */; };
+		C10000000000000000000018 /* RenderingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000018 /* RenderingTests.swift */; };
+		C10000000000000000000019 /* EngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000019 /* EngineTests.swift */; };
+		C10000000000000000000020 /* InfrastructureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000020 /* InfrastructureTests.swift */; };
+		C10000000000000000000021 /* ParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000021 /* ParserTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C20000000000000000000001 /* MacOlamaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacOlamaTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000002 /* MacOlamaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacOlamaUITests.swift; sourceTree = "<group>"; };
+		C20000000000000000000003 /* MacOlamaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacOlamaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C20000000000000000000004 /* MacOlamaUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MacOlamaUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7F4261FD305DCD5100005A57 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		7F4261FE305DCD5100005A57 /* MacOlama.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MacOlama.entitlements; sourceTree = "<group>"; };
 		7F42628A305DD11C00005A57 /* Changelog.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = Changelog.md; sourceTree = "<group>"; };
@@ -39,6 +57,18 @@
 		7FAB000000000000000000B7 /* AppContainer+Tools.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+Tools.swift"; sourceTree = "<group>"; };
 		7FAB000000000000000000B8 /* AppContainer+API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppContainer+API.swift"; sourceTree = "<group>"; };
 		B100000000000000000000B1 /* Mac-Olama.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Mac-Olama.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C20000000000000000000010 /* APIModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIModelsTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000011 /* AnswerTextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnswerTextTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000012 /* ModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000013 /* ChatStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatStoreTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000014 /* SettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000015 /* ToolAndMapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolAndMapTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000016 /* SpotlightTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotlightTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000017 /* ConversationServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationServiceTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000018 /* RenderingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RenderingTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000019 /* EngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000020 /* InfrastructureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InfrastructureTests.swift; sourceTree = "<group>"; };
+		C20000000000000000000021 /* ParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParserTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -204,6 +234,20 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		C30000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C30000000000000000000002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E100000000000000000000E3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -221,9 +265,39 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		C40000000000000000000001 /* MacOlamaTests */ = {
+			isa = PBXGroup;
+			children = (
+				C20000000000000000000001 /* MacOlamaTests.swift */,
+				C20000000000000000000010 /* APIModelsTests.swift */,
+				C20000000000000000000011 /* AnswerTextTests.swift */,
+				C20000000000000000000012 /* ModelTests.swift */,
+				C20000000000000000000013 /* ChatStoreTests.swift */,
+				C20000000000000000000014 /* SettingsTests.swift */,
+				C20000000000000000000015 /* ToolAndMapTests.swift */,
+				C20000000000000000000016 /* SpotlightTests.swift */,
+				C20000000000000000000017 /* ConversationServiceTests.swift */,
+				C20000000000000000000018 /* RenderingTests.swift */,
+				C20000000000000000000019 /* EngineTests.swift */,
+				C20000000000000000000020 /* InfrastructureTests.swift */,
+				C20000000000000000000021 /* ParserTests.swift */,
+			);
+			path = MacOlamaTests;
+			sourceTree = "<group>";
+		};
+		C40000000000000000000002 /* MacOlamaUITests */ = {
+			isa = PBXGroup;
+			children = (
+				C20000000000000000000002 /* MacOlamaUITests.swift */,
+			);
+			path = MacOlamaUITests;
+			sourceTree = "<group>";
+		};
 		F100000000000000000000F1 = {
 			isa = PBXGroup;
 			children = (
+				C40000000000000000000001 /* MacOlamaTests */,
+				C40000000000000000000002 /* MacOlamaUITests */,
 				7FB000000000000000000011 /* Chat */,
 				7FB000000000000000000012 /* Engine */,
 				7FB000000000000000000013 /* Models */,
@@ -251,6 +325,8 @@
 			isa = PBXGroup;
 			children = (
 				B100000000000000000000B1 /* Mac-Olama.app */,
+				C20000000000000000000003 /* MacOlamaTests.xctest */,
+				C20000000000000000000004 /* MacOlamaUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -258,6 +334,42 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		C50000000000000000000001 /* MacOlamaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C90000000000000000000001 /* Build configuration list for PBXNativeTarget "MacOlamaTests" */;
+			buildPhases = (
+				C70000000000000000000001 /* Sources */,
+				C30000000000000000000001 /* Frameworks */,
+				C60000000000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CA0000000000000000000001 /* PBXTargetDependency */,
+			);
+			name = MacOlamaTests;
+			productName = MacOlamaTests;
+			productReference = C20000000000000000000003 /* MacOlamaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		C50000000000000000000002 /* MacOlamaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C90000000000000000000002 /* Build configuration list for PBXNativeTarget "MacOlamaUITests" */;
+			buildPhases = (
+				C70000000000000000000002 /* Sources */,
+				C30000000000000000000002 /* Frameworks */,
+				C60000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				CA0000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = MacOlamaUITests;
+			productName = MacOlamaUITests;
+			productReference = C20000000000000000000004 /* MacOlamaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		E100000000000000000000E1 /* MacOlama */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 9100000000000000000000A1 /* Build configuration list for PBXNativeTarget "MacOlama" */;
@@ -294,6 +406,14 @@
 				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
+					C50000000000000000000001 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = E100000000000000000000E1;
+					};
+					C50000000000000000000002 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = E100000000000000000000E1;
+					};
 					E100000000000000000000E1 = {
 						CreatedOnToolsVersion = 26.0;
 					};
@@ -323,11 +443,27 @@
 			projectRoot = "";
 			targets = (
 				E100000000000000000000E1 /* MacOlama */,
+				C50000000000000000000001 /* MacOlamaTests */,
+				C50000000000000000000002 /* MacOlamaUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		C60000000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C60000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E100000000000000000000E4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -338,6 +474,34 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		C70000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C10000000000000000000001 /* MacOlamaTests.swift in Sources */,
+				C10000000000000000000010 /* APIModelsTests.swift in Sources */,
+				C10000000000000000000011 /* AnswerTextTests.swift in Sources */,
+				C10000000000000000000012 /* ModelTests.swift in Sources */,
+				C10000000000000000000013 /* ChatStoreTests.swift in Sources */,
+				C10000000000000000000014 /* SettingsTests.swift in Sources */,
+				C10000000000000000000015 /* ToolAndMapTests.swift in Sources */,
+				C10000000000000000000016 /* SpotlightTests.swift in Sources */,
+				C10000000000000000000017 /* ConversationServiceTests.swift in Sources */,
+				C10000000000000000000018 /* RenderingTests.swift in Sources */,
+				C10000000000000000000019 /* EngineTests.swift in Sources */,
+				C10000000000000000000020 /* InfrastructureTests.swift in Sources */,
+				C10000000000000000000021 /* ParserTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C70000000000000000000002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C10000000000000000000002 /* MacOlamaUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E100000000000000000000E2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -355,7 +519,76 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		CA0000000000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E100000000000000000000E1 /* MacOlama */;
+		};
+		CA0000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E100000000000000000000E1 /* MacOlama */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		C80000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mac-Olama.app/Contents/MacOS/Mac-Olama";
+			};
+			name = Debug;
+		};
+		C80000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mac-Olama.app/Contents/MacOS/Mac-Olama";
+			};
+			name = Release;
+		};
+		C80000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_TARGET_NAME = MacOlama;
+			};
+			name = Debug;
+		};
+		C80000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TEST_TARGET_NAME = MacOlama;
+			};
+			name = Release;
+		};
 		9100000000000000000000B1 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -517,7 +750,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama;
 				PRODUCT_MODULE_NAME = MacOlama;
 				PRODUCT_NAME = "Mac-Olama";
@@ -548,7 +781,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = ru.lysnet.macolama;
 				PRODUCT_MODULE_NAME = MacOlama;
 				PRODUCT_NAME = "Mac-Olama";
@@ -559,6 +792,24 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		C90000000000000000000001 /* Build configuration list for PBXNativeTarget "MacOlamaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C80000000000000000000001 /* Debug */,
+				C80000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C90000000000000000000002 /* Build configuration list for PBXNativeTarget "MacOlamaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C80000000000000000000003 /* Debug */,
+				C80000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		9100000000000000000000A0 /* Build configuration list for PBXProject "MacOlama" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

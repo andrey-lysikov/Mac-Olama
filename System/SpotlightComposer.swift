@@ -32,6 +32,7 @@ struct SpotlightComposer: NSViewRepresentable {
         scroll.contentInsets = NSEdgeInsetsZero
 
         let field = SpotlightComposerTextView()
+        field.setAccessibilityIdentifier("chat.composer")
         field.delegate = context.coordinator
         field.font = .systemFont(ofSize: fontSize)
         field.drawsBackground = false

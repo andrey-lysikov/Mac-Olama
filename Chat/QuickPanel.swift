@@ -102,6 +102,8 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
             backing: .buffered, defer: false
         )
         panel.delegate = self
+        panel.identifier = NSUserInterfaceItemIdentifier("quickPanel")
+        panel.setAccessibilityIdentifier("quickPanel")
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
         panel.standardWindowButton(.closeButton)?.isHidden = true

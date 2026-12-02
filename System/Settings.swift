@@ -197,14 +197,24 @@ public enum SettingsDefaults {
 // RemoteTokens
 
 public enum RemoteTokens {
+    private static var defaults: UserDefaults {
+#if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing"),
+            let suite = ProcessInfo.processInfo.environment["MAC_OLAMA_UI_TEST_DEFAULTS_SUITE"],
+            let defaults = UserDefaults(suiteName: suite)
+        { return defaults }
+#endif
+        return .standard
+    }
+
     public static func token(for modelID: String) -> String? {
-        let tokens = UserDefaults.standard.dictionary(forKey: SettingsKey.remoteTokens.rawValue) as? [String: String]
+        let tokens = defaults.dictionary(forKey: SettingsKey.remoteTokens.rawValue) as? [String: String]
         return tokens?[modelID].flatMap { $0.isEmpty ? nil : $0 }
     }
 
     public static func set(_ token: String?, for modelID: String) {
-        var tokens = UserDefaults.standard.dictionary(forKey: SettingsKey.remoteTokens.rawValue) as? [String: String] ?? [:]
+        var tokens = defaults.dictionary(forKey: SettingsKey.remoteTokens.rawValue) as? [String: String] ?? [:]
         if let token, !token.isEmpty { tokens[modelID] = token } else { tokens[modelID] = nil }
-        UserDefaults.standard.set(tokens, forKey: SettingsKey.remoteTokens.rawValue)
+        defaults.set(tokens, forKey: SettingsKey.remoteTokens.rawValue)
     }
 }
