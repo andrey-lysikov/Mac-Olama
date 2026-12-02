@@ -25,6 +25,7 @@ final class CloudStore {
     private(set) var signInURL: URL?
     private var signInTask: Task<Void, Never>?
     private var tokenTask: Task<Void, Never>?
+    private var accessTokenTask: Task<String, Error>?
     private var quotaTask: Task<Void, Never>?
     var isSigningIn: Bool { signInTask != nil }
 
@@ -57,23 +58,32 @@ final class CloudStore {
     }
 
     func validToken() async throws -> String {
-        if provider == .gigaChat {
-            if let tokens, tokens.expiresAt.timeIntervalSinceNow > 60 { return tokens.accessToken }
-            guard let key = configuration.apiKey, !key.isEmpty else { throw CloudError.unauthorized(provider) }
-            let fresh = try await CloudClient.gigaChatToken(authorizationKey: key)
+        if let accessTokenTask { return try await accessTokenTask.value }
+        if let tokens, tokens.expiresAt.timeIntervalSinceNow > 60 { return tokens.accessToken }
+        if provider != .gigaChat, tokens == nil, let key = configuration.apiKey, !key.isEmpty { return key }
+
+        let task = Task { () throws -> String in
+            let fresh: CloudTokens
+            if provider == .gigaChat {
+                guard let key = configuration.apiKey, !key.isEmpty else { throw CloudError.unauthorized(provider) }
+                fresh = try await CloudClient.gigaChatToken(authorizationKey: key)
+            } else {
+                guard let tokens else { throw CloudError.unauthorized(provider) }
+                fresh = try await CloudClient.refresh(tokens, provider: provider, baseAPI: baseAPI)
+            }
+            try Task.checkCancellation()
             tokens = fresh
             writeToken(fresh.accessToken)
             return fresh.accessToken
         }
-        if let tokens {
-            if tokens.expiresAt.timeIntervalSinceNow > 60 { return tokens.accessToken }
-            let fresh = try await CloudClient.refresh(tokens, provider: provider, baseAPI: baseAPI)
-            self.tokens = fresh
-            writeToken(fresh.accessToken)
-            return fresh.accessToken
+        accessTokenTask = task
+        defer { accessTokenTask = nil }
+        do {
+            return try await task.value
+        } catch CloudError.unauthorized(_) {
+            if provider.usesOAuth { tokens = nil }
+            throw CloudError.unauthorized(provider)
         }
-        if let key = configuration.apiKey, !key.isEmpty { return key }
-        throw CloudError.unauthorized(provider)
     }
 
     func signIn() {

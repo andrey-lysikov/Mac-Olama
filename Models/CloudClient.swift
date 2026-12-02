@@ -133,29 +133,40 @@ public enum CloudClient {
     }
 
     static func refresh(_ tokens: CloudTokens, provider: CloudProvider, baseAPI: URL) async throws -> CloudTokens {
-        switch provider {
-        case .kimi:
-            guard let host = tokens.oauthHost ?? provider.oauthHost(for: baseAPI),
-                let url = URL(string: "\(host)/api/oauth/token")
-            else { throw CloudError.badResponse(.kimi) }
-            let object = try await postForm(url, fields: [
-                "client_id": kimiClientID,
-                "grant_type": "refresh_token",
-                "refresh_token": tokens.refreshToken,
-            ], provider: .kimi)
-            guard let fresh = parseKimiTokens(object, oauthHost: host) else { throw CloudError.badResponse(.kimi) }
-            return fresh
-        case .openAI:
-            let object = try await postForm(URL(string: "https://auth.openai.com/oauth/token")!, fields: [
-                "client_id": openAIClientID,
-                "grant_type": "refresh_token",
-                "refresh_token": tokens.refreshToken,
-                "scope": "openid profile email",
-            ], provider: .openAI)
-            return try parseOpenAITokens(object, previous: tokens)
-        case .deepSeek, .alibaba, .gigaChat:
-            throw CloudError.badResponse(provider)
+        do {
+            switch provider {
+            case .kimi:
+                guard let host = tokens.oauthHost ?? provider.oauthHost(for: baseAPI),
+                    let url = URL(string: "\(host)/api/oauth/token")
+                else { throw CloudError.badResponse(.kimi) }
+                let object = try await postForm(url, fields: [
+                    "client_id": kimiClientID,
+                    "grant_type": "refresh_token",
+                    "refresh_token": tokens.refreshToken,
+                ], provider: .kimi)
+                guard let fresh = parseKimiTokens(object, oauthHost: host) else { throw CloudError.badResponse(.kimi) }
+                return fresh
+            case .openAI:
+                let object = try await postForm(URL(string: "https://auth.openai.com/oauth/token")!, fields: [
+                    "client_id": openAIClientID,
+                    "grant_type": "refresh_token",
+                    "refresh_token": tokens.refreshToken,
+                    "scope": "openid profile email",
+                ], provider: .openAI)
+                return try parseOpenAITokens(object, previous: tokens)
+            case .deepSeek, .alibaba, .gigaChat:
+                throw CloudError.badResponse(provider)
+            }
+        } catch CloudError.http(let failedProvider, let status, let message)
+        where failedProvider == provider && status == 400 && isInvalidOAuthCredential(message) {
+            throw CloudError.unauthorized(provider)
         }
+    }
+
+    private static func isInvalidOAuthCredential(_ message: String) -> Bool {
+        let message = message.lowercased()
+        return message.contains("invalid_grant") || message.contains("invalid_token")
+            || message.contains("invalid_refresh_token")
     }
 
     static func gigaChatToken(authorizationKey: String) async throws -> CloudTokens {
