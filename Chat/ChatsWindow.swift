@@ -139,11 +139,12 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     private(set) var answerStarts: [UUID: String] = [:]
     // Messages do not change on chat-level updates; reloading every chat's history each time
     // a title or a token count is written stalls the window after every reply.
-    @ObservationIgnored private var answerStartsLoadedAt = ContinuousClock.now
+    // nil until the first load, so the very first reload always fills the previews.
+    @ObservationIgnored private var answerStartsLoadedAt: ContinuousClock.Instant?
 
     private func loadAnswerStarts(force: Bool = false) async {
         // Cheap path: once a minute is plenty for sidebar previews.
-        guard force || ContinuousClock.now - answerStartsLoadedAt >= .seconds(60) else { return }
+        if let loadedAt = answerStartsLoadedAt, !force, ContinuousClock.now - loadedAt < .seconds(60) { return }
         answerStartsLoadedAt = .now
         for chat in chats {
             guard let messages = try? await container.chatStore.messages(chatID: chat.id) else { continue }
@@ -258,24 +259,32 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         }
         if let index = chats.firstIndex(where: { $0.id == chatID }) {
             guard chats[index] != chat else { return }
-            chats[index] = chat
+            // One animated move to the sorted position instead of replace + resort:
+            // two separate mutations made the List jump.
+            withAnimation(.easeInOut(duration: 0.2)) {
+                chats[index] = chat
+                let others = chats.enumerated().filter { $0.offset != index }.map(\.element)
+                let target = others.filter { $0.updatedAt >= chat.updatedAt }.count
+                if target != index {
+                    let element = chats.remove(at: index)
+                    chats.insert(element, at: min(target, chats.count))
+                }
+            }
         } else {
-            chats.append(chat)
+            let target = chats.firstIndex(where: { $0.updatedAt < chat.updatedAt }) ?? chats.count
+            withAnimation(.easeInOut(duration: 0.2)) {
+                chats.insert(chat, at: target)
+            }
         }
-        sortChats()
     }
 
     private func removeChat(_ chatID: UUID) {
         guard let index = chats.firstIndex(where: { $0.id == chatID }) else { return }
-        chats.remove(at: index)
+        withAnimation(.easeInOut(duration: 0.2)) {
+            chats.remove(at: index)
+        }
         answerStarts[chatID] = nil
         if selectedChatID == chatID { selectedChatID = chats.first?.id }
-    }
-
-    private func sortChats() {
-        // Skip the sort when the order already holds: one chat usually just moved up.
-        let ordered = zip(chats, chats.dropFirst()).allSatisfy { $0.updatedAt >= $1.updatedAt }
-        if !ordered { chats.sort { $0.updatedAt > $1.updatedAt } }
     }
 
     private func applyMessageChange(chatID: UUID) async {
