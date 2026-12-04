@@ -24,12 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
 #if DEBUG
         let uiTesting = ProcessInfo.processInfo.arguments.contains("--ui-testing")
-#else
-        let uiTesting = false
-#endif
         if !uiTesting { replaceRunningInstances() }
+#else
+        replaceRunningInstances()
+#endif
         UserDefaults.standard.register(defaults: SettingsDefaults.registration)
         let defaults: UserDefaults
+#if DEBUG
         if uiTesting {
             let suite = ProcessInfo.processInfo.environment["MAC_OLAMA_UI_TEST_DEFAULTS_SUITE"]
                 ?? "ru.lysnet.macolama.UITests"
@@ -40,6 +41,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Remove an old custom tooltip delay; use the system one.
             UserDefaults.standard.removeObject(forKey: "NSInitialToolTipDelay")
         }
+#else
+        defaults = .standard
+        // Remove an old custom tooltip delay; use the system one.
+        UserDefaults.standard.removeObject(forKey: "NSInitialToolTipDelay")
+#endif
         NSApp.setActivationPolicy(.accessory)  // No Dock icon; windows are raised manually
         installMainMenu()
 #if DEBUG
@@ -59,7 +65,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         WindowManager.shared.configure(container: container)
         WindowManager.shared.applyAppearance()
-        WindowPresenter.shared.configure(container: container, panel: panel)
         // The panel's shortcut: registered now and again whenever the settings change it.
         container.hotkeyChanged = { [weak self] in self?.applyHotkey() }
         NotificationService.shared.configure(container: container)
@@ -68,12 +73,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         container.panelIsVisible = { [weak panel] in panel?.isVisible == true }
         WindowManager.shared.hidePanel = { [weak panel] in panel?.hide() }
 
+#if DEBUG
         if uiTesting {
             container.settings.apiServerEnabled = false
             container.settings.voiceInputEnabled = false
             container.settings.spotlightModeEnabled = true
             container.settings.spotlightAppsEnabled = false
-#if DEBUG
             let project = container.paths.root.appendingPathComponent("CodingProject", isDirectory: true)
             try? FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
             let projectPath = project.standardizedFileURL.resolvingSymlinksInPath().path
@@ -86,7 +91,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 provider: CompositeToolProvider([UITestToolProvider(), coding]), confirmation: NotificationService.shared)
             container.toolSpecs = testTools.specs
             Task { await container.conversation.setTools(testTools) }
-#endif
             container.applyConversationConfiguration()
             Task { @MainActor in
                 if !ProcessInfo.processInfo.arguments.contains("--ui-testing-empty-models") {
@@ -118,6 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
+#endif
 
         statusItem = StatusItemController(container: container, panel: panel)
         servicesProvider = ServicesProvider(panel: panel)

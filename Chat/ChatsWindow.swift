@@ -202,7 +202,9 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard WindowManager.shared.window(.chats)?.isKeyWindow == true else { return }
-                self?.transcriptToken += 1
+                // No transcript jump here: regaining focus (or a click into the window)
+                // must not yank the scroll to the bottom while the user reads history.
+                // A chat switch still jumps via loadMessages.
                 self?.focusToken += 1
                 Task { await self?.followActiveChat() }
             }
@@ -281,7 +283,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     private func removeChat(_ chatID: UUID) {
         guard let index = chats.firstIndex(where: { $0.id == chatID }) else { return }
         withAnimation(.easeInOut(duration: 0.2)) {
-            chats.remove(at: index)
+            _ = chats.remove(at: index)
         }
         answerStarts[chatID] = nil
         if selectedChatID == chatID { selectedChatID = chats.first?.id }

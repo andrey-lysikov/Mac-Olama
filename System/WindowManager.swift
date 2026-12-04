@@ -76,6 +76,11 @@ final class WindowManager: NSObject, NSWindowDelegate {
         }
         hidePanel?()
         if window.isMiniaturized { window.deminiaturize(nil) }
+        // A window left over from a full-screen session would reappear stretched to
+        // the screen without being in full screen; bring it back to a normal frame.
+        if window.styleMask.contains(.fullScreen) {
+            window.toggleFullScreen(nil)
+        }
         window.orderFrontRegardless()
         DispatchQueue.main.async {
             // Activate after the status menu has closed, once and only for a window that accepts key status.
@@ -125,7 +130,13 @@ final class WindowManager: NSObject, NSWindowDelegate {
         if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
             window.center()
         } else {
-            if !window.setFrameUsingName(name), !window.setFrameUsingName("MacOlama.\(title)") { window.center() }
+            let restored = window.setFrameUsingName(name) || window.setFrameUsingName("MacOlama.\(title)")
+            if !restored || frameLooksFullScreen(window.frame) {
+                // A frame saved while the window was full screen would come back as a
+                // giant normal window; fall back to the default size, centered.
+                if restored { window.setContentSize(size) }
+                window.center()
+            }
             window.setFrameAutosaveName(name)
             let defaults = UserDefaults.standard
             for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("NSWindow Frame MacOlama.") {
@@ -135,13 +146,58 @@ final class WindowManager: NSObject, NSWindowDelegate {
         return window
     }
 
+    // A restored frame that fills a whole screen almost certainly came from a
+    // full-screen session, not from a deliberately stretched window.
+    private func frameLooksFullScreen(_ frame: NSRect) -> Bool {
+        NSScreen.screens.contains { screen in
+            let visible = screen.visibleFrame
+            return frame.width >= visible.width && frame.height >= visible.height
+        }
+    }
+
     func windowShouldClose(_ sender: NSWindow) -> Bool {
+        // Closing a full-screen window would leave it in its full-screen space with a
+        // screen-sized frame; the next open would show it stretched but not full screen.
+        // Leave full screen first, hide after the animation settles.
+        if sender.styleMask.contains(.fullScreen) {
+            sender.toggleFullScreen(nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self, weak sender] in
+                guard let sender else { return }
+                sender.orderOut(nil)
+                self?.dropActivationPolicyIfIdle(except: sender)
+            }
+            return false
+        }
         sender.orderOut(nil)
-        // Back to accessory mode when the last regular window goes, so no Dock icon lingers.
-        let others = NSApp.windows.filter { $0 !== sender && $0.isVisible && !($0 is NSPanel) && $0.styleMask.contains(.titled) }
+        dropActivationPolicyIfIdle(except: sender)
+        return false
+    }
+
+    // Back to accessory mode when the last regular window goes, so no Dock icon lingers.
+    private func dropActivationPolicyIfIdle(except closing: NSWindow) {
+        let others = NSApp.windows.filter { $0 !== closing && $0.isVisible && !($0 is NSPanel) && $0.styleMask.contains(.titled) }
         if others.isEmpty {
             DispatchQueue.main.async { NSApp.setActivationPolicy(.accessory) }
         }
-        return false
     }
+
+    // A window closed while in full screen saves the screen-sized frame under its
+    // autosave name, and the next open restores that giant frame as a *normal*
+    // window. Suspend autosaving while full screen so the last normal frame survives.
+    func windowWillEnterFullScreen(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow else { return }
+        let name = window.frameAutosaveName
+        guard !name.isEmpty else { return }
+        suspendedAutosave[ObjectIdentifier(window)] = name
+        window.setFrameAutosaveName("")
+    }
+
+    func windowDidExitFullScreen(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow,
+            let name = suspendedAutosave.removeValue(forKey: ObjectIdentifier(window))
+        else { return }
+        window.setFrameAutosaveName(name)
+    }
+
+    private var suspendedAutosave: [ObjectIdentifier: NSWindow.FrameAutosaveName] = [:]
 }
