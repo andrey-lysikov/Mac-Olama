@@ -253,7 +253,8 @@ private actor UITestEngine: InferenceEngine {
                 try await Task.sleep(for: .seconds(30))
                 try Task.checkCancellation()
             } else if question.hasPrefix("Compress the conversation so far") {
-                try await Task.sleep(for: .milliseconds(200))
+                // Long enough for the "Compacting" state to be observable by UI tests.
+                try await Task.sleep(for: .seconds(1))
                 continuation.yield(.token("Summary"))
             } else if question == "Needs permission", !hasToolResult {
                 continuation.yield(.toolCall(ToolCall(

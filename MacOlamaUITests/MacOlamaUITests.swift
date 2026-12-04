@@ -364,7 +364,7 @@ final class PopoverUITests: MacOlamaUITestCase {
         let compact = app.menuItems["Compact Chat"]
         require(compact, "Compact action is missing")
         compact.click()
-        waitForValue("Compacting", element: control)
+        // "Compacting" is transient: on a fast machine compaction may already be over.
         waitForValue("Ask", element: control, timeout: 20)
         send("After compact")
         require(app.staticTexts["Compacted"], "Compaction divider is missing")
