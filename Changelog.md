@@ -1,4 +1,11 @@
 # Changelog
+## 1.6
+
+- Chat list updates in place with smooth animations instead of rebuilding on every change
+- Chat window no longer reopens stretched to the screen after being closed in full screen
+- Transcript keeps its scroll position when the window regains focus
+- Sidebar previews of the last answer appear right after launch
+- Bug fixes
 ## 1.5
 
 - More reliable generation lifecycle: stopping an answer keeps its partial text, and interrupted runs no longer leave chats thinking
