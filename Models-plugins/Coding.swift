@@ -123,6 +123,7 @@ public actor CodingProjectStore {
         var parts = [
             "Coding project root: \(root.path)",
             "Work only inside this project or the chat's designated temporary directory. Use task_update for multi-step work, inspect before editing, and verify changes with builds or tests when available.",
+            "Before any coding work, check for AGENTS.md in the project root (and in subdirectories you touch); if present, read it and follow its instructions throughout the task.",
         ]
         let agents = root.appendingPathComponent("AGENTS.md")
         if let instructions = try? String(contentsOf: agents, encoding: .utf8) {

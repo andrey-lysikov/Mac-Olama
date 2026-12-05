@@ -423,6 +423,15 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     func evaluateContextSuggestion(chatID: UUID?) async {
         guard let chatID, !isGenerating else { return }
+        // A compaction started in the chats window is invisible to the panel's own
+        // flag; the shared service state covers both surfaces.
+        let compactingElsewhere = await container.conversation.isCompacting(chatID: chatID)
+        if compacting || compactingElsewhere {
+            guard chatID == chat?.id else { return }
+            contextSuggestion = nil
+            compactionSuggestionChatID = nil
+            return
+        }
         let action = await container.session.contextAction(chatID: chatID, messageCount: messages.count, shownModel: activeModel)
         guard chatID == chat?.id else { return }
         contextSuggestion = action

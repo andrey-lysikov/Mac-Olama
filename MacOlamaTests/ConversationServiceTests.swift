@@ -130,6 +130,50 @@ final class ConversationServiceTests: XCTestCase {
         let attachments: URL
     }
 
+    func testCompactMarksChatAsCompactingAndIgnoresConcurrentRun() async throws {
+        let engine = SlowStubEngine()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let models = root.appendingPathComponent("models")
+        let modelID = "test--Test-Model"
+        let directory = models.appendingPathComponent(modelID)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try ModelManifest(
+            repoID: "test/Test-Model", kind: .llm, files: [], contextLength: 8192, supportsTools: true
+        ).save(to: directory)
+        let catalog = ModelCatalog(modelsDirectory: models)
+        await catalog.refresh()
+        let manager = EngineManager(engine: engine, configuration: .init(idleUnloadSeconds: 0))
+        let store = InMemoryChatStore()
+        let service = ConversationService(
+            engineManager: manager, store: store, catalog: catalog,
+            attachmentsDirectory: root.appendingPathComponent("attachments"), activeModelID: modelID)
+        let chat = try await service.newChat(origin: .window)
+        let question = Message(chatID: chat.id, role: .user, text: "Question")
+        try await store.insert(question)
+
+        async let run: Void = service.compact(chatID: chat.id)
+        // The run must be visible to other surfaces while it is in flight.
+        for _ in 0..<100 {
+            if await service.isCompacting(chatID: chat.id) { break }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        let compacting = await service.isCompacting(chatID: chat.id)
+        XCTAssertTrue(compacting, "isCompacting must be true while compact runs")
+
+        // A second compact while the first is running is a no-op, not a second generation.
+        try await service.compact(chatID: chat.id)
+        try await run
+        let compactingAfter = await service.isCompacting(chatID: chat.id)
+        XCTAssertFalse(compactingAfter)
+        let generations = await engine.generations
+        XCTAssertEqual(generations, 1, "The overlapping compact must not start another generation")
+
+        let updated = try await store.chat(id: chat.id)
+        XCTAssertEqual(updated?.systemPrompt, "Summary of the conversation so far: Summary")
+        XCTAssertNotNil(updated?.compactedAt)
+    }
+
     private func makeFixture(
         withModel: Bool = true, responses: [[GenerationEvent]] = [[.token("Answer"), .finished(.stop)]],
         tools: any ToolProvider = CompositeToolProvider([])
@@ -193,4 +237,29 @@ private struct StubToolProvider: ToolProvider {
         let args = ToolArguments(call.argumentsJSON)
         return "tool result: \(args.int("value") ?? 0)"
     }
+}
+
+// Answers the summary after a short delay so a test can observe the compacting state.
+private actor SlowStubEngine: InferenceEngine {
+    private(set) var loadedModel: ModelDescriptor?
+    private(set) var generations = 0
+
+    func load(_ model: ModelDescriptor, progress: @Sendable @escaping (Double) -> Void) async throws {
+        loadedModel = model
+        progress(1)
+    }
+
+    func unload() async { loadedModel = nil }
+
+    func generate(_ request: GenerationRequest, model: ModelDescriptor) -> AsyncThrowingStream<GenerationEvent, Error> {
+        generations += 1
+        return .engine { continuation in
+            try await Task.sleep(for: .milliseconds(150))
+            continuation.yield(.token("Summary"))
+            continuation.yield(.finished(.stop))
+        }
+    }
+
+    func cancel(chatID: UUID) async {}
+    func cancelCurrent() async {}
 }

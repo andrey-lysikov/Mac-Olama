@@ -70,7 +70,10 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     }
 
     var quotaBlocked: Bool { activeModel.map { container.isQuotaExhausted($0) } ?? false }
-    private(set) var compacting = false
+    // The chat being compacted, not just a flag: the banner must keep working for
+    // other chats while this one is compacted in the background.
+    private(set) var compactingChatID: UUID?
+    var compacting: Bool { compactingChatID != nil }
     private(set) var compactionSuggestionChatID: UUID?
     private(set) var contextSuggestion: ChatSession.ContextAction?
 
@@ -416,6 +419,16 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     func evaluateContextSuggestion(chatID: UUID?) async {
         guard let chatID, !isGenerating else { return }
+        // While this chat is being compacted (here or in the panel) the history is
+        // not compacted yet, so the estimate still says "over the threshold" and the
+        // banner would reappear on every focus return. Hide it until the run ends.
+        let compactingElsewhere = await container.conversation.isCompacting(chatID: chatID)
+        if compactingChatID == chatID || compactingElsewhere {
+            guard chatID == selectedChatID else { return }
+            contextSuggestion = nil
+            compactionSuggestionChatID = nil
+            return
+        }
         let action = await container.session.contextAction(chatID: chatID, messageCount: messages.count, shownModel: activeModel)
         guard chatID == selectedChatID else { return }
         contextSuggestion = action
@@ -461,8 +474,8 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     func compact() { compact(sendAfter: false) }
 
     private func compact(sendAfter: Bool) {
-        guard let chatID = selectedChatID, !isGenerating, !compacting else { return }
-        compacting = true
+        guard let chatID = selectedChatID, !isGenerating, compactingChatID == nil else { return }
+        compactingChatID = chatID
         Task {
             var succeeded = false
             do {
@@ -473,7 +486,10 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
             } catch {
                 stream.errorMessage = ConversationService.describe(error)
             }
-            compacting = false
+            compactingChatID = nil
+            // Re-evaluate on the compacted history: the banner is gone if it fit,
+            // and stays (or appears) if the context is still over the threshold.
+            await evaluateContextSuggestion(chatID: chatID)
             if sendAfter, succeeded { sendNow() }
         }
     }

@@ -96,6 +96,11 @@ public actor ConversationService {
     // One run per chat owns the answer's task, its cancellation and its terminal event.
     private var runs: [UUID: GenerationRun] = [:]
     private var startingChats: Set<UUID> = []
+    // Compaction runs through this service from either surface (window or panel);
+    // both must see it so a compaction suggestion does not reappear mid-run.
+    private var compactingChats: Set<UUID> = []
+
+    public func isCompacting(chatID: UUID) -> Bool { compactingChats.contains(chatID) }
 
     public init(
         engineManager: EngineManager, store: any ChatStore, catalog: ModelCatalog,
@@ -163,6 +168,11 @@ public actor ConversationService {
 
     // Summarize the chat into its system prompt; the transcript keeps the full history for the reader.
     public func compact(chatID: UUID, modelID requestedModelID: String? = nil) async throws {
+        // A second compact while one is running would summarize a half-summarized
+        // history and lose context; the caller's UI already guards, this is the backstop.
+        guard !compactingChats.contains(chatID) else { return }
+        compactingChats.insert(chatID)
+        defer { compactingChats.remove(chatID) }
         guard let chat = try await store.chat(id: chatID) else { throw ConversationError.chatNotFound(chatID) }
         guard let modelID = requestedModelID ?? chat.modelID ?? activeModelID, let model = await catalog.model(id: modelID) else {
             throw ConversationError.noActiveModel
