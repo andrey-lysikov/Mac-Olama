@@ -9,12 +9,9 @@ import MLXNN
 import MLXVLM
 
 enum MTPDrafter {
-    private static let registration = Task {
-        await Qwen35TextMTPRegistration.register()
-        await Qwen35VLMMTPRegistration.register()
-        await Gemma4AssistantRegistration.register()
-    }
-
+    // Qwen35 MTP/VLM and Gemma4 Assistant drafters are linked automatically by
+    // MLXLLM/MLXVLM through MTPDrafterTypeRegistry's trampolines; no manual
+    // registration is needed since the registry includes them.
     static let folderName = "drafter"
 
     static func directory(forModel directory: URL) -> URL { directory.appending(path: folderName) }
@@ -26,7 +23,6 @@ enum MTPDrafter {
     // What counts as a drafter
 
     static func isDrafterType(_ modelType: String) async -> Bool {
-        await registration.value
         guard await MTPDrafterTypeRegistry.shared.contains(modelType) else { return false }
         let llm = await LLMModelFactory.shared.typeRegistry.contains(modelType)
         let vlm = await VLMModelFactory.shared.typeRegistry.contains(modelType)
@@ -74,7 +70,6 @@ enum MTPDrafter {
             return nil
         }
         let (config, sees) = aligned(own, withTargetAt: target)
-        await registration.value
         do {
             let base = try JSONDecoder.json5().decode(BaseConfiguration.self, from: config)
             let model = try await MTPDrafterTypeRegistry.shared.createModel(configuration: config, modelType: base.modelType)

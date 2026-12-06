@@ -28,9 +28,11 @@ public struct AppPaths: Sendable {
     public var logs: URL { root.appendingPathComponent("logs", isDirectory: true) }
     public var icons: URL { root.appendingPathComponent("icons", isDirectory: true) }
     public var coding: URL { root.appendingPathComponent("coding", isDirectory: true) }
+    // User-installed skills: one directory per skill with a SKILL.md inside.
+    public var skills: URL { root.appendingPathComponent("skills", isDirectory: true) }
 
     public func createAll() throws {
-        for dir in [root, models, downloads, database, attachments, logs, icons, coding] {
+        for dir in [root, models, downloads, database, attachments, logs, icons, coding, skills] {
             try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         }
     }

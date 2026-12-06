@@ -351,6 +351,16 @@
         }
       }
     },
+    "Add from an https URL to a SKILL.md" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить по https-ссылке на SKILL.md"
+          }
+        }
+      }
+    },
     "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically." : {
       "localizations" : {
         "ru" : {
@@ -507,6 +517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Разрешить"
+          }
+        }
+      }
+    },
+    "Allow a remote skill?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить удалённый навык?"
           }
         }
       }
@@ -1323,6 +1343,16 @@
         }
       }
     },
+    "Choose File…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать файл…"
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "ru" : {
@@ -1801,6 +1831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось связаться с GitHub для проверки обновлений."
+          }
+        }
+      }
+    },
+    "Could not save the skill: " : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить навык: "
           }
         }
       }
@@ -2804,6 +2844,9 @@
           }
         }
       }
+    },
+    "https://…/SKILL.md" : {
+      "shouldTranslate" : false
     },
     "https://example.com, …" : {
       "shouldTranslate" : false
@@ -3813,12 +3856,32 @@
         }
       }
     },
+    "No readable SKILL.md at %@" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не найден читаемый SKILL.md: %@"
+          }
+        }
+      }
+    },
     "No recorded revision: download the model again to compare" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ревизия не записана: скачайте модель заново, чтобы сравнивать"
+          }
+        }
+      }
+    },
+    "No skills installed yet" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нет установленных навыков"
           }
         }
       }
@@ -4099,6 +4162,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Необязательно"
+          }
+        }
+      }
+    },
+    "Or pick a local SKILL.md / skill folder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Или выберите локальный SKILL.md / папку навыка"
           }
         }
       }
@@ -5083,6 +5156,16 @@
         }
       }
     },
+    "Save & Allow" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить и разрешить"
+          }
+        }
+      }
+    },
     "Save Token" : {
       "localizations" : {
         "ru" : {
@@ -5389,6 +5472,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вы вошли"
+          }
+        }
+      }
+    },
+    "Skills" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навыки"
           }
         }
       }
@@ -6145,6 +6238,16 @@
         }
       }
     },
+    "The skill is text instructions for this chat only. It grants no file, command or network permissions." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навык — это текстовые инструкции только для текущего чата. Он не даёт прав на файлы, команды или сеть."
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "ru" : {
@@ -6431,6 +6534,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повторить"
+          }
+        }
+      }
+    },
+    "Try again, or use Allow to use it for this chat only." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попробуйте ещё раз или нажмите «Разрешить», чтобы использовать навык только в этом чате."
           }
         }
       }

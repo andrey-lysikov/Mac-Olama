@@ -37,6 +37,8 @@ struct SpotlightComposer: NSViewRepresentable {
         field.font = .systemFont(ofSize: fontSize)
         field.drawsBackground = false
         field.isRichText = false
+        // Programmatic NSTextView does not always get undo wired up; make Cmd+Z work.
+        field.allowsUndo = true
         field.isAutomaticQuoteSubstitutionEnabled = false
         field.isAutomaticDashSubstitutionEnabled = false
         field.isAutomaticTextReplacementEnabled = false
@@ -68,7 +70,14 @@ struct SpotlightComposer: NSViewRepresentable {
         guard let field = scroll.documentView as? SpotlightComposerTextView else { return }
         context.coordinator.parent = self
         if field.string != text {
-            field.string = text
+            // External change (voice input, draft restore, clear after send). Assigning
+            // `string` directly would drop the undo stack; go through the undo-aware
+            // edit path instead, and keep the caret at the end.
+            let range = NSRange(location: 0, length: (field.string as NSString).length)
+            if field.shouldChangeText(in: range, replacementString: text) {
+                field.textStorage?.replaceCharacters(in: range, with: text)
+                field.didChangeText()
+            }
             field.setSelectedRange(NSRange(location: (text as NSString).length, length: 0))
         }
         field.font = .systemFont(ofSize: fontSize)

@@ -10,6 +10,9 @@ struct SettingsSectionView: View {
     @State private var recording = false
     @State private var chatsDraft = GlobalHotkey.Combination(keyCode: 0, modifiers: 0)
     @State private var chatsRecording = false
+    @State private var installedSkills: [InstalledSkill] = []
+    @State private var skillURL = ""
+    @State private var skillError: String?
 
     private static let shortcutControlHeight: CGFloat = 28
     private static let headerInset: CGFloat = 4
@@ -28,6 +31,7 @@ struct SettingsSectionView: View {
                 group(String(localized: "General Settings")) { preferences }
                 group(String(localized: "Quick panel")) { quickPanel }
                 pluginGroups
+                group(String(localized: "Skills")) { skills }
                 group(String(localized: "API Access")) { apiAccess }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
@@ -36,6 +40,7 @@ struct SettingsSectionView: View {
         .scrollContentBackground(.hidden)
         .scrollEdgeEffectHidden(true, for: .top)  // no band under the toolbar, as in the chat
         .onAppear(perform: loadDraft)
+        .onAppear { Task { installedSkills = await container.skills.installed() } }
         // Restore the live shortcut after recording.
         .onChange(of: recording) { _, listening in if !listening { container.restoreHotkey() } }
         .onChange(of: chatsRecording) { _, listening in if !listening { container.restoreHotkey() } }
@@ -272,6 +277,79 @@ struct SettingsSectionView: View {
     }
 
     private var apiAccess: some View { api }
+
+    // Skills: user-managed SKILL.md packs. The model finds them with search_skills;
+    // a skill is text guidance, never new permissions or executable code.
+    private var skills: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(installedSkills) { skill in
+                row(skill.displayName, help: skill.description.isEmpty ? skill.id : skill.description) {
+                    Button(role: .destructive) {
+                        Task {
+                            await container.skills.remove(id: skill.id)
+                            installedSkills = await container.skills.installed()
+                        }
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .buttonStyle(.glass)
+                }
+            }
+            if installedSkills.isEmpty {
+                Text(String(localized: "No skills installed yet")).font(.callout).foregroundStyle(.secondary)
+            }
+            Divider()
+            row(String(localized: "Add from an https URL to a SKILL.md"), indented: false) {
+                HStack(spacing: 8) {
+                    TextField("https://…/SKILL.md", text: $skillURL)
+                        .textFieldStyle(.roundedBorder).frame(width: 240)
+                    Button(String(localized: "Add")) { addSkillFromURL() }
+                        .buttonStyle(.glass)
+                        .disabled(!skillURL.hasPrefix("https://"))
+                }
+            }
+            row(String(localized: "Or pick a local SKILL.md / skill folder")) {
+                Button(String(localized: "Choose File…"), action: addSkillFromFile)
+                    .buttonStyle(.glass)
+            }
+            if let skillError {
+                Text(skillError).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func addSkillFromURL() {
+        guard let url = URL(string: skillURL), url.scheme == "https" else { return }
+        skillError = nil
+        Task {
+            do {
+                _ = try await container.skills.installRemote(url: url)
+                installedSkills = await container.skills.installed()
+                skillURL = ""
+            } catch {
+                skillError = String(describing: error)
+            }
+        }
+    }
+
+    private func addSkillFromFile() {
+        NSApp.activate()
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = true
+        panel.allowsMultipleSelection = false
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            Task { @MainActor in
+                do {
+                    _ = try await container.skills.installFile(at: url)
+                    installedSkills = await container.skills.installed()
+                } catch {
+                    skillError = String(describing: error)
+                }
+            }
+        }
+    }
 
     private var unloading: some View {
         row(String(localized: "After idling"), help: container.engineState.modelID) {

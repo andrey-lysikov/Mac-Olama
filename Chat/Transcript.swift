@@ -94,6 +94,9 @@ struct LiveToolSteps: View {
 
 struct ToolApprovalCard: View {
     let request: ToolApprovalRequest
+    @Environment(AppContainer.self) private var container
+    @State private var savingSkill = false
+    @State private var skillSaveError: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -117,16 +120,54 @@ struct ToolApprovalCard: View {
                 Button(String(localized: "Allow")) { NotificationService.shared.resolveApproval(id: request.id, allowed: true) }
                     .buttonStyle(.glass)
                     .accessibilityIdentifier("approval.allow")
+                if request.category == .remoteSkill {
+                    // Keep the skill in the user's library, so it shows up in Settings
+                    // and is searchable in every chat, not just this one.
+                    Button(String(localized: "Save & Allow")) { saveSkillAndAllow() }
+                        .buttonStyle(.glass)
+                        .disabled(savingSkill)
+                        .accessibilityIdentifier("approval.saveSkill")
+                }
                 Button(String(localized: "Deny"), role: .destructive) {
                     NotificationService.shared.resolveApproval(id: request.id, allowed: false)
                 }
                 .buttonStyle(.glass)
                 .accessibilityIdentifier("approval.deny")
             }
+            if let skillSaveError {
+                Text(skillSaveError).font(.caption).foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func saveSkillAndAllow() {
+        guard !savingSkill else { return }
+        let skillURL = request.detail.components(separatedBy: .newlines).first ?? ""
+        guard let url = URL(string: skillURL) else { return }
+        savingSkill = true
+        skillSaveError = nil
+        Task {
+            // Retry once: a flaky network must not produce a half-saved skill that the
+            // model then trusts. Only a fully installed skill is allowed to proceed.
+            var lastError: String?
+            for attempt in 0..<2 {
+                do {
+                    _ = try await container.skills.installRemote(url: url)
+                    NotificationService.shared.resolveApproval(id: request.id, allowed: true)
+                    savingSkill = false
+                    return
+                } catch {
+                    lastError = String(describing: error)
+                    if attempt == 0 { try? await Task.sleep(for: .milliseconds(800)) }
+                }
+            }
+            savingSkill = false
+            skillSaveError = String(localized: "Could not save the skill: ") + (lastError ?? "") + " " + String(localized: "Try again, or use Allow to use it for this chat only.")
+        }
     }
 }
 

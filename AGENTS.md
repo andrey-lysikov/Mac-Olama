@@ -50,6 +50,15 @@ Guidance for coding agents working on **Mac-Olama** — a macOS app for local (M
 ### Tool approvals
 - `NotificationService` (in `System/Updates.swift`, despite the filename) implements `ToolConfirmation`. Tools call `confirm(...)`/`confirmDiff(...)`; the request is stored in `approvalRequests` and resolved from the chat UI or a system notification (`resolveApproval(id:allowed:)`).
 
+### Skills (SKILL.md packs)
+- `Models-plugins/Skills.swift`: `SkillStore` (actor) + `SkillToolProvider` with `search_skills`, `read_installed_skill`, `request_skill`. Registered **unconditionally** in `updateTools()` (read-only instructions).
+- Design rule (maintainer's explicit concern): **lazy, context-cheap**. No skill catalog in the system prompt; search returns ≤5 short matches; the full text is read once on demand, capped at 20k chars. Do not add "all skills" listings to prompts.
+- Sources: user folder `AppPaths.skills` (Application Support/Mac-Olama/skills, one dir per skill), project skills (`list_skills`/`read_skill` in Coding.swift are separate and project-scoped), remote https-only via `request_skill` → `ToolConfirmation` approval → per-chat in-memory allowlist (`chatRemote`, not persisted).
+- Remote install in Settings uses `installRemote(url:)` directly (the user explicitly adds it); in-chat `request_skill` always confirms first.
+- A skill never grants permissions and never executes scripts; supporting files limited to md/txt/json/csv on local installs. Text is wrapped with `ToolOutput.wrap` as untrusted content.
+- Settings → Skills section: list, add by https URL, add local file/folder, delete.
+- When adding a new file to `Models-plugins/`, also add it to the `membershipExceptions` list in `project.pbxproj` (synchronized folder) or it won't compile into the target.
+
 ### Cloud token usage stats
 - `System/CloudSectionView.swift`, `tokenUsageCard`. It is intentionally **plain text — no `.glassCard`** (the glass "bubble" look was explicitly rejected).
 - Row order is smallest period → largest: 5-hour window, Today, This week, This month, **All time last**. The interval order comes from `CloudUsageInterval`'s `CaseIterable` declaration order in `Models/CloudProvider.swift`.

@@ -76,4 +76,69 @@ final class ToolAndMapTests: XCTestCase {
             XCTAssertEqual(error as? ConversationError, .unknownTool("unknown"))
         }
     }
+
+    func testSkillStoreInstallSearchReadAndRemove() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let store = SkillStore(directory: root)
+        let chatID = UUID()
+
+        // Nothing installed: an empty search, and a missing reference is a clean nil.
+        let empty = await store.search(query: "svg", chatID: chatID)
+        XCTAssertTrue(empty.isEmpty)
+        let missing = await store.read(reference: "local/none", chatID: chatID)
+        XCTAssertNil(missing)
+
+        // Install a local skill from a folder containing a SKILL.md.
+        let source = root.deletingLastPathComponent().appendingPathComponent("source-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: source) }
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        try """
+        ---
+        name: SVG Drawing
+        description: Draw vector illustrations as SVG markup
+        ---
+        Compose the picture with a viewBox and simple shapes.
+        """.write(to: source.appendingPathComponent("SKILL.md"), atomically: true, encoding: .utf8)
+        let installed = try await store.installFile(at: source)
+        XCTAssertEqual(installed.name, "SVG Drawing")
+        XCTAssertEqual(installed.id, "svg-drawing")
+
+        // Search matches by name/description, returns short references.
+        let found = await store.search(query: "vector", chatID: chatID)
+        XCTAssertEqual(found.map(\.reference), ["local/svg-drawing"])
+        let unrelated = await store.search(query: "calendar", chatID: chatID)
+        XCTAssertTrue(unrelated.isEmpty)
+
+        // Full text is capped and readable by reference; other chats share installed skills.
+        let text = await store.read(reference: "local/svg-drawing", chatID: chatID)
+        XCTAssertTrue(text?.contains("viewBox") == true)
+
+        // Removal drops it from search; path traversal is rejected.
+        await store.remove(id: "svg-drawing")
+        let afterRemoval = await store.search(query: "vector", chatID: chatID)
+        XCTAssertTrue(afterRemoval.isEmpty)
+        let traversal = await store.text(id: "../secrets")
+        XCTAssertNil(traversal)
+    }
+
+    func testSkillToolProviderRequiresApprovalForRemoteSkills() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        addTeardownBlock { try? FileManager.default.removeItem(at: root) }
+        let store = SkillStore(directory: root)
+        let provider = SkillToolProvider(store: store, confirmation: nil)
+
+        // No confirmation service at all: the request must be declined, not crash.
+        let chatID = UUID()
+        let declined = try await provider.execute(
+            ToolCall(id: "1", name: "request_skill", argumentsJSON: #"{"url":"https://example.com/skill/SKILL.md","reason":"test"}"#),
+            chatID: chatID)
+        XCTAssertTrue(declined.contains("declined"))
+
+        // Only https URLs are accepted.
+        let insecure = try await provider.execute(
+            ToolCall(id: "2", name: "request_skill", argumentsJSON: #"{"url":"http://example.com/SKILL.md","reason":"test"}"#),
+            chatID: chatID)
+        XCTAssertTrue(insecure.contains("https"))
+    }
 }

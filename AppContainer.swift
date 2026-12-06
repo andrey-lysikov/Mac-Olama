@@ -137,6 +137,7 @@ final class AppContainer {
     var hotkeyChanged: (() -> Void)?
     @ObservationIgnored lazy var codingSnapshots = CodingSnapshotStore(directory: paths.coding)
     @ObservationIgnored lazy var codingTasks = CodingTaskManager(directory: paths.coding)
+    @ObservationIgnored lazy var skills = SkillStore(directory: paths.skills)
     @ObservationIgnored lazy var codingProjects = CodingProjectStore(
         projects: settings.chatProjectPaths, states: settings.codingTaskStates, verification: settings.codingVerificationStatus,
         saveProjects: { [weak self] values in Task { @MainActor in self?.settings.chatProjectPaths = values } },

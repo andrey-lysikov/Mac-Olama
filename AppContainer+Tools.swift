@@ -110,6 +110,9 @@ extension AppContainer {
 
     func updateTools() {
         var providers: [any ToolProvider] = []
+        // Skills are always available to search: they are read-only instruction packs
+        // and remote ones still require an explicit approval in the chat.
+        providers.append(SkillToolProvider(store: skills, confirmation: NotificationService.shared))
         if settings.toolsEnabled {
             let provider: any SearchProvider = settings.searchProvider == "google" ? GoogleProvider() : DuckDuckGoProvider()
             var web = WebToolProvider.Configuration()
