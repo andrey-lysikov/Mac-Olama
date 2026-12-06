@@ -860,10 +860,19 @@ private struct ChatsSplitView: View {
                             if isAnswering {
                                 Button { viewModel.stop(chatID: chat.id) } label: {
                                     Label(String(localized: "Stop"), systemImage: "stop.fill")
+                                        .labelStyle(.titleAndIcon)
                                 }
                             }
+                            Button {
+                                ChatExport.run(chat: chat, container: container, window: WindowManager.shared.window(.chats))
+                            } label: {
+                                Label(String(localized: "Export"), systemImage: "square.and.arrow.up")
+                                    .labelStyle(.titleAndIcon)
+                            }
+                            Divider()
                             Button(role: .destructive) { viewModel.delete(chat) } label: {
                                 Label(String(localized: "Delete"), systemImage: "trash")
+                                    .labelStyle(.titleAndIcon)
                             }
                         }
                         // Rows run one under another; the only lines in the list are the ones between dates.
