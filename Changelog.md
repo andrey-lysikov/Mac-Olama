@@ -1,4 +1,11 @@
 # Changelog
+## 1.7
+
+- Skills: SKILL.md instruction packs the model can search and read; manage them in Settings
+- Remote skills are fetched over https only after your approval, with an option to save them locally
+- Export a chat from its context menu, with icons for Stop, Export and Delete
+- Undo (Cmd+Z) works in the message composer
+- Bug fixes
 ## 1.6
 
 - Chat list updates in place with smooth animations instead of rebuilding on every change
