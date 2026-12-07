@@ -763,7 +763,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
                 try process.start(
                     onOutput: { [weak self] chunk in
                         Task { @MainActor in
-                            guard let self, self.commandRun?.id == id, self.commandRun?.isRunning == true else { return }
+                            guard let self, self.commandRun?.id == id else { return }
                             let cleaned = self.commandSanitizer.append(chunk)
                             self.commandRun?.output = cleaned
                         }
