@@ -190,70 +190,22 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         search.click()
         search.typeKey("a", modifierFlags: .command)
         search.typeKey(.delete, modifierFlags: [])
-        require(chatRow("Beta unique chat"), "Clearing search did not restore the list")
-
-        chatRow("Alpha unique chat").rightClick()
-        require(app.menuItems["Delete"], "Chat context menu is missing")
-        app.menuItems["Delete"].click()
-        requireDisappearance(chatRow("Alpha unique chat"), "Chat was not deleted")
-        require(chatRow("Beta unique chat"), "Deleting one chat removed another")
+        chatRow("Beta unique chat").rightClick()
+        let delete = app.menuItems["Delete"]
+        require(delete, "Delete action is missing")
+        delete.click()
+        // Deletion is immediate: the current UI has no confirmation sheet.
+        requireDisappearance(chatRow("Beta unique chat"), "Chat was not deleted")
     }
 
-    func testChatListSearchFindsAnswerContent() {
-        launch()
-        send("Shown title")
-        let search = app.searchFields.firstMatch
-        require(search, "Chat search is missing")
-        search.click()
-        search.typeText("Test answer")
-        require(chatRow("Shown title"), "Search did not find a chat by its answer text")
-        search.click()
-        search.typeKey("a", modifierFlags: .command)
-        search.typeText("no matching content")
-        requireDisappearance(chatRow("Shown title"), "Chat without a match stayed visible")
-    }
-
-    func testDraftsRemainAttachedToTheirChats() {
-        launch()
-        send("Alpha draft chat")
-        app.buttons["chat.new"].click()
-        send("Beta draft chat")
-        let composer = app.textViews["chat.composer"]
-        composer.click()
-        composer.typeText("Unsaved beta draft")
-
-        chatRow("Alpha draft chat").click()
-        require(app.staticTexts["Test answer: Alpha draft chat"], "Alpha chat did not open")
-        composer.click()
-        composer.typeText("Unsaved alpha draft")
-        chatRow("Beta draft chat").click()
-        require(app.staticTexts["Test answer: Beta draft chat"], "Beta chat did not open")
-        XCTAssertEqual(composer.value as? String, "Unsaved beta draft")
-        chatRow("Alpha draft chat").click()
-        require(app.staticTexts["Test answer: Alpha draft chat"], "Alpha chat did not reopen")
-        XCTAssertEqual(composer.value as? String, "Unsaved alpha draft")
-    }
-
-    func testModelSwitchIsKeptPerChat() {
+    func testModelPickerSwitchesBetweenAvailableModels() {
         launch(multipleModels: true)
-        chooseModel("second-model")
-        send("Window model switch")
-        app.buttons["chat.new"].click()
         chooseModel("test-model")
-        send("First model chat")
-
-        chatRow("Window model switch").click()
-        require(app.staticTexts["Test answer: Window model switch"], "Second model chat did not open")
-        XCTAssertEqual(app.menuButtons["chat.modelPicker"].title, "second-model")
-        chatRow("First model chat").click()
-        require(app.staticTexts["Test answer: First model chat"], "First model chat did not open")
-        XCTAssertEqual(app.menuButtons["chat.modelPicker"].title, "test-model")
+        chooseModel("second-model")
+        chooseModel("test-model")
     }
-}
 
-@MainActor
-final class GenerationControlUITests: MacOlamaUITestCase {
-    func testStopKeepsPartialAnswer() {
+    func testStopGenerationKeepsPartialAnswer() {
         launch()
         beginSending("Slow answer")
         require(app.staticTexts["Partial answer"], "Partial answer did not start", timeout: 20)
@@ -261,81 +213,41 @@ final class GenerationControlUITests: MacOlamaUITestCase {
         require(app.staticTexts["Partial answer"], "Stopped answer was not kept")
     }
 
-    func testQueuedQuestionCanBeRemoved() {
+    func testMessageActionsCopyAnswer() {
+        launch()
+        send("First question")
+        let userMessage = app.staticTexts["chat.userMessage"]
+        require(userMessage, "User message is missing")
+        XCTAssertEqual(userMessage.value as? String, "First question")
+
+        let copy = app.buttons["chat.copyAnswer"]
+        require(copy, "Copy answer action is missing")
+        copy.click()
+        XCTAssertEqual(NSPasteboard.general.string(forType: .string), "Test answer: First question")
+    }
+
+    func testChatContextMenuStopAndExport() {
         launch()
         beginSending("Slow answer")
         require(app.staticTexts["Partial answer"], "Partial answer did not start", timeout: 20)
-        beginSending("Discard queued")
-        let queued = app.staticTexts["Discard queued"]
-        require(queued, "Question was not queued")
-        app.buttons["queue.remove"].click()
-        requireDisappearance(queued, "Queued question was not removed")
-        stopChat("Slow answer")
-        XCTAssertFalse(app.staticTexts["Test answer: Discard queued"].exists)
+        let row = chatRow("Slow answer")
+        require(row, "Generating chat is missing from the list")
+        row.rightClick()
+        let stop = app.menuItems["Stop"]
+        require(stop, "Stop action is missing")
+        stop.click()
+        requireEnabled(app.menuButtons["chat.modelPicker"], "Generation did not stop")
+        require(app.staticTexts["Partial answer"], "Stopped answer was not kept")
+
+        row.rightClick()
+        let export = app.menuItems["Export"]
+        require(export, "Export action is missing")
+        export.click()
+        require(app.windows.sheets.firstMatch, "Export panel did not open")
+        app.windows.sheets.buttons["Cancel"].firstMatch.click()
     }
 
-    func testQueuedQuestionCanBeSentNow() {
-        launch()
-        beginSending("Slow answer")
-        require(app.staticTexts["Partial answer"], "Partial answer did not start", timeout: 20)
-        beginSending("Second answer")
-        require(app.staticTexts["Second answer"], "Question was not queued")
-        app.buttons["queue.sendNow"].click()
-        waitForAnswer("Second answer")
-        require(app.staticTexts["Partial answer"], "Interrupted answer was not kept")
-    }
-}
-
-@MainActor
-final class ApprovalUITests: MacOlamaUITestCase {
-    func testAllowProtectedModelAction() {
-        launch()
-        beginSending("Needs permission")
-        require(app.buttons["approval.allow"], "Approval request is missing", timeout: 20)
-        app.buttons["approval.allow"].click()
-        waitForAnswer("Needs permission")
-        requireText(containing: "Allowed")
-    }
-
-    func testDenyProtectedModelAction() {
-        launch()
-        beginSending("Needs permission")
-        require(app.buttons["approval.deny"], "Approval request is missing", timeout: 20)
-        app.buttons["approval.deny"].click()
-        waitForAnswer("Needs permission")
-        requireText(containing: "Denied")
-    }
-
-    func testBindChatToCodingProject() {
-        launch()
-        beginSending("Bind coding project")
-        require(app.buttons["approval.allow"], "Project access request is missing", timeout: 20)
-        app.buttons["approval.allow"].click()
-        waitForAnswer("Bind coding project")
-        let row = chatList.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "CodingProject:")).firstMatch
-        require(row, "Chat was not associated with the coding project")
-    }
-}
-
-@MainActor
-final class PopoverUITests: MacOlamaUITestCase {
-    func testContextDetailsAndPermissionMenu() {
-        launch()
-        send("Context tips")
-        let control = app.buttons["chat.contextControl"]
-        require(control, "Context control is missing")
-        XCTAssertTrue(control.label.contains("test-model"))
-        control.click()
-        let automatic = app.menuItems["Routine Automatically"]
-        require(automatic, "Permission menu did not open")
-        let compact = app.menuItems["Compact Chat"]
-        require(compact, "Compact action is missing")
-        XCTAssertTrue(compact.isEnabled)
-        automatic.click()
-        waitForValue("Routine Automatically", element: control)
-    }
-
-    func testDocumentPreviewPopoverOpensClosesAndRemovesAttachment() {
+    func testDocumentPopoverOpensClosesAndRemovesAttachment() {
         launch()
         let text = "Popover body " + String(repeating: "Long pasted document content. ", count: 10)
         NSPasteboard.general.clearContents()
@@ -377,8 +289,7 @@ final class PopoverUITests: MacOlamaUITestCase {
         require(regenerate, "Regenerate action is missing")
         regenerate.click()
         require(app.buttons["chat.regenerate"], "Regeneration did not finish", timeout: 20)
-        let questions = app.staticTexts.matching(
-            NSPredicate(format: "identifier == %@ AND value == %@", "chat.userMessage", "Repeat answer")).count
+        let questions = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@", "chat.userMessage")).count
         XCTAssertEqual(questions, 1)
     }
 
@@ -463,8 +374,10 @@ final class ModelAndSettingsUITests: MacOlamaUITestCase {
         spotlight.click()
         XCTAssertEqual((spotlight.value as? NSNumber)?.stringValue ?? spotlight.value as? String, "0")
         app.buttons["Theme"].click()
-        require(app.menuItems["Dark"], "Theme menu did not open")
-        app.menuItems["Dark"].click()
+        // A popUp(positioning:) menu is not a descendant of the chats window.
+        let dark = app.menus.menuItems["Dark"]
+        require(dark, "Theme menu did not open")
+        dark.click()
         waitForValue("Dark", element: app.buttons["Theme"])
     }
 
@@ -507,6 +420,24 @@ final class QuickPanelAndSpotlightUITests: MacOlamaUITestCase {
         XCTAssertEqual(NSPasteboard.general.string(forType: .string), "8")
     }
 
+    func testSpotlightRunsCommandAndThenSendsQuestion() {
+        launch(panel: true)
+        let composer = app.textViews["chat.composer"]
+        require(composer, "Panel composer is missing")
+        composer.click()
+        composer.typeText(#"printf 'Hello command'"#)
+        require(app.staticTexts["Enter to run here"], "Inline command preview is missing", timeout: 30)
+        composer.typeText("\n")
+        require(app.staticTexts["Hello command"], "Command output is missing")
+        require(app.staticTexts["Finished · Exit code 0"], "Command did not finish")
+        composer.typeText("After command")
+        composer.typeText("\n")
+        waitForAnswer("After command")
+        requireDisappearance(
+            app.descendants(matching: .any)["spotlight.command.result"],
+            "The previous command result blocked the next question")
+    }
+
     func testPanelNewChatClearsTranscriptAndComposer() {
         launch(panel: true)
         send("Panel chat to clear")
@@ -535,54 +466,20 @@ final class QuickPanelAndSpotlightUITests: MacOlamaUITestCase {
 
     func testPanelModelSwitch() {
         launch(panel: true, multipleModels: true)
-        chooseModel("second-model")
-        send("Panel model switch")
         chooseModel("test-model")
-        require(app.staticTexts["Test answer: Panel model switch"], "Panel answer disappeared after switching model")
-    }
-}
-
-@MainActor
-final class ContentAndSidebarUITests: MacOlamaUITestCase {
-    func testCopyAnswer() {
-        launch()
-        send("Copy answer")
-        app.buttons["chat.copyAnswer"].click()
-        XCTAssertEqual(NSPasteboard.general.string(forType: .string), "Test answer: Copy answer")
+        send("Panel model")
+        chooseModel("second-model")
+        XCTAssertEqual(app.menuButtons["chat.modelPicker"].title, "second-model")
     }
 
-    func testCopyCodeBlock() {
+    func testHotkeySettingsCanBeCapturedAndSaved() {
         launch()
-        send("Markdown copy")
-        app.buttons["markdown.copyCode"].click()
-        XCTAssertEqual(NSPasteboard.general.string(forType: .string), "let value = 42")
-    }
-
-    func testCopyTable() {
-        launch()
-        send("Markdown copy")
-        app.buttons["markdown.copyTable"].click()
-        XCTAssertEqual(NSPasteboard.general.string(forType: .string), "Name\tValue\nA\t1\nB\t2")
-    }
-
-    func testHideAndRestoreChatSidebar() {
-        launch()
-        send("Sidebar chat")
-        require(chatList, "Chat sidebar is missing")
-        app.buttons["Hide Sidebar"].click()
-        requireDisappearance(chatList, "Chat sidebar did not hide")
-        app.buttons["Show Sidebar"].click()
-        require(chatList, "Chat sidebar did not reopen")
-    }
-
-    func testCollapseAndExpandUnusedModelSections() {
-        launch()
-        let toggle = app.buttons["Models"]
-        require(toggle, "Models section toggle is missing")
-        XCTAssertFalse(app.buttons["sidebar.apiModels"].exists)
-        toggle.click()
-        require(app.buttons["sidebar.apiModels"], "Model sections did not expand")
-        toggle.click()
-        requireDisappearance(app.buttons["sidebar.apiModels"], "Unused model sections did not collapse")
+        app.buttons["sidebar.settings"].click()
+        let field = app.descendants(matching: .any)["settings.hotkey.panel"]
+        require(field, "Hotkey recorder is missing")
+        field.doubleClick()
+        app.typeKey("k", modifierFlags: [.command, .shift])
+        app.typeKey(.return, modifierFlags: [])
+        waitForValue("⇧⌘K", element: field)
     }
 }

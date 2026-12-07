@@ -120,6 +120,7 @@ struct SettingsSectionView: View {
         VStack(alignment: .leading, spacing: 12) {
             row(String(localized: "Open the panel with"), help: String(localized: "Double-click the field, then press the keys")) {
                 ShortcutField(
+                    identifier: "settings.hotkey.panel", label: String(localized: "Open the panel with"),
                     combination: $draft, recording: $recording, applied: container.hotkey,
                     onCommit: { container.setHotkey($0) }, onCancel: { draft = container.hotkey }
                 )
@@ -128,6 +129,7 @@ struct SettingsSectionView: View {
             }
             row(String(localized: "Open the chats window with"), help: String(localized: "Double-click the field, then press the keys")) {
                 ShortcutField(
+                    identifier: "settings.hotkey.chats", label: String(localized: "Open the chats window with"),
                     combination: $chatsDraft, recording: $chatsRecording, applied: container.chatsHotkey,
                     onCommit: { container.setChatsHotkey($0) }, onCancel: { chatsDraft = container.chatsHotkey }
                 )
@@ -145,6 +147,12 @@ struct SettingsSectionView: View {
                 help: String(localized: "Complete an app name; Enter opens it, Tab accepts the completion"),
                 indented: true,
                 get: { container.settings.spotlightAppsEnabled }, set: { container.setSpotlightAppsEnabled($0) })
+                .disabled(!container.settings.spotlightModeEnabled)
+            switchRow(
+                String(localized: "Terminal commands"),
+                help: String(localized: "Run commands here or in Terminal; output stays in the panel"),
+                indented: true,
+                get: { container.settings.spotlightCommandsEnabled }, set: { container.setSpotlightCommandsEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
             switchRow(
                 Self.title(of: .calculator), help: String(localized: "Arithmetic appears as you type; Enter copies the result"),
@@ -701,6 +709,8 @@ private struct PopUpAnchorView: NSViewRepresentable {
 }
 
 private struct ShortcutField: NSViewRepresentable {
+    let identifier: String
+    let label: String
     @Binding var combination: GlobalHotkey.Combination
     @Binding var recording: Bool
     let applied: GlobalHotkey.Combination  // the shortcut that is live now
@@ -709,6 +719,9 @@ private struct ShortcutField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> Recorder {
         let view = Recorder()
+        view.setAccessibilityElement(true)
+        view.setAccessibilityIdentifier(identifier)
+        view.setAccessibilityLabel(label)
         view.onCapture = { captured in
             combination = captured
             recording = false
@@ -723,6 +736,7 @@ private struct ShortcutField: NSViewRepresentable {
         view.onCommit = onCommit
         view.onCancel = onCancel
         view.recording = recording
+        view.updateAccessibilityValue()
         view.needsDisplay = true
     }
 
@@ -739,6 +753,16 @@ private struct ShortcutField: NSViewRepresentable {
 
         override var acceptsFirstResponder: Bool { true }
         override var intrinsicContentSize: NSSize { NSSize(width: 110, height: 22) }
+
+        func updateAccessibilityValue() {
+            setAccessibilityValue(displayedText)
+        }
+
+        private var displayedText: String {
+            recording
+                ? String(localized: "Press the keys")
+                : (GlobalHotkey.describe(awaiting ? combination : applied) ?? String(localized: "not set"))
+        }
 
         override func mouseDown(with event: NSEvent) {
             guard event.clickCount == 2 else { return }
@@ -818,10 +842,7 @@ private struct ShortcutField: NSViewRepresentable {
                 shape.lineWidth = recording ? 2 : 1
                 shape.stroke()
             }
-            let shown = awaiting ? combination : applied
-            let text =
-                recording
-                ? String(localized: "Press the keys") : (GlobalHotkey.describe(shown) ?? String(localized: "not set"))
+            let text = displayedText
             let attributes: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: NSFont.systemFontSize),
                 .foregroundColor: highlighted ? NSColor.controlAccentColor : NSColor.labelColor,

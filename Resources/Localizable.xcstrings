@@ -7059,6 +7059,126 @@
           }
         }
       }
+    },
+    "Allow Mac-Olama to control Terminal in Privacy & Security → Automation, then try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешите Mac-Olama управлять Terminal в разделе «Конфиденциальность и безопасность» → «Автоматизация», затем повторите."
+          }
+        }
+      }
+    },
+    "Terminal could not run the command: %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal не смог выполнить команду: %@"
+          }
+        }
+      }
+    },
+    "Terminal commands": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Терминальные команды"
+          }
+        }
+      }
+    },
+    "Run commands here or in Terminal; output stays in the panel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполнять команды в панели или Terminal; вывод остаётся в панели"
+          }
+        }
+      }
+    },
+    "Opening Terminal…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открываем Terminal…"
+          }
+        }
+      }
+    },
+    "Enter to run in Terminal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter — выполнить в Terminal"
+          }
+        }
+      }
+    },
+    "Enter to run here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter — выполнить в панели"
+          }
+        }
+      }
+    },
+    "Stop command": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Остановить команду"
+          }
+        }
+      }
+    },
+    "Dismiss command result": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть результат команды"
+          }
+        }
+      }
+    },
+    "Running · Enter sends a line to stdin": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выполняется · Enter отправляет строку в stdin"
+          }
+        }
+      }
+    },
+    "Finished · Exit code %d": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершено · Код выхода: %d"
+          }
+        }
+      }
+    },
+    "No output": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет вывода"
+          }
+        }
+      }
     }
   },
   "version": "1.3"

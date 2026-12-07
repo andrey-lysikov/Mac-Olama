@@ -856,6 +856,7 @@ private struct ChatsSplitView: View {
                         .listRowInsets(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
                         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
                         .accessibilityIdentifier("chat.row.\(chat.id.uuidString)")
+                        .focusEffectDisabled()
                         .contextMenu {
                             if isAnswering {
                                 Button { viewModel.stop(chatID: chat.id) } label: {

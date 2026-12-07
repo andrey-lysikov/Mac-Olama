@@ -186,7 +186,13 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         opening?.cancel()
         opening = nil
         panel.orderOut(nil)
+        viewModel.panelDidHide()
         removeFocusObserver()
+    }
+
+    func shutdown() {
+        opening?.cancel()
+        viewModel.shutdown()
     }
 
     private func chooseFiles() {
@@ -396,6 +402,10 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     var onSpotlightLaunch: (() -> Void)?
     var onSpotlightLaunchFailed: (() -> Void)?
     private(set) var spotlightApplication: SpotlightApplication?
+    private(set) var spotlightCommand: SpotlightCommandInvocation?
+    private(set) var commandRun: SpotlightCommandRun?
+    private var commandProcess: SpotlightCommandProcess?
+    private var commandSanitizer = SpotlightOutputSanitizer()
     private(set) var spotlightCompletion = ""
     private(set) var spotlightAmount: String?
     private(set) var spotlightResult: String?
@@ -443,15 +453,13 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         self.container = container
         self.stream = ConversationStreamCoordinator(container: container)
         stream.delegate = self
-        if container.settings.spotlightModeEnabled, container.settings.spotlightAppsEnabled {
-            container.spotlightApps.start()
-        }
         observeStore()
     }
 
     isolated deinit {
         storeTask?.cancel()
         spotlightTask?.cancel()
+        commandProcess?.terminate()
     }
 
     // ConversationStreamDelegate
@@ -475,11 +483,17 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     func panelDidAppear() {
         focusToken += 1
         if let chat { container.markChatReadIfVisible(chat.id) }
-        if container.settings.spotlightModeEnabled, container.settings.spotlightAppsEnabled {
-            container.spotlightApps.start()
-            container.spotlightApps.refresh()
+        if commandRun?.isRunning == false, commandRun?.completedWhileHidden == true {
+            commandRun?.completedWhileHidden = false
         }
+        container.spotlightIndexes.panelDidAppear()
         refreshSpotlight()
+    }
+
+    func panelDidHide() {
+        if commandRun?.isRunning == false, commandRun?.completedWhileHidden == false {
+            commandRun = nil
+        }
     }
 
     var input: String {
@@ -491,8 +505,10 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     }
 
     var hasSpotlightResult: Bool {
-        spotlightApplication != nil || spotlightResult != nil || spotlightIsLoading || spotlightFailure != nil
+        spotlightApplication != nil || spotlightCommand != nil || spotlightResult != nil || spotlightIsLoading || spotlightFailure != nil
     }
+
+    var commandIsRunning: Bool { commandRun?.isRunning == true }
 
     var showsSpotlightCopied: Bool { spotlightCopied }
 
@@ -501,6 +517,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         spotlightCopied = false
         spotlightFailure = nil
         spotlightApplication = nil
+        spotlightCommand = nil
         spotlightCompletion = ""
         spotlightAmount = nil
         spotlightResult = nil
@@ -508,8 +525,8 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         spotlightIsLoading = false
         spotlightIntent = nil
         let settings = container.settings
-        guard settings.spotlightModeEnabled, spotlightDismissedInput != input else { return }
-        guard let intent = SpotlightInterpreter.interpret(
+        guard settings.spotlightModeEnabled, spotlightDismissedInput != input, !commandIsRunning else { return }
+        let intent = SpotlightInterpreter.interpret(
             input,
             features: SpotlightInterpreter.Features(
                 applications: settings.spotlightAppsEnabled,
@@ -520,13 +537,24 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
                 actions: settings.spotlightActionsEnabled,
                 targetCurrency: settings.spotlightCurrency
             )
-        ) else { return }
-        spotlightIntent = intent
-        switch intent {
-        case .application(let query):
-            guard let match = container.spotlightApps.match(query) else { return }
+        )
+        // Natural launch phrases such as "open Safari" keep opening applications;
+        // an unmatched application name may instead be an executable or alias.
+        if case .application(let query) = intent, let match = container.spotlightApps.match(query) {
+            spotlightIntent = intent
             spotlightApplication = match.application
             spotlightCompletion = match.completion
+            return
+        }
+        if settings.spotlightCommandsEnabled, let match = container.spotlightCommands.match(input) {
+            spotlightCommand = match
+            return
+        }
+        guard let intent else { return }
+        spotlightIntent = intent
+        switch intent {
+        case .application:
+            return
         case .calculation(let expression, let value):
             spotlightAmount = expression
             spotlightResult = value
@@ -627,6 +655,10 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     func performSpotlight() -> Bool {
         let settings = container.settings
         guard settings.spotlightModeEnabled else { return false }
+        if let spotlightCommand {
+            runSpotlightCommand(spotlightCommand)
+            return true
+        }
         if let spotlightApplication {
             guard settings.spotlightAppsEnabled else { refreshSpotlight(); return false }
             guard !spotlightIsLaunching else { return true }  // Enter twice must not launch twice
@@ -689,6 +721,80 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         NSPasteboard.general.setString(value, forType: .string)
         spotlightCopied = true
         return true
+    }
+
+    private func runSpotlightCommand(_ invocation: SpotlightCommandInvocation) {
+        guard !spotlightIsLaunching else { return }
+        switch invocation.mode {
+        case .terminal:
+            spotlightIsLaunching = true
+            Task {
+                do {
+                    try await SpotlightTerminalLauncher.launch(invocation.input)
+                    spotlightIsLaunching = false
+                    commandRun = nil
+                    spotlightDismissedInput = nil
+                    input = ""
+                    onSpotlightLaunch?()
+                } catch {
+                    spotlightIsLaunching = false
+                    spotlightFailure = error.localizedDescription
+                }
+            }
+        case .inline:
+            let binary = invocation.requiresShell ? URL(fileURLWithPath: "/bin/zsh") : invocation.command.url
+            guard let binary else { return }
+            let arguments = invocation.requiresShell ? ["-lic", invocation.input] : invocation.arguments
+            var environment = ProcessInfo.processInfo.environment
+            if !container.spotlightCommands.searchPath.isEmpty {
+                environment["PATH"] = container.spotlightCommands.searchPath
+            }
+            let process = SpotlightCommandProcess(
+                binary: binary, arguments: arguments, environment: environment,
+                directory: FileManager.default.homeDirectoryForCurrentUser)
+            let id = UUID()
+            commandSanitizer = SpotlightOutputSanitizer()
+            commandRun = SpotlightCommandRun(id: id, command: invocation.input)
+            commandProcess = process
+            spotlightCommand = nil
+            spotlightDismissedInput = nil
+            input = ""
+            do {
+                try process.start(
+                    onOutput: { [weak self] chunk in
+                        Task { @MainActor in
+                            guard let self, self.commandRun?.id == id, self.commandRun?.isRunning == true else { return }
+                            let cleaned = self.commandSanitizer.append(chunk)
+                            self.commandRun?.output = cleaned
+                        }
+                    },
+                    onFinish: { [weak self] status in
+                        Task { @MainActor in
+                            guard let self, self.commandRun?.id == id else { return }
+                            let completedWhileHidden = !self.container.panelIsVisible()
+                            self.commandRun?.status = .finished(status)
+                            self.commandRun?.completedWhileHidden = completedWhileHidden
+                            self.commandProcess = nil
+                        }
+                    })
+            } catch {
+                commandRun?.status = .failed(error.localizedDescription)
+                commandProcess = nil
+            }
+        }
+    }
+
+    func stopSpotlightCommand() {
+        commandProcess?.terminate()
+    }
+
+    func dismissSpotlightCommand() {
+        guard !commandIsRunning else { return }
+        commandRun = nil
+    }
+
+    func shutdown() {
+        commandProcess?.terminate()
     }
 
     // The intent of the current input, kept for performSpotlight.
@@ -870,6 +976,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     func clear() {
         spotlightDismissedInput = nil
+        if !commandIsRunning { commandRun = nil }
         stream.reset()
         refreshSpotlight()
         Task {
@@ -924,6 +1031,16 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
     }
 
     func send() {
+        if commandIsRunning {
+            let line = input
+            input = ""
+            commandProcess?.send(line + "\n")
+            return
+        }
+        if commandRun != nil, input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            dismissSpotlightCommand()
+            return
+        }
         // Local actions do not need a selected or downloaded model. While rates
         // load or an action has failed, Enter must not send its input to a model.
         if hasSpotlightResult { _ = performSpotlight(); return }
@@ -942,6 +1059,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     private func sendNow() {
         guard !quotaBlocked, !compacting, container.activeModel != nil else { return }
+        commandRun = nil
         stream.send(chatID: chat?.id)
         spotlightDismissedInput = nil
         refreshSpotlight()

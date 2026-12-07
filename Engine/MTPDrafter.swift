@@ -9,9 +9,7 @@ import MLXNN
 import MLXVLM
 
 enum MTPDrafter {
-    // Qwen35 MTP/VLM and Gemma4 Assistant drafters are linked automatically by
-    // MLXLLM/MLXVLM through MTPDrafterTypeRegistry's trampolines; no manual
-    // registration is needed since the registry includes them.
+    
     static let folderName = "drafter"
 
     static func directory(forModel directory: URL) -> URL { directory.appending(path: folderName) }

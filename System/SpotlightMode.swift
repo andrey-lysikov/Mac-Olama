@@ -548,13 +548,6 @@ struct SpotlightInterpreter {
 final class SpotlightApplicationIndex {
     private(set) var applications: [SpotlightApplication] = []
     private var refreshTask: Task<Void, Never>?
-    private var started = false
-
-    func start() {
-        guard !started else { return }
-        started = true
-        refresh()
-    }
 
     func refresh() {
         refreshTask?.cancel()

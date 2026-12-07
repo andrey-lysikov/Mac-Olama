@@ -83,6 +83,7 @@ public enum SettingsKey: String, CaseIterable, Sendable {
     case appearance = "appearance"  // String: "system" (default), "light" or "dark"
     case spotlightModeEnabled = "spotlightModeEnabled"  // Bool: local actions in the quick panel
     case spotlightAppsEnabled = "spotlightAppsEnabled"  // Bool: app names and launch commands
+    case spotlightCommandsEnabled = "spotlightCommandsEnabled"  // Bool: shell commands in the panel or Terminal
     case spotlightCalculatorEnabled = "spotlightCalculatorEnabled"  // Bool: local arithmetic
     case spotlightCurrencyEnabled = "spotlightCurrencyEnabled"  // Bool: local currency conversion
     case spotlightCurrency = "spotlightCurrency"  // String: default conversion target, RUB
@@ -182,6 +183,7 @@ public enum SettingsDefaults {
             SettingsKey.appearance.rawValue: "system",
             SettingsKey.spotlightModeEnabled.rawValue: false,
             SettingsKey.spotlightAppsEnabled.rawValue: true,
+            SettingsKey.spotlightCommandsEnabled.rawValue: true,
             SettingsKey.spotlightCalculatorEnabled.rawValue: true,
             SettingsKey.spotlightCurrencyEnabled.rawValue: true,
             SettingsKey.spotlightCurrency.rawValue: "RUB",

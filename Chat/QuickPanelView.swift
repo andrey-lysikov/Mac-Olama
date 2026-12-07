@@ -51,6 +51,10 @@ struct QuickPanelView: View {
                         .padding(.horizontal, 16).padding(.top, 10)
                 }
                 if !viewModel.pendingImages.isEmpty || !viewModel.pendingDocuments.isEmpty { attachmentsRow }
+                if let run = viewModel.commandRun {
+                    SpotlightCommandRunView(run: run, viewModel: viewModel)
+                        .padding(.horizontal, 16).padding(.top, 8)
+                }
                 if viewModel.hasSpotlightResult {
                     SpotlightResultView(viewModel: viewModel)
                         .padding(.horizontal, 16).padding(.top, 8)
@@ -94,10 +98,12 @@ struct QuickPanelView: View {
         // A result disappears as soon as its feature or the whole mode is switched off.
         .onChange(of: container.settings.spotlightModeEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightAppsEnabled) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.settings.spotlightCommandsEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightCalculatorEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightCurrencyEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightCurrency) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.spotlightApps.applications) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.spotlightCommands.commands) { _, _ in viewModel.refreshSpotlight() }
         .focusOnNewAttachment(count: viewModel.pendingImages.count + viewModel.pendingDocuments.count) {
             onMakeKey()
             inputFocused = true
@@ -142,7 +148,7 @@ struct QuickPanelView: View {
                 text: $viewModel.input,
                 completion: viewModel.spotlightCompletion,
                 fontSize: container.settings.chatFontSize + 2,
-                isEnabled: !viewModel.quotaBlocked || viewModel.hasSpotlightResult,
+                isEnabled: !viewModel.quotaBlocked || viewModel.hasSpotlightResult || viewModel.commandIsRunning,
                 focusToken: viewModel.focusToken,
                 onSubmit: viewModel.send,
                 onAcceptCompletion: viewModel.acceptSpotlightCompletion,
@@ -262,7 +268,23 @@ private struct SpotlightResultView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if let app = viewModel.spotlightApplication {
+            if let command = viewModel.spotlightCommand {
+                Image(systemName: command.mode == .terminal ? "terminal" : "return")
+                    .font(.system(size: 22)).foregroundStyle(.secondary)
+                    .frame(width: 32, height: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(command.input).font(.system(size: 15, weight: .medium, design: .monospaced)).lineLimit(1)
+                    if viewModel.spotlightIsLaunching {
+                        Text(String(localized: "Opening Terminal…"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        Text(command.mode == .terminal
+                            ? String(localized: "Enter to run in Terminal")
+                            : String(localized: "Enter to run here"))
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            } else if let app = viewModel.spotlightApplication {
                 Image(nsImage: app.icon)
                     .resizable().frame(width: 32, height: 32)
                 VStack(alignment: .leading, spacing: 2) {
@@ -306,7 +328,7 @@ private struct SpotlightResultView: View {
                 .foregroundStyle(viewModel.showsSpotlightCopied ? Color.green : Color.secondary)
                 .help(String(localized: "Copy result"))
             }
-            if viewModel.spotlightApplication != nil || viewModel.spotlightIsLoading || viewModel.spotlightFailure != nil {
+            if viewModel.spotlightCommand != nil || viewModel.spotlightApplication != nil || viewModel.spotlightIsLoading || viewModel.spotlightFailure != nil {
                 Spacer(minLength: 0)
             }
             if viewModel.showsSpotlightCopied {
@@ -321,6 +343,82 @@ private struct SpotlightResultView: View {
         .onTapGesture {
             if viewModel.spotlightResult != nil { _ = viewModel.performSpotlight() }
         }
+    }
+}
+
+// SpotlightCommandRunView
+
+private struct SpotlightCommandRunView: View {
+    let run: SpotlightCommandRun
+    @Bindable var viewModel: QuickPanelViewModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "terminal").foregroundStyle(.secondary)
+                Text(run.command)
+                    .font(.system(size: 13, weight: .medium, design: .monospaced))
+                    .lineLimit(1)
+                    .textSelection(.enabled)
+                Spacer(minLength: 8)
+                if run.isRunning {
+                    WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
+                    Button(action: viewModel.stopSpotlightCommand) {
+                        Image(systemName: "stop.fill")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help(String(localized: "Stop command"))
+                    .accessibilityIdentifier("spotlight.command.stop")
+                } else {
+                    Button(action: viewModel.dismissSpotlightCommand) {
+                        Image(systemName: "xmark")
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help(String(localized: "Dismiss command result"))
+                    .accessibilityIdentifier("spotlight.command.dismiss")
+                }
+            }
+            Group {
+                if run.isRunning {
+                    Text(String(localized: "Running · Enter sends a line to stdin"))
+                        .foregroundStyle(.secondary)
+                } else {
+                    switch run.status {
+                    case .finished(let status):
+                        Text(String(localized: "Finished · Exit code \(status)"))
+                    case .failed(let error):
+                        Text(error)
+                    case .running:
+                        EmptyView()
+                    }
+                }
+            }
+            .font(.caption)
+            if !run.output.isEmpty || !run.isRunning {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        Text(run.output.isEmpty ? String(localized: "No output") : run.output)
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundStyle(run.output.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
+                            .padding(8)
+                            .id("command-output")
+                    }
+                    .frame(maxHeight: 220)
+                    .background(.black.opacity(0.08), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .onChange(of: run.output, initial: true) { _, _ in
+                        proxy.scrollTo("command-output", anchor: .bottom)
+                    }
+                }
+            }
+        }
+        .padding(12)
+        .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityIdentifier("spotlight.command.result")
     }
 }
 

@@ -96,6 +96,31 @@ final class ConversationServiceTests: XCTestCase {
         XCTAssertTrue(secondRequest.messages.contains { $0.role == .tool && $0.content == "tool result: 42" })
     }
 
+    func testSendOmitsUnansweredToolCallsFromInterruptedRound() async throws {
+        let answeredCall = ToolCall(id: "call-answered", name: "test_tool", argumentsJSON: #"{"value":42}"#)
+        let unansweredCall = ToolCall(id: "run_shell:116", name: "run_shell", argumentsJSON: #"{"command":"sleep 30"}"#)
+        let fixture = try await makeFixture()
+        let chat = try await fixture.service.newChat(origin: .window)
+        try await fixture.store.insert(Message(chatID: chat.id, role: .user, text: "Use tools"))
+        try await fixture.store.insert(Message(
+            chatID: chat.id, role: .assistant, text: "", toolCalls: [answeredCall, unansweredCall]))
+        try await fixture.store.insert(Message(
+            chatID: chat.id, role: .tool, text: "tool result: 42", toolCallID: answeredCall.id))
+        try await fixture.store.insert(Message(
+            chatID: chat.id, role: .tool, text: "orphan result", toolCallID: "call-orphan"))
+
+        let stream = try await fixture.service.send(chatID: chat.id, text: "Continue")
+        for await _ in stream {}
+
+        let firstRequest = await fixture.engine.requests.first
+        let request = try XCTUnwrap(firstRequest)
+        let callingMessage = try XCTUnwrap(request.messages.first { !$0.toolCalls.isEmpty })
+        XCTAssertEqual(callingMessage.toolCalls, [answeredCall])
+        XCTAssertTrue(request.messages.contains { $0.role == .tool && $0.toolCallID == answeredCall.id })
+        XCTAssertFalse(request.messages.contains { $0.toolCalls.contains(unansweredCall) })
+        XCTAssertFalse(request.messages.contains { $0.toolCallID == "call-orphan" })
+    }
+
     func testDocumentsAreStoredAndIncludedInModelContext() async throws {
         let fixture = try await makeFixture(responses: [[.token("Read"), .finished(.stop)]])
         let chat = try await fixture.service.newChat(origin: .window)

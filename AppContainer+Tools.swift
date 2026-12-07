@@ -1,6 +1,7 @@
 //  Copyright © AndreyLysikov
 //  SPDX-License-Identifier: Apache-2.0
 
+import AVFoundation
 import Foundation
 
 // Tool providers, hotkey and voice input settings.
@@ -29,17 +30,49 @@ extension AppContainer {
 
     func setToolEnabled(_ tool: ExtraTool, _ enabled: Bool) {
         toggle(tool.rawValue, in: \.extraTools, on: enabled)
-        // Request permission while in settings.
-        if enabled {
-            switch tool {
-            case .location: LocationService.shared.requestPermission()
-            case .calendar: CalendarAccess.request()
-            case .contacts: ContactsAccess.request()
-            case .screen: ScreenAccess.request()
-            default: break
-            }
-        }
+        if enabled { requestPermissions(for: tool) }
         updateTools()
+    }
+
+    func requestEnabledPermissions() {
+        guard !CommandLine.arguments.contains("--ui-testing") else { return }
+        for tool in ExtraTool.allCases where isToolEnabled(tool) {
+            requestPermissions(for: tool)
+        }
+        requestSpotlightPermissions()
+        if settings.voiceInputEnabled { requestVoicePermissions() }
+        Task { await NotificationService.shared.authorize() }
+    }
+
+    private func requestPermissions(for tool: ExtraTool) {
+        switch tool {
+        case .location: LocationService.shared.requestPermission()
+        case .calendar: CalendarAccess.request()
+        case .contacts: ContactsAccess.request()
+        case .screen: ScreenAccess.request()
+        case .browser: requestAutomation(bundleIdentifier: "com.apple.Safari")
+        case .notes: requestAutomation(bundleIdentifier: "com.apple.Notes")
+        case .mail: requestAutomation(bundleIdentifier: "com.apple.mail")
+        case .music: requestAutomation(bundleIdentifier: "com.apple.Music")
+        case .macControl: requestAutomation(bundleIdentifier: "com.apple.systemevents")
+        default: break
+        }
+    }
+
+    private func requestSpotlightPermissions() {
+        guard settings.spotlightModeEnabled else { return }
+        if settings.spotlightCommandsEnabled { requestAutomation(bundleIdentifier: "com.apple.Terminal") }
+        if settings.spotlightFilesEnabled { requestAutomation(bundleIdentifier: "com.apple.finder") }
+        if settings.spotlightActionsEnabled { requestAutomation(bundleIdentifier: "com.apple.systemevents") }
+    }
+
+    private func requestAutomation(bundleIdentifier: String) {
+        Task { await AutomationPermissions.request(bundleIdentifier: bundleIdentifier) }
+    }
+
+    private func requestVoicePermissions() {
+        guard !CommandLine.arguments.contains("--ui-testing") else { return }
+        Task { await AVCaptureDevice.requestAccess(for: .audio) }
     }
 
     var hotkey: GlobalHotkey.Combination {
@@ -71,7 +104,10 @@ extension AppContainer {
 
     func setPageCharacters(_ characters: Int) { updateToolSetting(\.pageCharacters, to: min(max(characters, 2000), 60000)) }
 
-    func setVoiceInputEnabled(_ enabled: Bool) { settings.voiceInputEnabled = enabled }
+    func setVoiceInputEnabled(_ enabled: Bool) {
+        settings.voiceInputEnabled = enabled
+        if enabled { requestVoicePermissions() }
+    }
     func setVoiceAutoSend(_ sends: Bool) { settings.voiceAutoSend = sends }
 
     // Theme: applied to every window at once through NSApp.appearance.
@@ -82,18 +118,28 @@ extension AppContainer {
 
     func setSpotlightModeEnabled(_ enabled: Bool) {
         settings.spotlightModeEnabled = enabled
-        if enabled, settings.spotlightAppsEnabled { spotlightApps.refresh() }
+        if enabled { spotlightIndexes.refresh() }
     }
     func setSpotlightAppsEnabled(_ enabled: Bool) {
         settings.spotlightAppsEnabled = enabled
         if enabled, settings.spotlightModeEnabled { spotlightApps.refresh() }
     }
+    func setSpotlightCommandsEnabled(_ enabled: Bool) {
+        settings.spotlightCommandsEnabled = enabled
+        if enabled, settings.spotlightModeEnabled { spotlightCommands.refresh() }
+    }
     func setSpotlightCalculatorEnabled(_ enabled: Bool) { settings.spotlightCalculatorEnabled = enabled }
     func setSpotlightCurrency(_ currency: String) { settings.spotlightCurrency = currency }
     func setSpotlightConvertersEnabled(_ enabled: Bool) { settings.spotlightConvertersEnabled = enabled }
     func setSpotlightTimeEnabled(_ enabled: Bool) { settings.spotlightTimeEnabled = enabled }
-    func setSpotlightFilesEnabled(_ enabled: Bool) { settings.spotlightFilesEnabled = enabled }
-    func setSpotlightActionsEnabled(_ enabled: Bool) { settings.spotlightActionsEnabled = enabled }
+    func setSpotlightFilesEnabled(_ enabled: Bool) {
+        settings.spotlightFilesEnabled = enabled
+        if enabled { requestSpotlightPermissions() }
+    }
+    func setSpotlightActionsEnabled(_ enabled: Bool) {
+        settings.spotlightActionsEnabled = enabled
+        if enabled { requestSpotlightPermissions() }
+    }
 
     func setShortcutsToolEnabled(_ enabled: Bool) { updateToolSetting(\.shortcutsToolEnabled, to: enabled) }
 
@@ -156,24 +202,10 @@ extension AppContainer {
             case .spotlight: providers.append(SpotlightToolProvider())
             case .macControl: providers.append(MacControlToolProvider())
             case .music: providers.append(MusicToolProvider())
-            case .codingFiles, .codingSkills, .codingEdit, .codingScripts, .codingCommands, .codingGit, .codingIndexing: break
+            case .codingFiles, .codingSkills, .codingEdit, .codingScripts, .codingCommands, .codingGit, .codingIndexing:
+                break
             }
         }
-        let codingFeatures = Set(PluginGroup.coding.tools.filter { isToolEnabled($0) })
-        if !codingFeatures.isEmpty {
-            providers.append(
-                CodingToolProvider(
-                    configuration: .init(
-                        enabled: codingFeatures, allowedFolders: settings.allowedFolders,
-                        projects: codingProjects, snapshots: codingSnapshots, tasks: codingTasks,
-                        confirmation: NotificationService.shared)))
-        }
-        if settings.shortcutsToolEnabled {
-            providers.append(ShortcutToolProvider())
-        }
-        let tools: any ToolProvider = ApprovedToolProvider(
-            provider: CompositeToolProvider(providers), confirmation: NotificationService.shared)
-        toolSpecs = tools.specs
-        Task { await conversation.setTools(tools) }
+        Task { await conversation.setTools(CompositeToolProvider(providers)) }
     }
 }

@@ -55,6 +55,9 @@ final class AppContainer {
     // Panel with no chat yet: a scratch draft, not tied to any history.
     let activeDraft = ComposerDraft()
     let spotlightApps = SpotlightApplicationIndex()
+    let spotlightCommands = SpotlightCommandIndex()
+    @ObservationIgnored lazy var spotlightIndexes = SpotlightIndexCoordinator(
+        applications: spotlightApps, commands: spotlightCommands, settings: settings)
     @ObservationIgnored lazy var session = ChatSession(container: self)
 
     func draft(for chatID: UUID) -> ComposerDraft {
@@ -202,6 +205,11 @@ final class AppContainer {
 
     func start() {
         observeChatStore()
+        spotlightIndexes.start()
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            self?.requestEnabledPermissions()
+        }
         stateTask = Task { [engineManager] in
             for await state in await engineManager.states() { self.engineState = state }
         }
@@ -240,7 +248,10 @@ final class AppContainer {
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.checkModelAvailability(force: true) }
+            MainActor.assumeIsolated {
+                self?.checkModelAvailability(force: true)
+                self?.spotlightIndexes.refresh()
+            }
         }
     }
 

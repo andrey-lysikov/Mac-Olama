@@ -84,6 +84,10 @@ final class AppSettings {
         get { bool(.spotlightAppsEnabled) }
         set { set(newValue, .spotlightAppsEnabled) }
     }
+    var spotlightCommandsEnabled: Bool {
+        get { bool(.spotlightCommandsEnabled) }
+        set { set(newValue, .spotlightCommandsEnabled) }
+    }
     var spotlightCalculatorEnabled: Bool {
         get { bool(.spotlightCalculatorEnabled) }
         set { set(newValue, .spotlightCalculatorEnabled) }

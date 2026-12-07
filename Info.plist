@@ -9,7 +9,7 @@
 	<key>LSRequiresNativeExecution</key>
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>Mac-Olama controls Safari only when you turn on Safari Control and ask a model to open or read a page.</string>
+	<string>Mac-Olama controls apps only when you use a feature that needs automation, such as Safari Control or opening a command in Terminal.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Mac-Olama reads your events for a model only when you turn on Calendar and Reminders; adding one waits for your approval.</string>
 	<key>NSCalendarsUsageDescription</key>

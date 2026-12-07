@@ -44,13 +44,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac-Olama controls Safari only when you turn on Safari Control and ask a model to open or read a page."
+            "value" : "Mac-Olama controls apps only when you use a feature that needs automation, such as Safari Control or opening a command in Terminal."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac-Olama управляет Safari, только когда вы включили «Управление Safari» и попросили модель открыть или прочитать страницу."
+            "value" : "Mac-Olama управляет приложениями, только когда вы используете функцию автоматизации, например «Управление Safari» или запуск команды в Terminal."
           }
         }
       }

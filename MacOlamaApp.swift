@@ -207,6 +207,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         // Both are nil when the app only hosts unit tests.
+        panel?.shutdown()
         container?.shutdown()
     }
 }

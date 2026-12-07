@@ -689,14 +689,58 @@ public actor ConversationService {
         min(max(reserve, context / 4), 32768)
     }
 
+    private static func sanitizeToolExchanges(_ history: [Message]) -> [Message] {
+        var result: [Message] = []
+        var callMessageIndex: Int?
+        var expectedCallIDs: Set<String> = []
+        var answeredCallIDs: Set<String> = []
+
+        func finishCalls() {
+            if let callMessageIndex {
+                result[callMessageIndex].toolCalls.removeAll { !answeredCallIDs.contains($0.id) }
+            }
+            callMessageIndex = nil
+            expectedCallIDs = []
+            answeredCallIDs = []
+        }
+
+        for message in history {
+            if ToolApprovalRecord.isApproval(message) {
+                result.append(message)
+                continue
+            }
+            if message.role == .assistant {
+                finishCalls()
+                result.append(message)
+                if !message.toolCalls.isEmpty {
+                    callMessageIndex = result.index(before: result.endIndex)
+                    expectedCallIDs = Set(message.toolCalls.map(\.id))
+                }
+                continue
+            }
+            if message.role == .tool, callMessageIndex != nil, let id = message.toolCallID,
+                expectedCallIDs.contains(id), !answeredCallIDs.contains(id)
+            {
+                result.append(message)
+                answeredCallIDs.insert(id)
+                if answeredCallIDs == expectedCallIDs { finishCalls() }
+                continue
+            }
+            finishCalls()
+            if message.role != .tool { result.append(message) }
+        }
+        finishCalls()
+        return result
+    }
+
     func buildContext(
         chat: Chat, history: [Message], model: ModelDescriptor, toolSpecs: [ToolSpec] = [], codingContext: String? = nil,
         codingDynamicContext: String? = nil
     ) throws -> [EngineMessage] {
         // A compacted chat starts from its summary; older messages stay only on screen.
-        let history = history.filter { message in
+        let history = Self.sanitizeToolExchanges(history.filter { message in
             chat.compactedAt.map { message.createdAt > $0 } ?? true
-        }
+        })
         let budgetTokens = max(512, effectiveContext(for: model) - replyBudget(for: model))
         var result: [EngineMessage] = []
         var used = 0
