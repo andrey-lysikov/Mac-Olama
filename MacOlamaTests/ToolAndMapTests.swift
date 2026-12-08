@@ -77,6 +77,28 @@ final class ToolAndMapTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testUpdateToolsIncludesEnabledCodingToolsAndShortcuts() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let suite = "MacOlamaTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        addTeardownBlock {
+            try? FileManager.default.removeItem(at: root)
+            defaults.removePersistentDomain(forName: suite)
+        }
+        let container = AppContainer(paths: AppPaths(root: root), defaults: defaults, chatStore: InMemoryChatStore())
+        container.settings.allowedFolders = [root.path]
+        container.settings.extraTools = PluginGroup.coding.tools.map(\.rawValue)
+        container.settings.shortcutsToolEnabled = true
+
+        container.updateTools()
+
+        let names = Set(container.toolSpecs.map(\.name))
+        XCTAssertTrue(names.isSuperset(of: [
+            "project_bind", "project_read", "edit_file", "run_shell", "git_status", "project_index", "run_shortcut",
+        ]))
+    }
+
     func testSkillStoreInstallSearchReadAndRemove() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         addTeardownBlock { try? FileManager.default.removeItem(at: root) }

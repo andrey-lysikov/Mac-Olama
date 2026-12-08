@@ -47,6 +47,12 @@ Guidance for coding agents working on **Mac-Olama** — a macOS app for local (M
   - `approvalChatIDs` is **in-memory only**: set by `NotificationService.approval(...)` when a tool asks the user for confirmation, cleared in `resolveApproval` once the chat has no more pending approvals, and cleared when the chat becomes visible (`markChatReadIfVisible`).
 - In `ChatActivityIcon`, a pending approval **outranks the spinner** (`isAnswering && !awaitsApproval`): generation is paused on the user's decision, so the row shows the bold icon instead. Two separate inputs are passed (`isAttention` for boldness, `awaitsApproval` from `container.approvalChatIDs`) — an unread-but-actively-generating chat must keep its spinner.
 
+### Tool registration — critical invariant
+- `AppContainer.updateTools()` is the single assembly point for the model's tool list. An enabled setting is not enough: every provider must be appended there, including `CodingToolProvider` for the enabled `PluginGroup.coding` features and `ShortcutToolProvider` when shortcuts are enabled. Coding cases intentionally skip the ordinary `ExtraTool` switch and are registered together after it.
+- Always publish the same final provider graph to both consumers: set `toolSpecs = tools.specs` for the UI/prompt and `conversation.setTools(tools)` for generation. Wrap the composite in `ApprovedToolProvider` so per-chat approval/permission modes are honored.
+- Compaction must never reduce capabilities: the next request still uses the current `conversation` tools and the coding provider retains its projects/snapshots/tasks stores. If tools disappear after compaction, first check this registration path and stale provider replacement rather than resetting the chat's mode.
+- Regression coverage: enable all coding features and shortcuts, call `updateTools()`, and assert `toolSpecs` contains project/read/edit/shell/git/index and shortcut tools. Missing coding tools block the application's core workflow and are a release blocker.
+
 ### Tool approvals
 - `NotificationService` (in `System/Updates.swift`, despite the filename) implements `ToolConfirmation`. Tools call `confirm(...)`/`confirmDiff(...)`; the request is stored in `approvalRequests` and resolved from the chat UI or a system notification (`resolveApproval(id:allowed:)`).
 
@@ -75,5 +81,6 @@ Guidance for coding agents working on **Mac-Olama** — a macOS app for local (M
 - Reply in Russian.
 - Commit only when explicitly asked; never push without being asked.
 - Keep commit messages to one concise line unless asked otherwise.
-- `Changelog.md` is written in English, newest version on top (`## 1.4`, `## 1.3`, …), bullet points, terse phrasing. Update it when the user asks, usually as a separate step after the code commit.
+- `Changelog.md` is written in English, newest version on top (`## 1.4`, `## 1.3`, …), bullet points, terse phrasing. **Every app version bump must include the matching `## <version>` section in the same commit**; the release workflow fails without it. Ordinary code fixes may update it separately when asked.
+- For a versioned release, commit the version bump and changelog, create the numeric tag on that exact commit, and push the commit and tag together with `git push origin main <tag>` (pushing the annotated tag object does not necessarily update `main`). Do not make a separate redundant `main` push. The tag-triggered release workflow runs tests, builds the app, and publishes the release.
 - Always verify with a build (`xcodebuild -scheme MacOlama -configuration Debug build`) after edits.

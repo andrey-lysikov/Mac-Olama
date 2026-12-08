@@ -206,6 +206,21 @@ extension AppContainer {
                 break
             }
         }
-        Task { await conversation.setTools(CompositeToolProvider(providers)) }
+        let codingFeatures = Set(PluginGroup.coding.tools.filter { isToolEnabled($0) })
+        if !codingFeatures.isEmpty {
+            providers.append(
+                CodingToolProvider(
+                    configuration: .init(
+                        enabled: codingFeatures, allowedFolders: settings.allowedFolders,
+                        projects: codingProjects, snapshots: codingSnapshots, tasks: codingTasks,
+                        confirmation: NotificationService.shared)))
+        }
+        if settings.shortcutsToolEnabled {
+            providers.append(ShortcutToolProvider())
+        }
+        let tools: any ToolProvider = ApprovedToolProvider(
+            provider: CompositeToolProvider(providers), confirmation: NotificationService.shared)
+        toolSpecs = tools.specs
+        Task { await conversation.setTools(tools) }
     }
 }
