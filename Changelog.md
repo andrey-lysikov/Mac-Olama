@@ -1,4 +1,11 @@
 # Changelog
+## 1.8
+
+- Run terminal commands from the quick panel with inline output
+- Send the first queued question immediately with Command-S in chats and the panel
+- Keep coding and Shortcuts tools available to the model
+- Fix quick panel command output races
+- Bug fixes
 ## 1.7
 
 - Skills: SKILL.md instruction packs the model can search and read; manage them in Settings
