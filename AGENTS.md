@@ -12,6 +12,7 @@ Guidance for coding agents working on **Mac-Olama** — a macOS app for local (M
   ```
 
 - Unit tests live in `MacOlamaTests/`, UI tests in `MacOlamaUITests/`.
+- Do not launch UI tests autonomously. UI tests run only when the user explicitly asks (manually) or through the GitHub Actions test/release workflows; building test targets is still allowed for verification.
 - Swift Package dependencies are resolved automatically (MLX, swift-markdown, SwiftSoup, swift-crypto, etc.). `swift-collections` is available as a transitive dependency but is **not imported anywhere** — don't rely on `isSorted(by:)` and friends without adding the import.
 
 ## Project layout

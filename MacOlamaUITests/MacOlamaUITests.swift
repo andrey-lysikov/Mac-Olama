@@ -198,6 +198,20 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         requireDisappearance(chatRow("Beta unique chat"), "Chat was not deleted")
     }
 
+    func testSendFirstQueuedMessageWithCommandS() {
+        launch()
+        beginSending("Slow answer")
+        require(app.staticTexts["Partial answer"], "Slow answer did not start", timeout: 20)
+        beginSending("Queued shortcut")
+        require(app.buttons["queue.sendNow"].firstMatch, "Question was not queued")
+        let composer = app.textViews["chat.composer"]
+        composer.typeText("Keep this draft")
+        composer.typeKey("s", modifierFlags: .command)
+        waitForAnswer("Queued shortcut")
+        requireDisappearance(app.buttons["queue.sendNow"].firstMatch, "Queued question was not sent")
+        XCTAssertEqual(composer.value as? String, "Keep this draft")
+    }
+
     func testModelPickerSwitchesBetweenAvailableModels() {
         launch(multipleModels: true)
         chooseModel("test-model")
@@ -405,6 +419,20 @@ final class QuickPanelAndSpotlightUITests: MacOlamaUITestCase {
         let composer = app.textViews["chat.composer"]
         composer.typeKey(.escape, modifierFlags: [])
         requireDisappearance(app.dialogs["quickPanel"], "Panel did not close with Escape")
+    }
+
+    func testPanelSendsFirstQueuedMessageWithCommandS() {
+        launch(panel: true)
+        beginSending("Slow answer")
+        require(app.staticTexts["Partial answer"], "Slow answer did not start", timeout: 20)
+        beginSending("Queued panel shortcut")
+        require(app.buttons["queue.sendNow"].firstMatch, "Question was not queued")
+        let composer = app.textViews["chat.composer"]
+        composer.typeText("Keep panel draft")
+        composer.typeKey("s", modifierFlags: .command)
+        waitForAnswer("Queued panel shortcut")
+        requireDisappearance(app.buttons["queue.sendNow"].firstMatch, "Queued question was not sent")
+        XCTAssertEqual(composer.value as? String, "Keep panel draft")
     }
 
     func testSpotlightCalculatesAndCopiesResult() {

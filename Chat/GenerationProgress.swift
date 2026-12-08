@@ -309,6 +309,14 @@ struct QueuedQuestionsView: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
+            // Works from the AppKit composer as well: Cmd+S sends the first
+            // waiting question without changing the current draft.
+            if let first = questions.first {
+                Button(String(localized: "Send Now")) { onSendNow(first.id) }
+                    .keyboardShortcut("s", modifiers: .command)
+                    .hidden()
+                    .accessibilityIdentifier("queue.sendFirst")
+            }
             ForEach(questions) { question in
                 HStack(alignment: .center, spacing: 8) {
                     Spacer(minLength: 40)
@@ -327,7 +335,7 @@ struct QueuedQuestionsView: View {
                         Image(systemName: "arrow.up.circle")
                     }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
-                    .help(String(localized: "Send Now"))
+                    .help(String(localized: "Send Now") + " (⌘S)")
                     .accessibilityLabel(String(localized: "Send Now"))
                     .accessibilityIdentifier("queue.sendNow")
                     Button {
