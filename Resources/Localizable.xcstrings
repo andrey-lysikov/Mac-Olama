@@ -381,6 +381,16 @@
         }
       }
     },
+    "Add the API key from your Personal or Team Coding Plan. Use the plan key, not a Standard API key.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавьте ключ API из личного или командного Coding Plan. Используйте ключ подписки, а не Standard API Key."
+          }
+        }
+      }
+    },
     "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically.": {
       "localizations": {
         "ru": {

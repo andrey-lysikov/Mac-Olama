@@ -18,6 +18,7 @@ final class ChatRecord {
     var isArchived: Bool
     var isUnread: Bool?
     var compactedAt: Date?
+    var compactedThrough: UUID?
     @Relationship(deleteRule: .cascade, inverse: \MessageRecord.chat) var messages: [MessageRecord] = []
 
     init(_ chat: Chat) {
@@ -40,13 +41,14 @@ final class ChatRecord {
         isArchived = chat.isArchived
         isUnread = chat.isUnread
         compactedAt = chat.compactedAt
+        compactedThrough = chat.compactedThrough
     }
 
     var value: Chat {
         Chat(
             id: id, title: title, createdAt: createdAt, updatedAt: updatedAt, modelID: modelID,
             systemPrompt: systemPrompt, origin: ChatOrigin(rawValue: originRaw) ?? .window, isArchived: isArchived,
-            isUnread: isUnread ?? false, compactedAt: compactedAt)
+            isUnread: isUnread ?? false, compactedAt: compactedAt, compactedThrough: compactedThrough)
     }
 }
 

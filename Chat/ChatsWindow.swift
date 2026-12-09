@@ -481,6 +481,8 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
             do {
                 // Compact with the model shown in the composer, not a stale chat model.
                 try await container.conversation.compact(chatID: chatID, modelID: activeModel?.id)
+                // contextUsed reads the selected sidebar chat; refresh it before measuring.
+                await upsertChat(chatID)
                 await loadMessages()
                 succeeded = true
             } catch {

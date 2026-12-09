@@ -7,6 +7,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
     case kimi = "kimi"
     case deepSeek = "deepseek"
     case alibaba = "alibaba"
+    case zAI = "zai"
     case openAI = "openai"
     case gigaChat = "gigachat"
 
@@ -17,6 +18,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .kimi: "Kimi"
         case .deepSeek: "DeepSeek"
         case .alibaba: "Alibaba"
+        case .zAI: "Z.AI"
         case .openAI: "OpenAI"
         case .gigaChat: "GigaChat"
         }
@@ -27,6 +29,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .kimi: .kimi
         case .deepSeek: .deepSeek
         case .alibaba: .alibaba
+        case .zAI: .zAI
         case .openAI: .openAI
         case .gigaChat: .gigaChat
         }
@@ -42,6 +45,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .kimi: "https://api.kimi.ai/coding"
         case .deepSeek: "https://api.deepseek.com"
         case .alibaba: "https://coding-intl.dashscope.aliyuncs.com"
+        case .zAI: "https://api.z.ai/api/coding/paas/v4"
         case .openAI: "https://chatgpt.com/backend-api/codex"
         case .gigaChat: "https://api.giga.chat"
         }
@@ -63,6 +67,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .kimi: URL(string: "https://www.kimi.ai/code")!
         case .deepSeek: URL(string: "https://platform.deepseek.com/top_up")!
         case .alibaba: URL(string: "https://modelstudio.console.alibabacloud.com/#/efm/coding_plan")!
+        case .zAI: URL(string: "https://z.ai/subscribe")!
         case .openAI: URL(string: "https://chatgpt.com/codex/settings/usage")!
         case .gigaChat: URL(string: "https://developers.sber.ru/studio")!
         }
@@ -72,6 +77,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         switch self {
         case .kimi, .alibaba: accountURL
         case .deepSeek: URL(string: "https://platform.deepseek.com/api_keys")!
+        case .zAI: URL(string: "https://z.ai/manage-apikey/apikey-list")!
         case .openAI: nil
         case .gigaChat: accountURL
         }
@@ -85,12 +91,14 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
     var supportsCustomBaseAPI: Bool { self != .openAI && self != .gigaChat }
     var checksAvailability: Bool { self == .kimi || self == .deepSeek }
     var usesResponsesAPI: Bool { self == .openAI }
+    var chatCompletionsPath: String { self == .zAI ? "chat/completions" : "v1/chat/completions" }
     var quotaHTTPStatuses: Set<Int> { self == .deepSeek ? [402] : [402, 429] }
     var defaultTokenUsageIntervals: [CloudUsageInterval] {
         switch self {
         case .kimi: [.fiveHours, .month]
         case .openAI: [.fiveHours, .week]
         case .alibaba: [.fiveHours, .week, .month]
+        case .zAI: [.fiveHours, .week]
         case .deepSeek, .gigaChat: []
         }
     }
@@ -106,6 +114,7 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
         case .kimi: String(localized: "A browser opens to confirm the sign-in with your Kimi membership")
         case .deepSeek: String(localized: "Pay-per-token API. Add an API key to see your balance and available models.")
         case .alibaba: String(localized: "Add the sk-sp- key from your Coding Plan page. Use the plan key, not a pay-as-you-go Model Studio key.")
+        case .zAI: String(localized: "Add the API key from your Personal or Team Coding Plan. Use the plan key, not a Standard API key.")
         case .openAI: String(localized: "A browser opens to confirm sign-in with your ChatGPT subscription")
         case .gigaChat:
             String(localized: "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically.")

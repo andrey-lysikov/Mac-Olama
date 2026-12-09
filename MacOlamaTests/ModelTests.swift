@@ -53,6 +53,38 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(cache.bytes(context: 256), 5120)
     }
 
+    func testZAIProviderUsesCodingPlanEndpoint() {
+        let provider = CloudProvider.zAI
+        XCTAssertEqual(provider.title, "Z.AI")
+        XCTAssertEqual(provider.source, .zAI)
+        XCTAssertEqual(provider.defaultBaseAPI, "https://api.z.ai/api/coding/paas/v4")
+        XCTAssertEqual(provider.baseAPI(from: "").absoluteString, provider.defaultBaseAPI)
+        XCTAssertEqual(
+            provider.baseAPI(from: "api.z.ai/api/coding/paas/v4/").absoluteString, provider.defaultBaseAPI)
+        XCTAssertEqual(
+            provider.baseAPI.appending(path: provider.chatCompletionsPath).absoluteString,
+            "https://api.z.ai/api/coding/paas/v4/chat/completions")
+        XCTAssertEqual(CloudProvider.kimi.chatCompletionsPath, "v1/chat/completions")
+        XCTAssertFalse(provider.usesOAuth)
+        XCTAssertFalse(provider.checksAvailability)
+        XCTAssertEqual(provider.iconName, "CloudZai")
+    }
+
+    func testZAIModelsMatchCodingPlanCatalog() async throws {
+        let models = try await CloudClient.models(provider: .zAI, baseAPI: CloudProvider.zAI.baseAPI, token: "")
+        XCTAssertEqual(models.map(\.id), ["glm-5.4", "glm-5.3", "glm-5.3-flash"])
+        for model in models {
+            XCTAssertEqual(model.contextLength, 1_000_000)
+            XCTAssertEqual(model.maximumOutputTokens, 131_072)
+            XCTAssertEqual(model.efforts, ["low", "high", "max"])
+            XCTAssertEqual(model.defaultEffort, "max")
+            XCTAssertTrue(model.supportsTools)
+        }
+        XCTAssertTrue(models[0].supportsImages)
+        XCTAssertFalse(models[1].supportsImages)
+        XCTAssertTrue(models[2].supportsImages)
+    }
+
     private func makeModel(name: String) -> ModelDescriptor {
         ModelDescriptor(
             id: name, name: name, repoID: "org/\(name)", kind: .llm,

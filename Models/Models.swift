@@ -64,6 +64,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
     case kimi = "kimi"
     case deepSeek = "deepseek"
     case alibaba = "alibaba"
+    case zAI = "zai"
     case openAI = "openai"
     case gigaChat = "gigachat"
 
@@ -75,6 +76,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
         case .kimi: "Kimi"
         case .deepSeek: "DeepSeek"
         case .alibaba: "Alibaba"
+        case .zAI: "Z.AI"
         case .openAI: "OpenAI"
         case .gigaChat: "GigaChat"
         }
@@ -90,7 +92,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
         switch self {
         case .huggingFace: "huggingface"
         case .modelScope: "modelscope"
-        case .remote, .kimi, .deepSeek, .alibaba, .openAI, .gigaChat: nil
+        case .remote, .kimi, .deepSeek, .alibaba, .zAI, .openAI, .gigaChat: nil
         }
     }
 
@@ -98,7 +100,7 @@ public enum ModelSource: String, Codable, Sendable, CaseIterable {
         switch self {
         case .huggingFace, .modelScope: "shippingbox"
         case .remote: "network"
-        case .kimi, .deepSeek, .alibaba, .openAI, .gigaChat: "cloud"
+        case .kimi, .deepSeek, .alibaba, .zAI, .openAI, .gigaChat: "cloud"
         }
     }
 }

@@ -145,7 +145,8 @@ actor RemoteEngine: InferenceEngine {
         } else if provider?.usesResponsesAPI == true {
             try await OpenAIResponses.stream(endpoint, token: token, request: request, into: continuation, onUsage: onUsage)
         } else {
-            try await streamOpenAI(endpoint, token: token, request: request, into: continuation, onUsage: onUsage)
+            try await streamOpenAI(
+                endpoint, token: token, request: request, provider: provider, into: continuation, onUsage: onUsage)
         }
     }
 
@@ -205,7 +206,7 @@ actor RemoteEngine: InferenceEngine {
     // OpenAI-compatible
 
     private static func streamOpenAI(
-        _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest,
+        _ endpoint: RemoteEndpoint, token: String?, request: GenerationRequest, provider: CloudProvider?,
         into continuation: AsyncThrowingStream<GenerationEvent, Error>.Continuation,
         onUsage: (@Sendable (GenerationUsage) async -> Void)?
     ) async throws {
@@ -216,9 +217,12 @@ actor RemoteEngine: InferenceEngine {
             seed: request.sampling.seed.flatMap { Int(exactly: $0) }, tools: tools(request.tools),
             stream_options: .init(include_usage: true), presence_penalty: request.sampling.presencePenalty,
             frequency_penalty: request.sampling.frequencyPenalty, top_k: request.sampling.topK, min_p: request.sampling.minP,
-            repetition_penalty: request.sampling.repetitionPenalty, reasoning_effort: request.thinkingEffort)
+            repetition_penalty: request.sampling.repetitionPenalty, reasoning_effort: request.thinkingEffort,
+            tool_stream: provider == .zAI ? true : nil,
+            thinking: provider == .zAI ? .init(type: "enabled") : nil)
         let bytes = try await stream(
-            endpoint.baseURL.appending(path: "v1/chat/completions"), token: token, body: body, headers: endpoint.headers)
+            endpoint.baseURL.appending(path: provider?.chatCompletionsPath ?? "v1/chat/completions"),
+            token: token, body: body, headers: endpoint.headers)
         var tagger = ReasoningTagger()
         var finish: FinishReason = .stop
         var usage: GenerationUsage?

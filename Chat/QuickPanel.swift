@@ -994,7 +994,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             var succeeded = false
             do {
                 // Compact with the model shown in the composer, not a stale chat model.
-                try await container.conversation.compact(chatID: chat.id, modelID: container.activeModel?.id)
+                try await container.conversation.compact(chatID: chat.id, modelID: activeModel?.id)
                 await loadActiveChat()
                 succeeded = true
             } catch {

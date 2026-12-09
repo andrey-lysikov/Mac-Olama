@@ -19,11 +19,13 @@ public struct Chat: Codable, Sendable, Identifiable, Hashable {
     public var isUnread: Bool
     // Messages up to this moment live only in the transcript; the model gets the summary in the system prompt.
     public var compactedAt: Date?
+    // Exact message boundary: timestamps can collide and cannot identify what was summarized.
+    public var compactedThrough: UUID?
 
     public init(
         id: UUID = UUID(), title: String = "", createdAt: Date = .now, updatedAt: Date = .now,
         modelID: String? = nil, systemPrompt: String? = nil, origin: ChatOrigin, isArchived: Bool = false,
-        isUnread: Bool = false, compactedAt: Date? = nil
+        isUnread: Bool = false, compactedAt: Date? = nil, compactedThrough: UUID? = nil
     ) {
         self.id = id
         self.title = title
@@ -35,6 +37,7 @@ public struct Chat: Codable, Sendable, Identifiable, Hashable {
         self.isArchived = isArchived
         self.isUnread = isUnread
         self.compactedAt = compactedAt
+        self.compactedThrough = compactedThrough
     }
 }
 

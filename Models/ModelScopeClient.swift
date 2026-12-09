@@ -65,7 +65,7 @@ public enum ModelReference: Sendable, Hashable {
         case .modelScope:
             guard let reference = Self.parse(manifest.repoID) else { return nil }
             self = reference
-        case .remote, .kimi, .deepSeek, .alibaba, .openAI, .gigaChat: return nil
+        case .remote, .kimi, .deepSeek, .alibaba, .zAI, .openAI, .gigaChat: return nil
         }
     }
 }

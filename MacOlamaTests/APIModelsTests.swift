@@ -91,6 +91,17 @@ final class APIModelsTests: XCTestCase {
         XCTAssertEqual(structured.jsonFormat, schema)
     }
 
+    func testOpenAIRequestEncodesZAIThinkingAndToolStream() throws {
+        let request = OpenAIChatRequest(
+            model: "glm-5.4", messages: [], stream: true, reasoning_effort: "max", tool_stream: true,
+            thinking: .init(type: "enabled"))
+        let data = try JSONEncoder().encode(request)
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(object["tool_stream"] as? Bool, true)
+        XCTAssertEqual((object["thinking"] as? [String: Any])?["type"] as? String, "enabled")
+        XCTAssertEqual(object["reasoning_effort"] as? String, "max")
+    }
+
     func testOpenAISamplingPrefersCompletionTokenLimitAndClampsValues() {
         let request = OpenAIChatRequest(
             model: "model", messages: [], temperature: 0.1, max_tokens: 100, max_completion_tokens: 200,

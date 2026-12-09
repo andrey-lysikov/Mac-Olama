@@ -171,7 +171,7 @@ struct CloudSectionView: View {
             case .deepSeek: deepSeekBalance
             case .alibaba: alibabaLimits
             case .kimi, .openAI: quota
-            case .gigaChat: EmptyView()
+            case .zAI, .gigaChat: EmptyView()
             }
             HStack(spacing: 12) {
                 Spacer()

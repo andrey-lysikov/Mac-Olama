@@ -279,7 +279,7 @@ final class CloudStore {
         }
         do {
             switch provider {
-            case .alibaba:
+            case .alibaba, .zAI:
                 catalog = try await CloudClient.models(provider: provider, baseAPI: baseAPI, token: "")
             case .deepSeek:
                 let token = try await validToken()

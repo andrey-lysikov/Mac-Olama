@@ -9,6 +9,7 @@ public enum CloudClient {
         case .kimi: try await kimiModels(baseAPI: baseAPI, token: token)
         case .deepSeek: try await deepSeekModels(baseAPI: baseAPI, token: token)
         case .alibaba: alibabaModels
+        case .zAI: zaiModels
         case .openAI: try await openAIModels(baseAPI: baseAPI, token: token, accountID: accountID)
         case .gigaChat: try await gigaChatModels(baseAPI: baseAPI, token: token)
         }
@@ -31,7 +32,7 @@ public enum CloudClient {
         switch provider {
         case .kimi: try await kimiUsage(baseAPI: baseAPI, token: token)
         case .openAI: try await openAIUsage(token: token, accountID: accountID)
-        case .deepSeek, .alibaba, .gigaChat: throw CloudError.badResponse(provider)
+        case .deepSeek, .alibaba, .zAI, .gigaChat: throw CloudError.badResponse(provider)
         }
     }
 
@@ -49,7 +50,7 @@ public enum CloudClient {
         case .openAI:
             guard let tokens else { throw CloudError.badResponse(.openAI) }
             return openAIProfile(tokens: tokens)
-        case .deepSeek, .alibaba, .gigaChat:
+        case .deepSeek, .alibaba, .zAI, .gigaChat:
             throw CloudError.badResponse(provider)
         }
     }
@@ -78,7 +79,7 @@ public enum CloudClient {
                 provider: .openAI, deviceCode: id, userCode: code,
                 verificationURL: URL(string: "https://auth.openai.com/codex/device")!,
                 interval: number(object["interval"]) ?? 5, expiresIn: 900)
-        case .deepSeek, .alibaba, .gigaChat:
+        case .deepSeek, .alibaba, .zAI, .gigaChat:
             throw CloudError.badResponse(provider)
         }
     }
@@ -108,7 +109,7 @@ public enum CloudClient {
             } catch CloudError.unauthorized(let provider) where provider == .openAI {
                 return .pending
             }
-        case .deepSeek, .alibaba, .gigaChat:
+        case .deepSeek, .alibaba, .zAI, .gigaChat:
             throw CloudError.badResponse(authorization.provider)
         }
     }
@@ -154,7 +155,7 @@ public enum CloudClient {
                     "scope": "openid profile email",
                 ], provider: .openAI)
                 return try parseOpenAITokens(object, previous: tokens)
-            case .deepSeek, .alibaba, .gigaChat:
+            case .deepSeek, .alibaba, .zAI, .gigaChat:
                 throw CloudError.badResponse(provider)
             }
         } catch CloudError.http(let failedProvider, let status, let message)
@@ -310,9 +311,21 @@ public enum CloudClient {
             supportsImages: true),
     ]
 
+    private static let zaiModels = [
+        CloudModel(
+            id: "glm-5.4", displayName: "GLM-5.4", detail: "Coding Plan · images", contextLength: 1_000_000,
+            maximumOutputTokens: 131_072, supportsImages: true, efforts: ["low", "high", "max"], defaultEffort: "max"),
+        CloudModel(
+            id: "glm-5.3", displayName: "GLM-5.3", detail: "Coding Plan", contextLength: 1_000_000,
+            maximumOutputTokens: 131_072, efforts: ["low", "high", "max"], defaultEffort: "max"),
+        CloudModel(
+            id: "glm-5.3-flash", displayName: "GLM-5.3 Flash", detail: "Coding Plan · images", contextLength: 1_000_000,
+            maximumOutputTokens: 131_072, supportsImages: true, efforts: ["low", "high", "max"], defaultEffort: "max"),
+    ]
+
     private static func openAIModels(baseAPI: URL, token: String, accountID: String?) async throws -> [CloudModel] {
         var components = URLComponents(url: baseAPI.appending(path: "models"), resolvingAgainstBaseURL: false)
-        components?.queryItems = [URLQueryItem(name: "client_version", value: "0.166.0")]
+        components?.queryItems = [URLQueryItem(name: "client_version", value: "0.175.0")]
         guard let url = components?.url else { throw CloudError.badResponse(.openAI) }
         let object = try await get(url, token: token, accountID: accountID, provider: .openAI)
         guard let data = object["models"] as? [[String: Any]] else { throw CloudError.badResponse(.openAI) }
@@ -422,7 +435,7 @@ public enum CloudClient {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         if let accountID { request.setValue(accountID, forHTTPHeaderField: "ChatGPT-Account-Id") }
-        if provider == .openAI { request.setValue("codex_cli_rs/0.166.0", forHTTPHeaderField: "User-Agent") }
+        if provider == .openAI { request.setValue("codex_cli_rs/0.175.0", forHTTPHeaderField: "User-Agent") }
         let (data, response) = try await NetworkSession.shared.data(for: request)
         return try check(response, data: data, provider: provider)
     }

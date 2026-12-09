@@ -68,7 +68,7 @@ enum OpenAIResponses {
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
         urlRequest.setValue("text/event-stream", forHTTPHeaderField: "Accept")
         urlRequest.setValue("responses=experimental", forHTTPHeaderField: "OpenAI-Beta")
-        urlRequest.setValue("codex_cli_rs/0.166.0", forHTTPHeaderField: "User-Agent")
+        urlRequest.setValue("codex_cli_rs/0.175.0", forHTTPHeaderField: "User-Agent")
         urlRequest.setValue("codex_cli_rs", forHTTPHeaderField: "originator")
         if let token { urlRequest.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let chatID = request.chatID { urlRequest.setValue(chatID.uuidString, forHTTPHeaderField: "x-client-request-id") }

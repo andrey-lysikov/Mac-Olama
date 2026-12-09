@@ -148,11 +148,53 @@ final class ConversationServiceTests: XCTestCase {
         XCTAssertNil(deletedChat)
     }
 
+    func testCompactUsesExactMessageBoundaryAndDropsEqualTimestamps() async throws {
+        let fixture = try await makeFixture(responses: [[.token("A short summary"), .finished(.stop)]])
+        let chat = try await fixture.service.newChat(origin: .window)
+        let timestamp = Date(timeIntervalSince1970: 1_700_000_000)
+        let oldMessages = [
+            Message(chatID: chat.id, role: .user, text: String(repeating: "old question ", count: 500), createdAt: timestamp),
+            Message(chatID: chat.id, role: .assistant, text: String(repeating: "old answer ", count: 500), createdAt: timestamp),
+        ]
+        for message in oldMessages { try await fixture.store.insert(message) }
+
+        try await fixture.service.compact(chatID: chat.id)
+        let storedChat = try await fixture.store.chat(id: chat.id)
+        let updated = try XCTUnwrap(storedChat)
+        XCTAssertEqual(updated.compactedThrough, oldMessages.last?.id)
+        XCTAssertTrue(updated.systemPrompt?.contains("A short summary") == true)
+
+        // This can be a late write from another surface: its timestamp is newer than
+        // the old history, but it was not part of the summary and must be retained.
+        let current = Message(
+            chatID: chat.id, role: .user, text: "Only this belongs in the next request",
+            createdAt: timestamp.addingTimeInterval(1))
+        try await fixture.store.insert(current)
+        let active = ConversationService.activeHistory(chat: updated, history: oldMessages + [current])
+        XCTAssertEqual(active, [current])
+
+        let modelID = try XCTUnwrap(updated.modelID)
+        let model = await fixture.catalog.model(id: modelID)
+        let unwrappedModel = try XCTUnwrap(model)
+        let before = ConversationService.contextEstimate(
+            chat: chat, history: oldMessages + [current], streamingText: "", input: "",
+            toolSpecs: [], codingContext: nil, preferredLanguage: "")
+        let after = ConversationService.contextEstimate(
+            chat: updated, history: oldMessages + [current], streamingText: "", input: "",
+            toolSpecs: [], codingContext: nil, preferredLanguage: "")
+        XCTAssertLessThan(after, before)
+
+        let context = try await fixture.service.buildContext(chat: updated, history: oldMessages + [current], model: unwrappedModel)
+        XCTAssertFalse(context.contains { $0.content.contains("old question") })
+        XCTAssertTrue(context.contains { $0.content == current.text })
+    }
+
     private struct Fixture {
         let service: ConversationService
         let store: InMemoryChatStore
         let engine: StubEngine
         let attachments: URL
+        let catalog: ModelCatalog
     }
 
     func testCompactMarksChatAsCompactingAndIgnoresConcurrentRun() async throws {
@@ -223,7 +265,7 @@ final class ConversationServiceTests: XCTestCase {
         let service = ConversationService(
             engineManager: manager, store: store, catalog: catalog, attachmentsDirectory: attachments,
             tools: tools, activeModelID: withModel ? modelID : nil)
-        return Fixture(service: service, store: store, engine: engine, attachments: attachments)
+        return Fixture(service: service, store: store, engine: engine, attachments: attachments, catalog: catalog)
     }
 }
 

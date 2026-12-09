@@ -205,6 +205,7 @@ public actor ConversationService {
         updated.systemPrompt = [basePrompt, "Summary of the conversation so far: \(summary)"].compactMap { $0 }.joined(separator: "\n\n")
         if updated.modelID == chat.modelID { updated.modelID = model.id }
         updated.compactedAt = .now
+        updated.compactedThrough = history.last?.id
         try await store.update(updated)
     }
 
@@ -733,14 +734,23 @@ public actor ConversationService {
         return result
     }
 
+    static func activeHistory(chat: Chat?, history: [Message]) -> [Message] {
+        // New compactions mark the exact last summarized message. In particular,
+        // .now must not leak messages written while the summary was being generated.
+        if let boundary = chat?.compactedThrough {
+            guard let index = history.firstIndex(where: { $0.id == boundary }) else { return [] }
+            return Array(history[history.index(after: index)...])
+        }
+        // Backward compatibility for chats compacted before the ID boundary existed.
+        return history.filter { message in chat?.compactedAt.map { message.createdAt > $0 } ?? true }
+    }
+
     func buildContext(
         chat: Chat, history: [Message], model: ModelDescriptor, toolSpecs: [ToolSpec] = [], codingContext: String? = nil,
         codingDynamicContext: String? = nil
     ) throws -> [EngineMessage] {
         // A compacted chat starts from its summary; older messages stay only on screen.
-        let history = Self.sanitizeToolExchanges(history.filter { message in
-            chat.compactedAt.map { message.createdAt > $0 } ?? true
-        })
+        let history = Self.sanitizeToolExchanges(Self.activeHistory(chat: chat, history: history))
         let budgetTokens = max(512, effectiveContext(for: model) - replyBudget(for: model))
         var result: [EngineMessage] = []
         var used = 0
@@ -842,9 +852,7 @@ public actor ConversationService {
         chat: Chat?, history: [Message], streamingText: String, input: String,
         toolSpecs: [ToolSpec], codingContext: String?, preferredLanguage: String, codingDynamicContext: String? = nil
     ) -> Int {
-        let history = history.filter { message in
-            chat?.compactedAt.map { message.createdAt > $0 } ?? true
-        }
+        let history = activeHistory(chat: chat, history: history)
         let specs = toolSpecs
         let system = [
             preferredLanguage.isEmpty ? "" : "Always reply in \(preferredLanguage) unless the user explicitly asks for another language.",

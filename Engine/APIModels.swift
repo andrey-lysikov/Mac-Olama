@@ -391,6 +391,9 @@ public struct OpenAIChatRequest: Codable, Sendable {
     public var repetition_penalty: Double?
     public var response_format: JSON?
     public var reasoning_effort: String?
+    public var tool_stream: Bool?
+    public struct Thinking: Codable, Sendable { public var type: String }
+    public var thinking: Thinking?
     public var chat_template_kwargs: JSON?
 
     public func sampling(default base: SamplingParams) -> SamplingParams {
