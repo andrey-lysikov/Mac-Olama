@@ -78,13 +78,13 @@ enum PrivacySettings {
 
         var title: String {
             switch self {
-            case .location: String(localized: "Location Services")
-            case .calendars: String(localized: "Calendars")
-            case .reminders: String(localized: "Reminders")
-            case .contacts: String(localized: "Contacts")
-            case .screen: String(localized: "Screen & System Audio Recording")
-            case .microphone: String(localized: "Microphone")
-            case .automation: String(localized: "Automation")
+            case .location: String(localized: "Location Services", table: "Tools")
+            case .calendars: String(localized: "Calendars", table: "Tools")
+            case .reminders: String(localized: "Reminders", table: "App")
+            case .contacts: String(localized: "Contacts", table: "App")
+            case .screen: String(localized: "Screen & System Audio Recording", table: "Tools")
+            case .microphone: String(localized: "Microphone", table: "Tools")
+            case .automation: String(localized: "Automation", table: "Tools")
             }
         }
     }
@@ -242,12 +242,12 @@ public struct ApprovedToolProvider: ToolProvider {
 
     private static func approvalTitle(for name: String) -> String? {
         switch name {
-        case "browser_type": String(localized: "Type this text in Safari?")
-        case "calendar_add_event": String(localized: "Add this event to the calendar?")
-        case "reminders_add": String(localized: "Add this reminder?")
-        case "notes_create": String(localized: "Create this note?")
-        case "screen_read": String(localized: "Read the text on your screen?")
-        case "run_shortcut": String(localized: "Run this shortcut?")
+        case "browser_type": String(localized: "Type this text in Safari?", table: "Tools")
+        case "calendar_add_event": String(localized: "Add this event to the calendar?", table: "Tools")
+        case "reminders_add": String(localized: "Add this reminder?", table: "Tools")
+        case "notes_create": String(localized: "Create this note?", table: "Tools")
+        case "screen_read": String(localized: "Read the text on your screen?", table: "Tools")
+        case "run_shortcut": String(localized: "Run this shortcut?", table: "Tools")
         default: nil
         }
     }

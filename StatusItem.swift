@@ -125,13 +125,13 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         let downloading = container.downloads.contains { $0.isRunning }
         switch state {
         case .unloaded:
-            button.toolTip = downloading ? String(localized: "Downloading model…") : String(localized: "Model unloaded")
+            button.toolTip = downloading ? String(localized: "Downloading model…", table: "App") : String(localized: "Model unloaded", table: "App")
         case .loading(let id, let progress):
-            button.toolTip = String(localized: "Loading model \(id)… \(progress.formatted(.percent.precision(.fractionLength(0))))")
+            button.toolTip = String(localized: "Loading model \(id)… \(progress.formatted(.percent.precision(.fractionLength(0))))", table: "App")
         case .ready(let id):
-            button.toolTip = String(localized: "Ready · \(id)")
+            button.toolTip = String(localized: "Ready · \(id)", table: "App")
         case .generating(let id, _, let tps):
-            button.toolTip = String(localized: "Generating · \(id) · \(Int(tps)) tok/s")
+            button.toolTip = String(localized: "Generating · \(id) · \(Int(tps)) tok/s", table: "App")
         case .error(let message):
             let warning = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: message)
             warning?.isTemplate = true
@@ -153,22 +153,22 @@ struct StatusMenuBuilder {
         menu.autoenablesItems = false
 
         menu.addItem(
-            item(String(localized: "Open Chat List"), "bubble.left.and.bubble.right", #selector(MenuActions.openChats), actions))
+            item(String(localized: "Open Chat List", table: "App"), "bubble.left.and.bubble.right", #selector(MenuActions.openChats), actions))
         menu.addItem(.separator())
-        menu.addItem(submenu(String(localized: "Model"), "cpu", modelSubmenu(actions)))
+        menu.addItem(submenu(String(localized: "Model", table: "App"), "cpu", modelSubmenu(actions)))
         menu.addItem(.separator())
         // No check mark in the menu: the item says whether autostart is on, a click switches it.
         menu.addItem(
             item(
-                container.settings.launchAtLogin ? String(localized: "Autostart is on") : String(localized: "Autostart is off"), "power",
+                container.settings.launchAtLogin ? String(localized: "Autostart is on", table: "App") : String(localized: "Autostart is off", table: "App"), "power",
                 #selector(MenuActions.toggleLaunchAtLogin), actions))
         menu.addItem(
-            item(String(localized: "Check for Updates"), "arrow.triangle.2.circlepath", #selector(MenuActions.checkUpdates), actions))
+            item(String(localized: "Check for Updates", table: "App"), "arrow.triangle.2.circlepath", #selector(MenuActions.checkUpdates), actions))
         // Values and lists live in the settings section.
-        menu.addItem(item(String(localized: "Settings"), "gearshape", #selector(MenuActions.openSettings), actions))
+        menu.addItem(item(String(localized: "Settings", table: "App"), "gearshape", #selector(MenuActions.openSettings), actions))
         menu.addItem(.separator())
-        menu.addItem(item(String(localized: "About"), "info.circle", #selector(MenuActions.openAbout), actions))
-        menu.addItem(item(String(localized: "Quit"), "xmark.circle", #selector(MenuActions.quit), actions))
+        menu.addItem(item(String(localized: "About", table: "App"), "info.circle", #selector(MenuActions.openAbout), actions))
+        menu.addItem(item(String(localized: "Quit", table: "App"), "xmark.circle", #selector(MenuActions.quit), actions))
         menu.items.forEach { $0.representedObject = actions }  // keep `actions` alive while the menu is open
         return menu
     }
@@ -176,7 +176,7 @@ struct StatusMenuBuilder {
     private func modelSubmenu(_ actions: MenuActions) -> NSMenu {
         let sub = NSMenu()
         sub.autoenablesItems = false
-        if container.models.isEmpty { sub.addItem(disabled(String(localized: "No models installed"), "tray")) }
+        if container.models.isEmpty { sub.addItem(disabled(String(localized: "No models installed", table: "App"), "tray")) }
         for (index, group) in container.modelsBySource.enumerated() {
             if index > 0 { sub.addItem(.separator()) }
             for model in group.models {
@@ -194,12 +194,12 @@ struct StatusMenuBuilder {
                     Self.setSymbol("exclamationmark.triangle", on: mi, color: .systemRed)
                     mi.toolTip = container.exhaustedText(for: model)
                 } else {
-                    mi.toolTip = model.kind == .vlm ? String(localized: "Understands images and text") : String(localized: "Text only")
+                    mi.toolTip = model.kind == .vlm ? String(localized: "Understands images and text", table: "App") : String(localized: "Text only", table: "App")
                 }
                 mi.state = model.id == container.activeModel?.id ? .on : .off
                 if !container.isAvailable(model) {
                     mi.isEnabled = false
-                    mi.toolTip = String(localized: "The server does not answer")
+                    mi.toolTip = String(localized: "The server does not answer", table: "App")
                 }
                 if fit.fit == .no, mi.isEnabled {
                     mi.attributedTitle = NSAttributedString(string: mi.title, attributes: [.foregroundColor: NSColor.systemRed])

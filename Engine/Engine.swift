@@ -191,25 +191,27 @@ public enum EngineError: DescribedError, Equatable, Sendable {
 extension EngineError {
     public var description: String {
         switch self {
-        case .noModelLoaded: String(localized: "No model is loaded.")
-        case .imagesNotSupported: String(localized: "This model does not accept images.")
-        case .busy: String(localized: "The model is busy with another request.")
+        case .noModelLoaded: String(localized: "No model is loaded.", table: "Engine")
+        case .imagesNotSupported: String(localized: "This model does not accept images.", table: "App")
+        case .busy: String(localized: "The model is busy with another request.", table: "Engine")
         case .promptTooLong(let tokens, let limit):
-            String(localized: "The prompt is \(tokens) tokens long, but the context window holds \(limit).")
-        case .generationFailed(let detail): String(localized: "Generation failed: \(detail)")
+            String(localized: "The prompt is \(tokens) tokens long, but the context window holds \(limit).", table: "Engine")
+        case .generationFailed(let detail): String(localized: "Generation failed: \(detail)", table: "Engine")
         case .unsupportedArchitecture(let type):
             String(
                 localized:
-                    "The MLX engine in this version of the app does not support this model's architecture (\(type)). Another conversion of it will not load either; choose a different model or wait for an app update."
+                    "The MLX engine in this version of the app does not support this model's architecture (\(type)). Another conversion of it will not load either; choose a different model or wait for an app update.",
+                table: "Engine"
             )
         case .loadFailed(let detail):
             // MLX reports a weight mismatch as keyNotFound.
             detail.contains("keyNotFound")
                 ? String(
                     localized:
-                        "This build of the model cannot be loaded: its weight files do not match what the current MLX engine expects. Try another conversion of the same model (another author or quantization). Details: \(detail)"
+                        "This build of the model cannot be loaded: its weight files do not match what the current MLX engine expects. Try another conversion of the same model (another author or quantization). Details: \(detail)",
+                    table: "Engine"
                 )
-                : String(localized: "The model could not be loaded: \(detail)")
+                : String(localized: "The model could not be loaded: \(detail)", table: "Engine")
         }
     }
 }

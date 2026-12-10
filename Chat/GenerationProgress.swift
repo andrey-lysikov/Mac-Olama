@@ -110,10 +110,10 @@ extension AnswerText {
             others.append(call.name)
         }
         var parts: [String] = []
-        if searches > 0 { parts.append(String(localized: "Searches: \(searches)")) }
-        if pages > 0 { parts.append(String(localized: "Pages read: \(pages)")) }
-        if !others.isEmpty { parts.append(String(localized: "Tools used: \(others.joined(separator: ", "))")) }
-        if let thoughtSeconds { parts.append(String(localized: "Thought for \(thoughtSeconds) s")) }
+        if searches > 0 { parts.append(String(localized: "Searches: \(searches)", table: "Chat")) }
+        if pages > 0 { parts.append(String(localized: "Pages read: \(pages)", table: "Chat")) }
+        if !others.isEmpty { parts.append(String(localized: "Tools used: \(others.joined(separator: ", "))", table: "Chat")) }
+        if let thoughtSeconds { parts.append(String(localized: "Thought for \(thoughtSeconds) s", table: "Chat")) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
@@ -200,12 +200,12 @@ struct GenerationProgressView: View {
             if case .loading(_, let fraction) = engineState {
                 HStack(spacing: 8) {
                     WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
-                    Text(String(localized: "Loading model… \(fraction.formatted(.percent.precision(.fractionLength(0))))"))
+                    Text(String(localized: "Loading model… \(fraction.formatted(.percent.precision(.fractionLength(0))))", table: "Chat"))
                 }
             } else if let retry = progress.connectionRetry {
                 HStack(spacing: 8) {
                     WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
-                    Text(String(localized: "Cloud connection failed. Retry \(retry.attempt) of \(retry.maximum)…"))
+                    Text(String(localized: "Cloud connection failed. Retry \(retry.attempt) of \(retry.maximum)…", table: "Chat"))
                 }
             } else if let since = progress.thinkingSince {
                 LiveLine(thinking: true, since: since, tokens: progress.tokens, firstToken: progress.firstToken)
@@ -257,10 +257,10 @@ private struct LiveLine: View {
 
     private func text(seconds: Int) -> String {
         switch (thinking, tokens > 0) {
-        case (true, true): String(localized: "Thinking · \(seconds) s · Tokens: \(speed(at: .now))/s (\(tokens))")
-        case (true, false): String(localized: "Thinking · \(seconds) s")
-        case (false, true): String(localized: "Answering · \(seconds) s · Tokens: \(speed(at: .now))/s (\(tokens))")
-        case (false, false): String(localized: "Answering · \(seconds) s")
+        case (true, true): String(localized: "Thinking · \(seconds) s · Tokens: \(speed(at: .now))/s (\(tokens))", table: "Chat")
+        case (true, false): String(localized: "Thinking · \(seconds) s", table: "Chat")
+        case (false, true): String(localized: "Answering · \(seconds) s · Tokens: \(speed(at: .now))/s (\(tokens))", table: "Chat")
+        case (false, false): String(localized: "Answering · \(seconds) s", table: "Chat")
         }
     }
 
@@ -292,7 +292,7 @@ struct QueuedQuestion: Identifiable, Equatable {
     var summary: String {
         guard text.isEmpty else { return text }
         var parts = documents.map(\.name)
-        if !images.isEmpty { parts.append(String(localized: "Images: \(images.count)")) }
+        if !images.isEmpty { parts.append(String(localized: "Images: \(images.count)", table: "Chat")) }
         return parts.joined(separator: ", ")
     }
 }
@@ -310,7 +310,7 @@ struct QueuedQuestionsView: View {
         VStack(alignment: .trailing, spacing: 8) {
             // Ctrl+S sends the first waiting question, also from the AppKit composer.
             if let first = questions.first {
-                Button(String(localized: "Send Now")) { onSendNow(first.id) }
+                Button(String(localized: "Send Now", table: "Chat")) { onSendNow(first.id) }
                     .keyboardShortcut("s", modifiers: .control)
                     .hidden()
                     .accessibilityIdentifier("queue.sendFirst")
@@ -323,7 +323,7 @@ struct QueuedQuestionsView: View {
                         Text(verbatim: question.summary).lineLimit(3).font(.system(size: scaledText))
                             .padding(.horizontal, 12).padding(.vertical, 7)
                             .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        Label(String(localized: "Queued · send now: Ctrl+S"), systemImage: "clock").font(.caption2).foregroundStyle(.secondary)
+                        Label(String(localized: "Queued · send now: Ctrl+S", table: "Chat"), systemImage: "clock").font(.caption2).foregroundStyle(.secondary)
                     }
                     .foregroundStyle(.secondary)
                     // Interrupts the current answer and sends this question at once.
@@ -333,8 +333,8 @@ struct QueuedQuestionsView: View {
                         Image(systemName: "arrow.up.circle")
                     }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
-                    .help(String(localized: "Send Now") + " (Ctrl+S)")
-                    .accessibilityLabel(String(localized: "Send Now"))
+                    .help(String(localized: "Send Now", table: "Chat") + " (Ctrl+S)")
+                    .accessibilityLabel(String(localized: "Send Now", table: "Chat"))
                     .accessibilityIdentifier("queue.sendNow")
                     Button {
                         onRemove(question.id)
@@ -342,7 +342,7 @@ struct QueuedQuestionsView: View {
                         Image(systemName: "xmark.circle")
                     }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
-                    .accessibilityLabel(String(localized: "Remove"))
+                    .accessibilityLabel(String(localized: "Remove", table: "Chat"))
                     .accessibilityIdentifier("queue.remove")
                 }
             }

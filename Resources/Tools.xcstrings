@@ -10,7 +10,6 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ file %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -21,7 +20,6 @@
       }
     },
     "Add this event to the calendar?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -32,7 +30,6 @@
       }
     },
     "Add this reminder?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -43,7 +40,6 @@
       }
     },
     "Allow a remote skill?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -54,7 +50,6 @@
       }
     },
     "Allow coding access to this project?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -65,7 +60,6 @@
       }
     },
     "Append to" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -76,7 +70,6 @@
       }
     },
     "Apply changes to %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -87,7 +80,6 @@
       }
     },
     "Apply this patch?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -98,7 +90,6 @@
       }
     },
     "Automation" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -109,7 +100,6 @@
       }
     },
     "Calendars" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -120,7 +110,6 @@
       }
     },
     "Change the current Git branch?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -131,7 +120,6 @@
       }
     },
     "Clone this repository?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -142,7 +130,6 @@
       }
     },
     "Commit staged changes?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -152,8 +139,17 @@
         }
       }
     },
+    "Contains %lld item(s): %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contains %1$lld item(s): %2$@"
+          }
+        }
+      }
+    },
     "Create" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -164,7 +160,6 @@
       }
     },
     "Create a pull request or merge request?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -175,7 +170,6 @@
       }
     },
     "Create folder %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -186,7 +180,6 @@
       }
     },
     "Create or update script %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -197,7 +190,6 @@
       }
     },
     "Create this note?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -207,8 +199,17 @@
         }
       }
     },
+    "Delete file %@?" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить файл %@?"
+          }
+        }
+      }
+    },
     "Delete folder %@ and its contents?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -219,7 +220,6 @@
       }
     },
     "Fetch from %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -230,7 +230,6 @@
       }
     },
     "Location Services" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -241,7 +240,6 @@
       }
     },
     "Microphone" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -252,7 +250,6 @@
       }
     },
     "Move %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -263,7 +260,6 @@
       }
     },
     "No readable SKILL.md at %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -274,7 +270,6 @@
       }
     },
     "Open %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -285,7 +280,6 @@
       }
     },
     "Pack %@ into %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -296,7 +290,6 @@
       }
     },
     "Pull with fast-forward only?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -307,7 +300,6 @@
       }
     },
     "Push to the remote repository?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -318,7 +310,6 @@
       }
     },
     "Read the text on your screen?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -329,7 +320,6 @@
       }
     },
     "Rename %@ to %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -340,7 +330,6 @@
       }
     },
     "Replace" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -351,7 +340,6 @@
       }
     },
     "Roll back the latest coding changes?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -362,7 +350,6 @@
       }
     },
     "Run this coding command?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -373,7 +360,6 @@
       }
     },
     "Run this Git operation?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -384,7 +370,6 @@
       }
     },
     "Run this shortcut?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -395,7 +380,6 @@
       }
     },
     "Screen & System Audio Recording" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -406,7 +390,6 @@
       }
     },
     "The skill is text instructions for this chat only. It grants no file, command or network permissions." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -417,7 +400,6 @@
       }
     },
     "Type this text in Safari?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {

@@ -9,30 +9,7 @@
   ],
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ error %lld: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ошибка %@ %lld: %@"
-          }
-        }
-      }
-    },
-    "%@ requests" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ запросов"
-          }
-        }
-      }
-    },
     "Enter the server address, e.g. http://localhost:8080." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -43,7 +20,6 @@
       }
     },
     "Generation failed: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -54,7 +30,6 @@
       }
     },
     "No model is loaded." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -64,8 +39,17 @@
         }
       }
     },
+    "Server error %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server error %1$lld: %2$@"
+          }
+        }
+      }
+    },
     "the answer is not JSON" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -76,7 +60,6 @@
       }
     },
     "The MLX engine in this version of the app does not support this model's architecture (%@). Another conversion of it will not load either; choose a different model or wait for an app update." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -87,7 +70,6 @@
       }
     },
     "The model could not be loaded: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -98,7 +80,6 @@
       }
     },
     "The model is busy with another request." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -109,7 +90,6 @@
       }
     },
     "The prompt is %lld tokens long, but the context window holds %lld." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -120,7 +100,6 @@
       }
     },
     "The server did not answer in %lld s. Check the address and port." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -131,7 +110,6 @@
       }
     },
     "The server does not answer as an OpenAI-compatible API: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -142,7 +120,6 @@
       }
     },
     "The server has no model “%@”." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -153,7 +130,6 @@
       }
     },
     "The server has no model “%@”. Available: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -164,7 +140,6 @@
       }
     },
     "This build of the model cannot be loaded: its weight files do not match what the current MLX engine expects. Try another conversion of the same model (another author or quantization). Details: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {

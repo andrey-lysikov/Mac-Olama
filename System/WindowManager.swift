@@ -66,7 +66,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
             switch id {
             case .chats:
                 window = makeWindow(
-                    id: id, title: String(localized: "Chats"), size: NSSize(width: 1000, height: 660),
+                    id: id, title: String(localized: "Chats", table: "System"), size: NSSize(width: 1000, height: 660),
                     root: AnyView(ChatsWindowView().environment(container)))
             }
             window.identifier = NSUserInterfaceItemIdentifier(id.rawValue)

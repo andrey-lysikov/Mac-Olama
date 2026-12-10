@@ -260,7 +260,7 @@ struct SpotlightInterpreter {
         var target = calendar.date(from: components)!
         if target < .now { target = calendar.date(byAdding: .year, value: 1, to: target)! }
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: .now), to: calendar.startOfDay(for: target)).day ?? 0
-        return String(localized: "\(days) days")
+        return String(localized: "\(days) days", table: "System")
     }
 
     private static func weekdayOfDate(_ text: String) -> String? {

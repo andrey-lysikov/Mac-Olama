@@ -44,7 +44,7 @@ public enum CloudClient {
             let name = nickname.isEmpty ? (object["username"] as? String ?? "") : nickname
             let level = object["user_level_name"] as? String ?? ""
             return CloudProfile(
-                name: name.isEmpty ? String(localized: "Signed in") : name,
+                name: name.isEmpty ? String(localized: "Signed in", table: "Models") : name,
                 planName: level.isEmpty ? nil : level,
                 avatarURL: (object["avatar"] as? String).flatMap { URL(string: $0) })
         case .openAI:
@@ -228,7 +228,7 @@ public enum CloudClient {
     private static func openAIProfile(tokens: CloudTokens) -> CloudProfile {
         let jwt = jwtClaims(tokens.idToken ?? tokens.accessToken)
         let auth = jwt["https://api.openai.com/auth"] as? [String: Any] ?? [:]
-        let name = (jwt["name"] as? String) ?? (jwt["email"] as? String) ?? String(localized: "Signed in")
+        let name = (jwt["name"] as? String) ?? (jwt["email"] as? String) ?? String(localized: "Signed in", table: "Models")
         let plan = (auth["chatgpt_plan_type"] as? String)?.replacingOccurrences(of: "_", with: " ").capitalized
         return CloudProfile(name: name, planName: plan)
     }
@@ -356,9 +356,9 @@ public enum CloudClient {
                 resetAt: (raw["reset_time"] as? String).flatMap(isoDate), interval: interval)
         }
         let entries = [
-            entry("limit_5h", id: "primary", title: String(localized: "5-hour window"), interval: .fiveHours),
-            entry("limit_month_total", id: "monthly", title: String(localized: "This month"), interval: .month)
-                ?? entry("limit_month_code", id: "monthly", title: String(localized: "This month"), interval: .month),
+            entry("limit_5h", id: "primary", title: String(localized: "5-hour window", table: "Models"), interval: .fiveHours),
+            entry("limit_month_total", id: "monthly", title: String(localized: "This month", table: "Models"), interval: .month)
+                ?? entry("limit_month_code", id: "monthly", title: String(localized: "This month", table: "Models"), interval: .month),
         ].compactMap { $0 }
         return CloudQuota(entries: entries)
     }
@@ -369,16 +369,16 @@ public enum CloudClient {
         let limits = object["rate_limit"] as? [String: Any] ?? [:]
         var entries: [CloudQuota.Entry] = []
         if let primary = limits["primary_window"] as? [String: Any] {
-            entries.append(quotaEntry(id: "primary", fallback: String(localized: "5-hour window"), raw: primary))
+            entries.append(quotaEntry(id: "primary", fallback: String(localized: "5-hour window", table: "Models"), raw: primary))
         }
         if let secondary = limits["secondary_window"] as? [String: Any] {
-            entries.append(quotaEntry(id: "secondary", fallback: String(localized: "This week"), raw: secondary))
+            entries.append(quotaEntry(id: "secondary", fallback: String(localized: "This week", table: "Models"), raw: secondary))
         }
         let individual = (object["individual_limit"] as? [String: Any]) ?? (limits["individual_limit"] as? [String: Any])
         if let individual, let used = number(individual["used"]), let limit = number(individual["limit"]), limit > 0 {
             entries.append(
                 CloudQuota.Entry(
-                    id: "monthly", title: String(localized: "This month"), usedRatio: used / limit,
+                    id: "monthly", title: String(localized: "This month", table: "Models"), usedRatio: used / limit,
                     resetAt: date(individual["resets_at"] ?? individual["reset_at"]), interval: .month))
         }
         let plan = (object["plan_type"] as? String) ?? (limits["plan_type"] as? String)
@@ -389,8 +389,8 @@ public enum CloudClient {
         let seconds = number(raw["limit_window_seconds"]).map(Int.init)
         let title =
             switch seconds {
-            case 18_000: String(localized: "5-hour window")
-            case 604_800: String(localized: "This week")
+            case 18_000: String(localized: "5-hour window", table: "Models")
+            case 604_800: String(localized: "This week", table: "Models")
             default: fallback
             }
         let interval: CloudUsageInterval? = switch seconds {

@@ -24,7 +24,7 @@ struct QuickPanelView: View {
         // Transcript above, newest exchange right over the field.
         VStack(spacing: 0) {
             if viewModel.isLoadingChat {
-                Text(String(localized: "Loading…"))
+                Text(String(localized: "Loading…", table: "Chat"))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 24)
@@ -163,7 +163,7 @@ struct QuickPanelView: View {
                 modelPicker
                 ContextPermissionControl(
                     used: viewModel.contextUsed, limit: viewModel.contextLimit,
-                    modelName: viewModel.activeModel?.name ?? String(localized: "No model"),
+                    modelName: viewModel.activeModel?.name ?? String(localized: "No model", table: "Chat"),
                     mode: viewModel.chat.map { container.permissionMode(for: $0.id) } ?? .ask,
                     compacting: viewModel.compacting,
                     canCompact: viewModel.chat != nil && !viewModel.isGenerating && !viewModel.messages.isEmpty
@@ -207,7 +207,7 @@ struct QuickPanelView: View {
                         || (container.contextTokens(for: m).map { viewModel.contextUsed > $0 } ?? false))
             }
             if container.models.isEmpty {
-                Button(String(localized: "Model Library…")) { WindowManager.shared.openModels() }
+                Button(String(localized: "Model Library…", table: "Chat")) { WindowManager.shared.openModels() }
             }
         } label: {
             if let model = viewModel.activeModel {
@@ -219,7 +219,7 @@ struct QuickPanelView: View {
                 }
                 .foregroundStyle(container.isAvailable(model) ? .primary : .tertiary)
             } else {
-                Text(String(localized: "No model")).font(.callout)
+                Text(String(localized: "No model", table: "Chat")).font(.callout)
             }
         }
         .menuStyle(.borderlessButton)
@@ -274,12 +274,12 @@ private struct SpotlightResultView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(command.input).font(.system(size: 15, weight: .medium, design: .monospaced)).lineLimit(1)
                     if viewModel.spotlightIsLaunching {
-                        Text(String(localized: "Opening Terminal…"))
+                        Text(String(localized: "Opening Terminal…", table: "Chat"))
                             .font(.caption).foregroundStyle(.secondary)
                     } else {
                         Text(command.mode == .terminal
-                            ? String(localized: "Enter to run in Terminal")
-                            : String(localized: "Enter to run here"))
+                            ? String(localized: "Enter to run in Terminal", table: "Chat")
+                            : String(localized: "Enter to run here", table: "Chat"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -291,17 +291,17 @@ private struct SpotlightResultView: View {
                     if viewModel.spotlightIsLaunching {
                         HStack(spacing: 6) {
                             WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
-                            Text(String(localized: "Launching…"))
+                            Text(String(localized: "Launching…", table: "Chat"))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     } else {
-                        Text(String(localized: "Enter to open · Tab to complete"))
+                        Text(String(localized: "Enter to open · Tab to complete", table: "Chat"))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
             } else if viewModel.spotlightIsLoading {
                 WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
-                Text(String(localized: "Getting Bank of Russia rates…"))
+                Text(String(localized: "Getting Bank of Russia rates…", table: "Chat"))
                     .font(.callout).foregroundStyle(.secondary)
             } else if let error = viewModel.spotlightFailure {
                 Image(systemName: "exclamationmark.triangle").foregroundStyle(.orange)
@@ -314,7 +314,7 @@ private struct SpotlightResultView: View {
                         Text(verbatim: "=").foregroundStyle(.secondary)
                         Text(result).font(.system(size: 20, weight: .semibold)).lineLimit(1)
                     }
-                    Text(viewModel.spotlightSource ?? String(localized: "Enter to copy the result"))
+                    Text(viewModel.spotlightSource ?? String(localized: "Enter to copy the result", table: "Chat"))
                         .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 8)
@@ -325,13 +325,13 @@ private struct SpotlightResultView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(viewModel.showsSpotlightCopied ? Color.green : Color.secondary)
-                .help(String(localized: "Copy result"))
+                .help(String(localized: "Copy result", table: "Chat"))
             }
             if viewModel.spotlightCommand != nil || viewModel.spotlightApplication != nil || viewModel.spotlightIsLoading || viewModel.spotlightFailure != nil {
                 Spacer(minLength: 0)
             }
             if viewModel.showsSpotlightCopied {
-                Text(String(localized: "Copied"))
+                Text(String(localized: "Copied", table: "Chat"))
                     .font(.caption).foregroundStyle(.green)
             }
         }
@@ -368,7 +368,7 @@ private struct SpotlightCommandRunView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .help(String(localized: "Stop command"))
+                    .help(String(localized: "Stop command", table: "Chat"))
                     .accessibilityIdentifier("spotlight.command.stop")
                 } else {
                     Button(action: viewModel.dismissSpotlightCommand) {
@@ -376,18 +376,18 @@ private struct SpotlightCommandRunView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
-                    .help(String(localized: "Dismiss command result"))
+                    .help(String(localized: "Dismiss command result", table: "Chat"))
                     .accessibilityIdentifier("spotlight.command.dismiss")
                 }
             }
             Group {
                 if run.isRunning {
-                    Text(String(localized: "Running · Enter sends a line to stdin"))
+                    Text(String(localized: "Running · Enter sends a line to stdin", table: "Chat"))
                         .foregroundStyle(.secondary)
                 } else {
                     switch run.status {
                     case .finished(let status):
-                        Text(String(localized: "Finished · Exit code \(status)"))
+                        Text(String(localized: "Finished · Exit code \(status)", table: "Chat"))
                     case .failed(let error):
                         Text(error)
                     case .running:
@@ -399,7 +399,7 @@ private struct SpotlightCommandRunView: View {
             if !run.output.isEmpty || !run.isRunning {
                 ScrollViewReader { proxy in
                     ScrollView {
-                        Text(run.output.isEmpty ? String(localized: "No output") : run.output)
+                        Text(run.output.isEmpty ? String(localized: "No output", table: "Chat") : run.output)
                             .font(.system(size: 12, design: .monospaced))
                             .foregroundStyle(run.output.isEmpty ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -595,7 +595,7 @@ struct AttachmentStrip: View {
 
 struct NoAnswerLine: View {
     var body: some View {
-        Label(String(localized: "The model gave no answer. Ask again or rephrase the question."), systemImage: "exclamationmark.bubble")
+        Label(String(localized: "The model gave no answer. Ask again or rephrase the question.", table: "Chat"), systemImage: "exclamationmark.bubble")
             .font(.callout).foregroundStyle(.secondary)
     }
 }

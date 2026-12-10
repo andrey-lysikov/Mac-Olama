@@ -193,9 +193,9 @@ enum SpotlightTerminalError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .automation:
-            String(localized: "Allow Mac-Olama to control Terminal in Privacy & Security → Automation, then try again.")
+            String(localized: "Allow Mac-Olama to control Terminal in Privacy & Security → Automation, then try again.", table: "System")
         case .failed(let detail):
-            String(localized: "Terminal could not run the command: \(detail)")
+            String(localized: "Terminal could not run the command: \(detail)", table: "System")
         }
     }
 }

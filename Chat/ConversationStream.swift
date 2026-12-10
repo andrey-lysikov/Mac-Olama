@@ -366,7 +366,7 @@ final class ConversationStreamCoordinator {
                 case .image(let data, let thumbnail):
                     self.pendingImages.append(PendingImage(data: data, mimeType: "image/png", thumbnail: thumbnail))
                 case .document(let document): self.pendingDocuments.append(document)
-                case .unsupported: self.errorMessage = String(localized: "Unsupported file: \(fileURL.lastPathComponent)")
+                case .unsupported: self.errorMessage = String(localized: "Unsupported file: \(fileURL.lastPathComponent)", table: "Chat")
                 }
             }
         }
@@ -377,7 +377,7 @@ final class ConversationStreamCoordinator {
             do {
                 pendingDocuments.append(try await WebPageDocument.fetch(url))
             } catch {
-                errorMessage = String(localized: "Could not load the page: \(url.absoluteString)")
+                errorMessage = String(localized: "Could not load the page: \(url.absoluteString)", table: "Chat")
             }
         }
     }
@@ -399,13 +399,13 @@ final class ConversationStreamCoordinator {
         case .webURL(let url): attach(webURL: url)
         case .image(let image):
             guard delegate?.acceptsImages == true else {
-                errorMessage = String(localized: "This model does not accept images.")
+                errorMessage = String(localized: "This model does not accept images.", table: "App")
                 return true
             }
             attach(image: image)
         case .text(let text):
             guard text.count >= Self.pastedTextThreshold else { return false }
-            pendingDocuments.append(DocumentInput(name: String(localized: "Pasted text"), text: text))
+            pendingDocuments.append(DocumentInput(name: String(localized: "Pasted text", table: "Chat"), text: text))
         case nil: return false
         }
         return true

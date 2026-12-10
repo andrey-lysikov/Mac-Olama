@@ -562,11 +562,11 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
                 if let converted = await SpotlightRates.shared.convert(amount: amount, from: from, to: to) {
                     guard !Task.isCancelled else { return }
                     self.spotlightResult = Self.spotlightNumber(converted.value) + " " + to
-                    self.spotlightSource = String(localized: "Bank of Russia rate for \(converted.date)")
+                    self.spotlightSource = String(localized: "Bank of Russia rate for \(converted.date)", table: "Chat")
                     self.spotlightIsLoading = false
                 } else {
                     guard !Task.isCancelled else { return }
-                    self.spotlightFailure = String(localized: "Rates unavailable. Check the connection and try again.")
+                    self.spotlightFailure = String(localized: "Rates unavailable. Check the connection and try again.", table: "Chat")
                     self.spotlightIsLoading = false
                 }
             }
@@ -574,35 +574,35 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             spotlightAmount = Self.spotlightNumber(amount) + " " + from
             spotlightResult = Self.spotlightNumber(value) + " " + to
         case .worldClock(let zone):
-            spotlightAmount = String(localized: "Time in \(zone)")
+            spotlightAmount = String(localized: "Time in \(zone)", table: "Chat")
             spotlightResult = Self.worldClockString(zone: zone)
         case .dateAnswer(let answer):
             spotlightResult = answer
         case .timer(let minutes):
-            spotlightAmount = String(localized: "Timer")
-            spotlightResult = String(localized: "Enter to set a \(Self.formatMinutes(minutes)) timer")
-            spotlightSource = String(localized: "Notification when it ends")
+            spotlightAmount = String(localized: "Timer", table: "Chat")
+            spotlightResult = String(localized: "Enter to set a \(Self.formatMinutes(minutes)) timer", table: "Chat")
+            spotlightSource = String(localized: "Notification when it ends", table: "Chat")
         case .fileSearch(let query):
-            spotlightAmount = String(localized: "Files")
-            spotlightResult = String(localized: "Enter to search “\(query)”")
-            spotlightSource = String(localized: "Opens the first result; ⌘Enter shows in Finder")
+            spotlightAmount = String(localized: "Files", table: "App")
+            spotlightResult = String(localized: "Enter to search “\(query)”", table: "Chat")
+            spotlightSource = String(localized: "Opens the first result; ⌘Enter shows in Finder", table: "Chat")
         case .openWebsite(let url):
-            spotlightAmount = String(localized: "Website")
+            spotlightAmount = String(localized: "Website", table: "Chat")
             spotlightResult = url
-            spotlightSource = String(localized: "Enter to open in the browser")
+            spotlightSource = String(localized: "Enter to open in the browser", table: "Chat")
         case .openSystemSettings(_):
-            spotlightAmount = String(localized: "System Settings")
-            spotlightResult = String(localized: "Enter to open")
+            spotlightAmount = String(localized: "System Settings", table: "Chat")
+            spotlightResult = String(localized: "Enter to open", table: "Chat")
         case .copyText(let payload):
-            spotlightAmount = String(localized: "Copy")
+            spotlightAmount = String(localized: "Copy", table: "App")
             spotlightResult = payload.count > 60 ? String(payload.prefix(60)) + "…" : payload
-            spotlightSource = String(localized: "Enter to copy to the clipboard")
+            spotlightSource = String(localized: "Enter to copy to the clipboard", table: "Chat")
         case .reminder(let title, let due):
-            spotlightAmount = String(localized: "Reminder")
+            spotlightAmount = String(localized: "Reminder", table: "App")
             spotlightResult = title
-            spotlightSource = due.map { String(localized: "Due \($0)") } ?? String(localized: "No due date")
+            spotlightSource = due.map { String(localized: "Due \($0)", table: "Chat") } ?? String(localized: "No due date", table: "Chat")
         case .systemCommand(let command):
-            spotlightAmount = String(localized: "System")
+            spotlightAmount = String(localized: "System", table: "Chat")
             spotlightResult = Self.systemCommandLabel(command)
         }
     }
@@ -625,14 +625,14 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     private static func systemCommandLabel(_ command: String) -> String {
         switch command {
-        case "shutdown": return String(localized: "Shut down")
-        case "restart": return String(localized: "Restart")
-        case "sleep": return String(localized: "Sleep")
-        case "lock": return String(localized: "Lock screen")
-        case "mute": return String(localized: "Mute")
-        case "volume:up": return String(localized: "Volume up")
-        case "volume:down": return String(localized: "Volume down")
-        case let v where v.hasPrefix("volume:"): return String(localized: "Volume \(v.dropFirst(7))")
+        case "shutdown": return String(localized: "Shut down", table: "Chat")
+        case "restart": return String(localized: "Restart", table: "Chat")
+        case "sleep": return String(localized: "Sleep", table: "Chat")
+        case "lock": return String(localized: "Lock screen", table: "Chat")
+        case "mute": return String(localized: "Mute", table: "Chat")
+        case "volume:up": return String(localized: "Volume up", table: "Chat")
+        case "volume:down": return String(localized: "Volume down", table: "Chat")
+        case let v where v.hasPrefix("volume:"): return String(localized: "Volume \(v.dropFirst(7))", table: "Chat")
         default: return command
         }
     }
@@ -673,7 +673,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
                     // Bring the panel back with the query restored and the reason shown.
                     self.spotlightDismissedInput = nil
                     self.input = query
-                    self.spotlightFailure = String(localized: "The application could not be opened.")
+                    self.spotlightFailure = String(localized: "The application could not be opened.", table: "Chat")
                     self.onSpotlightLaunchFailed?()
                 }
             }
@@ -800,25 +800,25 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         let center = UNUserNotificationCenter.current()
         Task {
             guard await NotificationService.shared.ensureAllowed() else {
-                self.spotlightFailure = String(localized: "Notifications are off. Allow them in System Settings.")
+                self.spotlightFailure = String(localized: "Notifications are off. Allow them in System Settings.", table: "Chat")
                 return
             }
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "Timer")
-            content.body = String(localized: "\(Self.formatMinutes(minutes)) is up")
+            content.title = String(localized: "Timer", table: "Chat")
+            content.body = String(localized: "\(Self.formatMinutes(minutes)) is up", table: "Chat")
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: minutes * 60, repeats: false)
             try? await center.add(UNNotificationRequest(identifier: "timer-\(UUID().uuidString)", content: content, trigger: trigger))
             self.spotlightCopied = false
-            self.spotlightResult = String(localized: "Timer set")
-            self.spotlightSource = String(localized: "Notification in \(Self.formatMinutes(minutes))")
+            self.spotlightResult = String(localized: "Timer set", table: "Chat")
+            self.spotlightSource = String(localized: "Notification in \(Self.formatMinutes(minutes))", table: "Chat")
         }
     }
 
     private func addSpotlightReminder(title: String, due: String?) {
         Task {
             guard await CalendarAccess.allowed(.reminder) else {
-                self.spotlightFailure = String(localized: "No access to Reminders. Allow it in System Settings.")
+                self.spotlightFailure = String(localized: "No access to Reminders. Allow it in System Settings.", table: "Chat")
                 return
             }
             let reminder = EKReminder(eventStore: CalendarAccess.store)
@@ -830,10 +830,10 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             }
             do {
                 try CalendarAccess.store.save(reminder, commit: true)
-                self.spotlightResult = String(localized: "Reminder added")
+                self.spotlightResult = String(localized: "Reminder added", table: "Chat")
                 self.spotlightSource = title
             } catch {
-                self.spotlightFailure = String(localized: "The reminder could not be saved.")
+                self.spotlightFailure = String(localized: "The reminder could not be saved.", table: "Chat")
             }
         }
     }
@@ -1042,7 +1042,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         if performSpotlight() { return }
         guard !quotaBlocked, !compacting else { return }
         guard container.activeModel != nil else {
-            stream.errorMessage = String(localized: "No model selected. Download one from the menu.")
+            stream.errorMessage = String(localized: "No model selected. Download one from the menu.", table: "Chat")
             return
         }
         if shouldSuggestCompaction { return }  // Banner already visible; user must choose.

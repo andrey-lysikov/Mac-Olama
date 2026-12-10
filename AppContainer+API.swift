@@ -53,7 +53,7 @@ extension AppContainer {
         guard settings.apiServerEnabled else { return }
         guard !apiPortBusy else {
             apiStatus = .portBusy(port: port)
-            NotificationService.shared.send(title: String(localized: "API port in use"), body: Self.portBusyText(port))
+            NotificationService.shared.send(title: String(localized: "API port in use", table: "App"), body: Self.portBusyText(port))
             return
         }
         apiStatus = .starting
@@ -89,7 +89,7 @@ extension AppContainer {
     }
 
     static func portBusyText(_ port: Int) -> String {
-        String(localized: "Port \(port) is taken by another program: choose a free one to turn the API on.")
+        String(localized: "Port \(port) is taken by another program: choose a free one to turn the API on.", table: "App")
     }
 
     func stopAPI() {

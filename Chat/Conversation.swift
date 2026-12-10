@@ -42,15 +42,15 @@ public enum ConversationError: Error, Equatable {
 extension ConversationError: CustomStringConvertible {
     public var description: String {
         switch self {
-        case .noActiveModel: String(localized: "No model is chosen for this chat.")
-        case .chatNotFound: String(localized: "This chat no longer exists.")
-        case .unknownTool(let name): String(localized: "The model asked for an unknown tool: \(name)")
+        case .noActiveModel: String(localized: "No model is chosen for this chat.", table: "Chat")
+        case .chatNotFound: String(localized: "This chat no longer exists.", table: "Chat")
+        case .unknownTool(let name): String(localized: "The model asked for an unknown tool: \(name)", table: "Chat")
         case .tooManyToolIterations:
-            String(localized: "The model kept calling tools without answering; the round limit was reached.")
+            String(localized: "The model kept calling tools without answering; the round limit was reached.", table: "Chat")
         case .cloudModelRequestFailed(let retries, let reason):
-            String(localized: "The cloud model request failed after \(retries) automatic retries: \(reason)")
+            String(localized: "The cloud model request failed after \(retries) automatic retries: \(reason)", table: "Chat")
         case .failedRunNotFound:
-            String(localized: "The failed response is no longer available. Send the question again.")
+            String(localized: "The failed response is no longer available. Send the question again.", table: "Chat")
         }
     }
 }
@@ -455,7 +455,7 @@ public actor ConversationService {
                 if await run.claimTerminal() { continuation.yield(.finished(assistant)) }
                 // Explain a reply cut off while still reasoning.
                 if finish == .length {
-                    continuation.yield(.failed(String(localized: "The answer stopped at the limit of \(sampling.maxTokens ?? 0) tokens.")))
+                    continuation.yield(.failed(String(localized: "The answer stopped at the limit of \(sampling.maxTokens ?? 0) tokens.", table: "Chat")))
                 }
             }
         } catch is CancellationError {
@@ -486,8 +486,8 @@ public actor ConversationService {
         case let engine as EngineError: engine.description
         case let conversation as ConversationError: conversation.description
         case let url as URLError:
-            String(localized: "The model server did not answer: \(url.localizedDescription)")
-        case is CancellationError: String(localized: "The answer was stopped.")
+            String(localized: "The model server did not answer: \(url.localizedDescription)", table: "Chat")
+        case is CancellationError: String(localized: "The answer was stopped.", table: "Chat")
         default: error.localizedDescription
         }
     }
@@ -1057,300 +1057,300 @@ enum AnswerText {
         case "web_search":
             let engine = searchProvider == "google" ? "Google" : "DuckDuckGo"
             return line(
-                shown.text("query").map { String(localized: "Searching \(engine) for “\($0)”…") } ?? String(localized: "Searching \(engine)…"),
+                shown.text("query").map { String(localized: "Searching \(engine) for “\($0)”…", table: "Chat") } ?? String(localized: "Searching \(engine)…", table: "Chat"),
                 "magnifyingglass")
         case "fetch_url":
-            return line(shown.page("url").map { String(localized: "Reading \($0)…") } ?? String(localized: "Opening the page…"), "globe")
+            return line(shown.page("url").map { String(localized: "Reading \($0)…", table: "Chat") } ?? String(localized: "Opening the page…", table: "Chat"), "globe")
         case "read_file":
-            return line(shown.file("path").map { String(localized: "Reading \($0)…") } ?? String(localized: "Looking at your files…"), "doc.text")
+            return line(shown.file("path").map { String(localized: "Reading \($0)…", table: "Chat") } ?? String(localized: "Looking at your files…", table: "Chat"), "doc.text")
         case "search_files":
             return line(
-                shown.text("query").map { String(localized: "Looking for “\($0)” in your files…") } ?? String(localized: "Looking at your files…"),
+                shown.text("query").map { String(localized: "Looking for “\($0)” in your files…", table: "Chat") } ?? String(localized: "Looking at your files…", table: "Chat"),
                 "folder")
         case "recognize_text":
             return line(
-                shown.file("path").map { String(localized: "Recognizing the text in \($0)…") } ?? String(localized: "Recognizing the text…"),
+                shown.file("path").map { String(localized: "Recognizing the text in \($0)…", table: "Chat") } ?? String(localized: "Recognizing the text…", table: "Chat"),
                 "text.viewfinder")
         case "write_file":
-            return line(shown.file("path").map { String(localized: "Writing \($0)…") } ?? String(localized: "Writing a file…"), "square.and.pencil")
+            return line(shown.file("path").map { String(localized: "Writing \($0)…", table: "Chat") } ?? String(localized: "Writing a file…", table: "Chat"), "square.and.pencil")
         case "open_item":
             let target = shown.page("target") ?? shown.file("target")
-            return line(target.map { String(localized: "Opening \($0)…") } ?? String(localized: "Opening…"), "arrow.up.forward.app")
+            return line(target.map { String(localized: "Opening \($0)…", table: "Chat") } ?? String(localized: "Opening…", table: "Chat"), "arrow.up.forward.app")
         case "move_file":
-            if let from = shown.file("from"), let to = shown.file("to") { return line(String(localized: "Moving \(from) to \(to)…"), "folder") }
-            return line(String(localized: "Moving a file…"), "folder")
+            if let from = shown.file("from"), let to = shown.file("to") { return line(String(localized: "Moving \(from) to \(to)…", table: "Chat"), "folder") }
+            return line(String(localized: "Moving a file…", table: "Chat"), "folder")
         case "make_archive":
             return line(
-                shown.file("path").map { String(localized: "Packing \($0) into an archive…") } ?? String(localized: "Packing into an archive…"),
+                shown.file("path").map { String(localized: "Packing \($0) into an archive…", table: "Chat") } ?? String(localized: "Packing into an archive…", table: "Chat"),
                 "archivebox")
         case "spotlight_search":
             return line(
-                shown.text("query").map { String(localized: "Searching this Mac for “\($0)”…") } ?? String(localized: "Searching this Mac…"),
+                shown.text("query").map { String(localized: "Searching this Mac for “\($0)”…", table: "Chat") } ?? String(localized: "Searching this Mac…", table: "Chat"),
                 "magnifyingglass")
         case "get_location":
-            return line(String(localized: "Finding where this Mac is…"), "location")
+            return line(String(localized: "Finding where this Mac is…", table: "Chat"), "location")
         case "get_route":
-            guard let to = shown.text("to") else { return line(String(localized: "Planning the route…"), "map") }
+            guard let to = shown.text("to") else { return line(String(localized: "Planning the route…", table: "Chat"), "map") }
             return line(
-                shown.text("from").map { String(localized: "Planning the route from \($0) to \(to)…") }
-                    ?? String(localized: "Planning the route to \(to)…"), "map")
+                shown.text("from").map { String(localized: "Planning the route from \($0) to \(to)…", table: "Chat") }
+                    ?? String(localized: "Planning the route to \(to)…", table: "Chat"), "map")
         case "search_places":
-            guard let query = shown.text("query") else { return line(String(localized: "Looking on the map…"), "mappin.and.ellipse") }
+            guard let query = shown.text("query") else { return line(String(localized: "Looking on the map…", table: "Chat"), "mappin.and.ellipse") }
             return line(
-                shown.text("near").map { String(localized: "Looking for “\(query)” near \($0)…") }
-                    ?? String(localized: "Looking for “\(query)” on the map…"), "mappin.and.ellipse")
+                shown.text("near").map { String(localized: "Looking for “\(query)” near \($0)…", table: "Chat") }
+                    ?? String(localized: "Looking for “\(query)” on the map…", table: "Chat"), "mappin.and.ellipse")
         case "geocode":
             return line(
-                shown.text("query").map { String(localized: "Looking up “\($0)” on the map…") } ?? String(localized: "Looking up the address…"),
+                shown.text("query").map { String(localized: "Looking up “\($0)” on the map…", table: "Chat") } ?? String(localized: "Looking up the address…", table: "Chat"),
                 "mappin")
         case "find_trips":
-            guard var to = shown.text("to") else { return line(String(localized: "Looking for trips…"), "tram") }
+            guard var to = shown.text("to") else { return line(String(localized: "Looking for trips…", table: "Chat"), "tram") }
             if let date = shown.text("date") { to += ", " + date }
             return line(
-                shown.text("from").map { String(localized: "Looking for trips from \($0) to \(to)…") }
-                    ?? String(localized: "Looking for trips to \(to)…"), "tram")
+                shown.text("from").map { String(localized: "Looking for trips from \($0) to \(to)…", table: "Chat") }
+                    ?? String(localized: "Looking for trips to \(to)…", table: "Chat"), "tram")
         case "get_weather":
             return line(
-                shown.text("location").map { String(localized: "Checking the weather in \($0)…") } ?? String(localized: "Checking the weather…"),
+                shown.text("location").map { String(localized: "Checking the weather in \($0)…", table: "Chat") } ?? String(localized: "Checking the weather…", table: "Chat"),
                 "cloud.sun")
         case "calendar_events":
             let days = shown.text("days").flatMap { $0 == "1" ? nil : $0 }
             let text =
                 switch (shown.text("from"), days) {
-                case (let from?, let days?): String(localized: "Looking at the calendar: \(days) days from \(from)…")
-                case (let from?, nil): String(localized: "Looking at the calendar for \(from)…")
-                case (nil, let days?): String(localized: "Looking at the calendar for the next \(days) days…")
-                case (nil, nil): String(localized: "Looking at today's calendar…")
+                case (let from?, let days?): String(localized: "Looking at the calendar: \(days) days from \(from)…", table: "Chat")
+                case (let from?, nil): String(localized: "Looking at the calendar for \(from)…", table: "Chat")
+                case (nil, let days?): String(localized: "Looking at the calendar for the next \(days) days…", table: "Chat")
+                case (nil, nil): String(localized: "Looking at today's calendar…", table: "Chat")
                 }
             return line(text, "calendar")
         case "calendar_add_event":
-            guard let title = shown.text("title") else { return line(String(localized: "Adding an event to the calendar…"), "calendar.badge.plus") }
+            guard let title = shown.text("title") else { return line(String(localized: "Adding an event to the calendar…", table: "Chat"), "calendar.badge.plus") }
             return line(
-                shown.text("start").map { String(localized: "Adding “\(title)” to the calendar on \($0)…") }
-                    ?? String(localized: "Adding “\(title)” to the calendar…"), "calendar.badge.plus")
+                shown.text("start").map { String(localized: "Adding “\(title)” to the calendar on \($0)…", table: "Chat") }
+                    ?? String(localized: "Adding “\(title)” to the calendar…", table: "Chat"), "calendar.badge.plus")
         case "reminders_list":
             return line(
-                shown.text("list").map { String(localized: "Looking at the reminders in “\($0)”…") } ?? String(localized: "Looking at the reminders…"),
+                shown.text("list").map { String(localized: "Looking at the reminders in “\($0)”…", table: "Chat") } ?? String(localized: "Looking at the reminders…", table: "Chat"),
                 "checklist")
         case "reminders_add":
             return line(
-                shown.text("title").map { String(localized: "Adding the reminder “\($0)”…") } ?? String(localized: "Adding a reminder…"),
+                shown.text("title").map { String(localized: "Adding the reminder “\($0)”…", table: "Chat") } ?? String(localized: "Adding a reminder…", table: "Chat"),
                 "checklist")
         case "set_timer":
             let message = shown.text("message") ?? ""
-            if let at = shown.text("at") { return line(String(localized: "Setting a timer for \(at): “\(message)”…"), "timer") }
-            if let minutes = shown.number("minutes") { return line(String(localized: "Setting a timer for \(minutes) min: “\(message)”…"), "timer") }
-            return line(String(localized: "Setting a timer…"), "timer")
+            if let at = shown.text("at") { return line(String(localized: "Setting a timer for \(at): “\(message)”…", table: "Chat"), "timer") }
+            if let minutes = shown.number("minutes") { return line(String(localized: "Setting a timer for \(minutes) min: “\(message)”…", table: "Chat"), "timer") }
+            return line(String(localized: "Setting a timer…", table: "Chat"), "timer")
         case "list_timers":
-            return line(String(localized: "Checking the timers…"), "timer")
+            return line(String(localized: "Checking the timers…", table: "Chat"), "timer")
         case "cancel_timer":
             return line(
-                shown.number("number").map { String(localized: "Cancelling timer \($0)…") } ?? String(localized: "Cancelling a timer…"), "timer")
+                shown.number("number").map { String(localized: "Cancelling timer \($0)…", table: "Chat") } ?? String(localized: "Cancelling a timer…", table: "Chat"), "timer")
         case "clipboard_read":
-            return line(String(localized: "Reading the clipboard…"), "doc.on.clipboard")
+            return line(String(localized: "Reading the clipboard…", table: "Chat"), "doc.on.clipboard")
         case "clipboard_write":
             return line(
-                shown.text("text").map { String(localized: "Copying “\($0)” to the clipboard…") } ?? String(localized: "Copying to the clipboard…"),
+                shown.text("text").map { String(localized: "Copying “\($0)” to the clipboard…", table: "Chat") } ?? String(localized: "Copying to the clipboard…", table: "Chat"),
                 "doc.on.clipboard")
         case "screen_read":
-            return line(String(localized: "Reading the screen…"), "macwindow")
+            return line(String(localized: "Reading the screen…", table: "Chat"), "macwindow")
         case "currency_rate":
-            guard let from = shown.text("from") else { return line(String(localized: "Checking the Bank of Russia rate…"), "banknote") }
+            guard let from = shown.text("from") else { return line(String(localized: "Checking the Bank of Russia rate…", table: "Chat"), "banknote") }
             var pair = (shown.number("amount").map { $0 + " " } ?? "") + from.uppercased() + " → " + (shown.text("to")?.uppercased() ?? "RUB")
             if let date = shown.text("date") { pair += ", " + date }
-            return line(String(localized: "Checking the Bank of Russia rate: \(pair)…"), "banknote")
+            return line(String(localized: "Checking the Bank of Russia rate: \(pair)…", table: "Chat"), "banknote")
         case "run_javascript":
             return line(
-                shown.text("code", limit: 60).map { String(localized: "Calculating \($0)…") } ?? String(localized: "Calculating…"), "function")
+                shown.text("code", limit: 60).map { String(localized: "Calculating \($0)…", table: "Chat") } ?? String(localized: "Calculating…", table: "Chat"), "function")
         case "contacts_search":
             return line(
-                shown.text("query").map { String(localized: "Looking for “\($0)” in the contacts…") }
-                    ?? String(localized: "Looking in the contacts…"), "person.crop.circle")
+                shown.text("query").map { String(localized: "Looking for “\($0)” in the contacts…", table: "Chat") }
+                    ?? String(localized: "Looking in the contacts…", table: "Chat"), "person.crop.circle")
         case "notes_search":
             return line(
-                shown.text("query").map { String(localized: "Looking for “\($0)” in the notes…") } ?? String(localized: "Looking at the notes…"),
+                shown.text("query").map { String(localized: "Looking for “\($0)” in the notes…", table: "Chat") } ?? String(localized: "Looking at the notes…", table: "Chat"),
                 "note.text")
         case "notes_read":
             return line(
-                shown.text("title").map { String(localized: "Reading the note “\($0)”…") } ?? String(localized: "Looking at the notes…"),
+                shown.text("title").map { String(localized: "Reading the note “\($0)”…", table: "Chat") } ?? String(localized: "Looking at the notes…", table: "Chat"),
                 "note.text")
         case "notes_create":
             return line(
-                shown.text("title").map { String(localized: "Creating the note “\($0)”…") } ?? String(localized: "Creating a note…"),
+                shown.text("title").map { String(localized: "Creating the note “\($0)”…", table: "Chat") } ?? String(localized: "Creating a note…", table: "Chat"),
                 "note.text.badge.plus")
         case "mail_search":
             let sent = shown.text("mailbox") == "sent"
             let text =
                 if let query = shown.text("query") {
-                    sent ? String(localized: "Looking for “\(query)” in the sent mail…") : String(localized: "Looking for “\(query)” in the mail…")
+                    sent ? String(localized: "Looking for “\(query)” in the sent mail…", table: "Chat") : String(localized: "Looking for “\(query)” in the mail…", table: "Chat")
                 } else if sent {
-                    String(localized: "Looking at the sent mail…")
+                    String(localized: "Looking at the sent mail…", table: "Chat")
                 } else if shown.flag("unread") {
-                    String(localized: "Looking at the unread mail…")
+                    String(localized: "Looking at the unread mail…", table: "Chat")
                 } else {
-                    String(localized: "Looking at the latest mail…")
+                    String(localized: "Looking at the latest mail…", table: "Chat")
                 }
             return line(text, "envelope.open")
         case "mail_read":
             // Which email it is comes with the result: `detail(for:result:)` names its subject.
-            return line(String(localized: "Reading an email…"), "envelope.open")
+            return line(String(localized: "Reading an email…", table: "Chat"), "envelope.open")
         case "mail_attachment":
             return line(
-                shown.file("name").map { String(localized: "Reading the attachment \($0)…") } ?? String(localized: "Reading an attachment…"),
+                shown.file("name").map { String(localized: "Reading the attachment \($0)…", table: "Chat") } ?? String(localized: "Reading an attachment…", table: "Chat"),
                 "paperclip")
         case "mail_draft":
-            guard let subject = shown.text("subject") else { return line(String(localized: "Preparing an email…"), "envelope") }
+            guard let subject = shown.text("subject") else { return line(String(localized: "Preparing an email…", table: "Chat"), "envelope") }
             return line(
-                shown.text("to").map { String(localized: "Preparing the email “\(subject)” to \($0)…") }
-                    ?? String(localized: "Preparing the email “\(subject)”…"), "envelope")
+                shown.text("to").map { String(localized: "Preparing the email “\(subject)” to \($0)…", table: "Chat") }
+                    ?? String(localized: "Preparing the email “\(subject)”…", table: "Chat"), "envelope")
         case "mac_info":
             let text =
                 switch shown.text("topic") {
-                case "battery": String(localized: "Checking the battery…")
-                case "storage": String(localized: "Checking the storage…")
-                case "memory": String(localized: "Checking the memory…")
-                case "processes": String(localized: "Checking what is running on this Mac…")
-                case "network": String(localized: "Checking this Mac's network…")
-                default: String(localized: "Checking this Mac…")
+                case "battery": String(localized: "Checking the battery…", table: "Chat")
+                case "storage": String(localized: "Checking the storage…", table: "Chat")
+                case "memory": String(localized: "Checking the memory…", table: "Chat")
+                case "processes": String(localized: "Checking what is running on this Mac…", table: "Chat")
+                case "network": String(localized: "Checking this Mac's network…", table: "Chat")
+                default: String(localized: "Checking this Mac…", table: "Chat")
                 }
             return line(text, "desktopcomputer")
         case "network_check":
             let host = shown.page("host") ?? shown.text("host")
             let text: String? =
                 switch (shown.text("action"), host) {
-                case ("ping", let host?): String(localized: "Pinging \(host)…")
-                case ("traceroute", let host?): String(localized: "Tracing the route to \(host)…")
-                case ("dns", let host?): String(localized: "Looking up \(host) in DNS…")
-                case ("http", let host?): String(localized: "Requesting \(host)…")
-                case ("port", let host?): shown.number("port").map { String(localized: "Checking port \($0) on \(host)…") }
-                case ("speed", _): String(localized: "Measuring the connection speed…")
+                case ("ping", let host?): String(localized: "Pinging \(host)…", table: "Chat")
+                case ("traceroute", let host?): String(localized: "Tracing the route to \(host)…", table: "Chat")
+                case ("dns", let host?): String(localized: "Looking up \(host) in DNS…", table: "Chat")
+                case ("http", let host?): String(localized: "Requesting \(host)…", table: "Chat")
+                case ("port", let host?): shown.number("port").map { String(localized: "Checking port \($0) on \(host)…", table: "Chat") }
+                case ("speed", _): String(localized: "Measuring the connection speed…", table: "Chat")
                 default: nil
                 }
-            return line(text ?? String(localized: "Checking the network…"), "network")
+            return line(text ?? String(localized: "Checking the network…", table: "Chat"), "network")
         case "mac_control":
             let value = shown.text("value") ?? shown.number("value")
             let text: String? =
                 switch shown.text("action") {
-                case "volume": value.map { String(localized: "Setting the volume to \($0)…") }
-                case "mute": String(localized: "Muting the sound…")
-                case "unmute": String(localized: "Turning the sound back on…")
-                case "dark_mode": String(localized: "Switching to the dark appearance…")
-                case "light_mode": String(localized: "Switching to the light appearance…")
-                case "open_app": value.map { String(localized: "Opening \($0)…") }
-                case "status": String(localized: "Checking this Mac's settings…")
+                case "volume": value.map { String(localized: "Setting the volume to \($0)…", table: "Chat") }
+                case "mute": String(localized: "Muting the sound…", table: "Chat")
+                case "unmute": String(localized: "Turning the sound back on…", table: "Chat")
+                case "dark_mode": String(localized: "Switching to the dark appearance…", table: "Chat")
+                case "light_mode": String(localized: "Switching to the light appearance…", table: "Chat")
+                case "open_app": value.map { String(localized: "Opening \($0)…", table: "Chat") }
+                case "status": String(localized: "Checking this Mac's settings…", table: "Chat")
                 default: nil
                 }
-            return line(text ?? String(localized: "Changing this Mac's settings…"), "slider.horizontal.3")
+            return line(text ?? String(localized: "Changing this Mac's settings…", table: "Chat"), "slider.horizontal.3")
         case "music_control":
             let text =
                 switch shown.text("action") {
-                case "now_playing": String(localized: "Checking what is playing in Music…")
-                case "play": String(localized: "Starting Music…")
-                case "pause": String(localized: "Pausing Music…")
-                case "next": String(localized: "Skipping to the next track…")
-                case "previous": String(localized: "Going back to the previous track…")
-                default: String(localized: "Controlling Music…")
+                case "now_playing": String(localized: "Checking what is playing in Music…", table: "Chat")
+                case "play": String(localized: "Starting Music…", table: "Chat")
+                case "pause": String(localized: "Pausing Music…", table: "Chat")
+                case "next": String(localized: "Skipping to the next track…", table: "Chat")
+                case "previous": String(localized: "Going back to the previous track…", table: "Chat")
+                default: String(localized: "Controlling Music…", table: "Chat")
                 }
             return line(text, "music.note")
         case "browser_open":
             return line(
-                shown.page("url").map { String(localized: "Opening \($0) in Safari…") } ?? String(localized: "Opening a page in Safari…"),
+                shown.page("url").map { String(localized: "Opening \($0) in Safari…", table: "Chat") } ?? String(localized: "Opening a page in Safari…", table: "Chat"),
                 "safari")
         case "browser_tabs":
-            return line(String(localized: "Looking at the Safari tabs…"), "safari")
+            return line(String(localized: "Looking at the Safari tabs…", table: "Chat"), "safari")
         case "browser_read":
             return line(
-                shown.number("tab").map { String(localized: "Reading tab \($0) in Safari…") } ?? String(localized: "Reading the page in Safari…"),
+                shown.number("tab").map { String(localized: "Reading tab \($0) in Safari…", table: "Chat") } ?? String(localized: "Reading the page in Safari…", table: "Chat"),
                 "safari")
         case "browser_back":
-            return line(String(localized: "Going back in Safari…"), "safari")
+            return line(String(localized: "Going back in Safari…", table: "Chat"), "safari")
         case "browser_click":
             return line(
-                shown.number("element").map { String(localized: "Clicking element \($0) in Safari…") } ?? String(localized: "Clicking in Safari…"),
+                shown.number("element").map { String(localized: "Clicking element \($0) in Safari…", table: "Chat") } ?? String(localized: "Clicking in Safari…", table: "Chat"),
                 "cursorarrow.click")
         case "browser_type":
             return line(
-                shown.text("text", limit: 60).map { String(localized: "Typing “\($0)” in Safari…") } ?? String(localized: "Typing in Safari…"),
+                shown.text("text", limit: 60).map { String(localized: "Typing “\($0)” in Safari…", table: "Chat") } ?? String(localized: "Typing in Safari…", table: "Chat"),
                 "keyboard")
         case "list_shortcuts":
-            return line(String(localized: "Looking at the shortcuts…"), "bolt")
+            return line(String(localized: "Looking at the shortcuts…", table: "Chat"), "bolt")
         case "run_shortcut":
             return line(
-                shown.text("name").map { String(localized: "Running the shortcut \($0)…") } ?? String(localized: "Running a shortcut…"), "bolt")
+                shown.text("name").map { String(localized: "Running the shortcut \($0)…", table: "Chat") } ?? String(localized: "Running a shortcut…", table: "Chat"), "bolt")
         case "project_bind":
-            return line(shown.file("path").map { String(localized: "Binding the project \($0)…") } ?? String(localized: "Binding the project…"), "folder")
+            return line(shown.file("path").map { String(localized: "Binding the project \($0)…", table: "Chat") } ?? String(localized: "Binding the project…", table: "Chat"), "folder")
         case "task_update":
-            return line(String(localized: "Updating the coding plan…"), "list.bullet.clipboard")
+            return line(String(localized: "Updating the coding plan…", table: "Chat"), "list.bullet.clipboard")
         case "read_tool_output":
-            return line(String(localized: "Reading more tool output…"), "doc.text")
+            return line(String(localized: "Reading more tool output…", table: "Chat"), "doc.text")
         case "read_attachment":
-            return line(String(localized: "Reading more of the attachment…"), "doc.text")
+            return line(String(localized: "Reading more of the attachment…", table: "Chat"), "doc.text")
         case "project_read":
-            return line(shown.file("path").map { String(localized: "Reading \($0)…") } ?? String(localized: "Reading the project…"), "doc.text")
+            return line(shown.file("path").map { String(localized: "Reading \($0)…", table: "Chat") } ?? String(localized: "Reading the project…", table: "Chat"), "doc.text")
         case "project_search", "project_symbols":
-            return line(shown.text("query").map { String(localized: "Searching the project for “\($0)”…") } ?? String(localized: "Searching the project…"), "magnifyingglass")
+            return line(shown.text("query").map { String(localized: "Searching the project for “\($0)”…", table: "Chat") } ?? String(localized: "Searching the project…", table: "Chat"), "magnifyingglass")
         case "list_skills":
-            return line(String(localized: "Looking for project skills…"), "sparkles")
+            return line(String(localized: "Looking for project skills…", table: "Chat"), "sparkles")
         case "read_skill":
-            return line(shown.file("path").map { String(localized: "Reading the skill \($0)…") } ?? String(localized: "Reading a project skill…"), "sparkles")
+            return line(shown.file("path").map { String(localized: "Reading the skill \($0)…", table: "Chat") } ?? String(localized: "Reading a project skill…", table: "Chat"), "sparkles")
         case "edit_file":
-            return line(shown.file("path").map { String(localized: "Editing \($0)…") } ?? String(localized: "Editing a file…"), "square.and.pencil")
+            return line(shown.file("path").map { String(localized: "Editing \($0)…", table: "Chat") } ?? String(localized: "Editing a file…", table: "Chat"), "square.and.pencil")
         case "apply_patch":
-            return line(String(localized: "Applying a patch…"), "square.and.pencil")
+            return line(String(localized: "Applying a patch…", table: "Chat"), "square.and.pencil")
         case "rollback_latest":
-            return line(String(localized: "Rolling back coding changes…"), "arrow.uturn.backward")
+            return line(String(localized: "Rolling back coding changes…", table: "Chat"), "arrow.uturn.backward")
         case "verify_changes":
-            return line(shown.text("command").map { String(localized: "Verifying with \($0)…") } ?? String(localized: "Verifying changes with a build or tests…"), "checkmark.circle")
+            return line(shown.text("command").map { String(localized: "Verifying with \($0)…", table: "Chat") } ?? String(localized: "Verifying changes with a build or tests…", table: "Chat"), "checkmark.circle")
         case "create_script":
-            return line(shown.file("path").map { String(localized: "Creating the script \($0)…") } ?? String(localized: "Creating a script…"), "square.and.pencil")
+            return line(shown.file("path").map { String(localized: "Creating the script \($0)…", table: "Chat") } ?? String(localized: "Creating a script…", table: "Chat"), "square.and.pencil")
         case "run_script":
-            return line(shown.file("path").map { String(localized: "Running the script \($0)…") } ?? String(localized: "Running a script…"), "play")
+            return line(shown.file("path").map { String(localized: "Running the script \($0)…", table: "Chat") } ?? String(localized: "Running a script…", table: "Chat"), "play")
         case "run_process":
-            return line(shown.text("executable").map { String(localized: "Running \($0)…") } ?? String(localized: "Running a process…"), "terminal")
+            return line(shown.text("executable").map { String(localized: "Running \($0)…", table: "Chat") } ?? String(localized: "Running a process…", table: "Chat"), "terminal")
         case "run_shell":
-            return line(shown.text("command", limit: 100).map { String(localized: "Running \($0)…") } ?? String(localized: "Running a shell command…"), "terminal")
+            return line(shown.text("command", limit: 100).map { String(localized: "Running \($0)…", table: "Chat") } ?? String(localized: "Running a shell command…", table: "Chat"), "terminal")
         case "command_output":
-            return line(String(localized: "Reading background command output…"), "terminal")
+            return line(String(localized: "Reading background command output…", table: "Chat"), "terminal")
         case "command_cancel":
-            return line(String(localized: "Cancelling a background command…"), "stop.circle")
+            return line(String(localized: "Cancelling a background command…", table: "Chat"), "stop.circle")
         case "command_tasks":
-            return line(String(localized: "Checking background commands…"), "terminal")
+            return line(String(localized: "Checking background commands…", table: "Chat"), "terminal")
         case "git_clone":
-            return line(shown.text("url").map { String(localized: "Cloning \($0)…") } ?? String(localized: "Cloning a repository…"), "arrow.triangle.branch")
+            return line(shown.text("url").map { String(localized: "Cloning \($0)…", table: "Chat") } ?? String(localized: "Cloning a repository…", table: "Chat"), "arrow.triangle.branch")
         case "git_status":
-            return line(String(localized: "Checking Git status…"), "arrow.triangle.branch")
+            return line(String(localized: "Checking Git status…", table: "Chat"), "arrow.triangle.branch")
         case "git_diff":
-            return line(String(localized: "Reviewing the Git diff…"), "arrow.triangle.branch")
+            return line(String(localized: "Reviewing the Git diff…", table: "Chat"), "arrow.triangle.branch")
         case "git_log", "git_show":
-            return line(String(localized: "Reading Git history…"), "arrow.triangle.branch")
+            return line(String(localized: "Reading Git history…", table: "Chat"), "arrow.triangle.branch")
         case "git_add", "git_unstage":
-            return line(shown.list("paths").map { String(localized: "Changing the Git index: \($0)…") } ?? String(localized: "Changing the Git index…"), "arrow.triangle.branch")
+            return line(shown.list("paths").map { String(localized: "Changing the Git index: \($0)…", table: "Chat") } ?? String(localized: "Changing the Git index…", table: "Chat"), "arrow.triangle.branch")
         case "git_commit":
-            return line(shown.text("message").map { String(localized: "Committing “\($0)”…") } ?? String(localized: "Creating a commit…"), "arrow.triangle.branch")
+            return line(shown.text("message").map { String(localized: "Committing “\($0)”…", table: "Chat") } ?? String(localized: "Creating a commit…", table: "Chat"), "arrow.triangle.branch")
         case "git_fetch", "git_pull", "git_push":
-            return line(String(localized: "Synchronizing with the remote repository…"), "arrow.triangle.branch")
+            return line(String(localized: "Synchronizing with the remote repository…", table: "Chat"), "arrow.triangle.branch")
         case "git_branch", "git_stash", "git_tag":
             let action = shown.text("action") ?? call.name.replacingOccurrences(of: "git_", with: "")
-            return line(String(localized: "Git \(action)…"), "arrow.triangle.branch")
+            return line(String(localized: "Git \(action)…", table: "Chat"), "arrow.triangle.branch")
         case "git_merge", "git_rebase":
             let branch = shown.text("branch") ?? shown.text("onto")
-            return line(branch.map { String(localized: "Updating the branch from \($0)…") } ?? String(localized: "Updating the branch…"), "arrow.triangle.branch")
+            return line(branch.map { String(localized: "Updating the branch from \($0)…", table: "Chat") } ?? String(localized: "Updating the branch…", table: "Chat"), "arrow.triangle.branch")
         case "git_cherry_pick":
-            return line(String(localized: "Cherry-picking commits…"), "arrow.triangle.branch")
+            return line(String(localized: "Cherry-picking commits…", table: "Chat"), "arrow.triangle.branch")
         case "review_list":
-            return line(String(localized: "Reading pull requests or merge requests…"), "arrow.triangle.branch")
+            return line(String(localized: "Reading pull requests or merge requests…", table: "Chat"), "arrow.triangle.branch")
         case "review_create":
-            return line(shown.text("title").map { String(localized: "Creating the review “\($0)”…") } ?? String(localized: "Creating a pull request or merge request…"), "arrow.triangle.branch")
+            return line(shown.text("title").map { String(localized: "Creating the review “\($0)”…", table: "Chat") } ?? String(localized: "Creating a pull request or merge request…", table: "Chat"), "arrow.triangle.branch")
         case "project_index":
-            return line(String(localized: "Indexing the project…"), "folder")
+            return line(String(localized: "Indexing the project…", table: "Chat"), "folder")
         case "lsp_definition":
-            return line(shown.file("path").map { String(localized: "Finding a definition in \($0)…") } ?? String(localized: "Finding a definition…"), "location")
+            return line(shown.file("path").map { String(localized: "Finding a definition in \($0)…", table: "Chat") } ?? String(localized: "Finding a definition…", table: "Chat"), "location")
         case "lsp_references":
-            return line(shown.file("path").map { String(localized: "Finding references in \($0)…") } ?? String(localized: "Finding references…"), "location")
+            return line(shown.file("path").map { String(localized: "Finding references in \($0)…", table: "Chat") } ?? String(localized: "Finding references…", table: "Chat"), "location")
         case "lsp_diagnostics":
-            return line(shown.file("path").map { String(localized: "Checking diagnostics in \($0)…") } ?? String(localized: "Checking diagnostics…"), "stethoscope")
+            return line(shown.file("path").map { String(localized: "Checking diagnostics in \($0)…", table: "Chat") } ?? String(localized: "Checking diagnostics…", table: "Chat"), "stethoscope")
         default:
-            return line(String(localized: "Using \(call.name)…"), "wrench.and.screwdriver")
+            return line(String(localized: "Using \(call.name)…", table: "Chat"), "wrench.and.screwdriver")
         }
     }
 
@@ -1363,15 +1363,15 @@ enum AnswerText {
         }
         switch call.name {
         case "mail_read":
-            return first(after: "Subject:").map { String(localized: "Reading the email “\($0)”") }
+            return first(after: "Subject:").map { String(localized: "Reading the email “\($0)”", table: "Chat") }
         case "browser_read", "browser_back", "browser_click", "browser_type":
             // "Safari tab: <title> — <address>": the title, or the address of a page that has none.
             guard let tab = first(after: "Safari tab:") else { return nil }
             let title = tab.components(separatedBy: " — ").first { !$0.isEmpty } ?? tab
             switch call.name {
-            case "browser_read": return String(localized: "Reading “\(title)” in Safari")
-            case "browser_back": return String(localized: "Going back to “\(title)” in Safari")
-            case "browser_click": return String(localized: "Clicking in Safari, now on “\(title)”")
+            case "browser_read": return String(localized: "Reading “\(title)” in Safari", table: "Chat")
+            case "browser_back": return String(localized: "Going back to “\(title)” in Safari", table: "Chat")
+            case "browser_click": return String(localized: "Clicking in Safari, now on “\(title)”", table: "Chat")
             default: return nil
             }
         default:

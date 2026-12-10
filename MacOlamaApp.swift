@@ -177,20 +177,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if shift { mi.keyEquivalentModifierMask = [.command, .shift] }
             return mi
         }
-        let quit = item(String(localized: "Close Window"), #selector(closeWindowOrQuit), "q")
+        let quit = item(String(localized: "Close Window", table: "App"), #selector(closeWindowOrQuit), "q")
         quit.target = self
         add("Mac-Olama", [quit])
-        add(String(localized: "File"), [item(String(localized: "Close Window"), #selector(NSWindow.performClose(_:)), "w")])
+        add(String(localized: "File", table: "App"), [item(String(localized: "Close Window", table: "App"), #selector(NSWindow.performClose(_:)), "w")])
         add(
-            String(localized: "Edit"),
+            String(localized: "Edit", table: "App"),
             [
-                item(String(localized: "Undo"), Selector(("undo:")), "z"),
-                item(String(localized: "Redo"), Selector(("redo:")), "z", shift: true),
+                item(String(localized: "Undo", table: "App"), Selector(("undo:")), "z"),
+                item(String(localized: "Redo", table: "App"), Selector(("redo:")), "z", shift: true),
                 .separator(),
-                item(String(localized: "Cut"), #selector(NSText.cut(_:)), "x"),
-                item(String(localized: "Copy"), #selector(NSText.copy(_:)), "c"),
-                item(String(localized: "Paste"), #selector(NSText.paste(_:)), "v"),
-                item(String(localized: "Select All"), #selector(NSText.selectAll(_:)), "a"),
+                item(String(localized: "Cut", table: "App"), #selector(NSText.cut(_:)), "x"),
+                item(String(localized: "Copy", table: "App"), #selector(NSText.copy(_:)), "c"),
+                item(String(localized: "Paste", table: "App"), #selector(NSText.paste(_:)), "v"),
+                item(String(localized: "Select All", table: "App"), #selector(NSText.selectAll(_:)), "a"),
             ])
         NSApp.mainMenu = main
     }

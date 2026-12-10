@@ -520,7 +520,7 @@ extension CodingToolProvider {
         guard isAllowed(candidate) else { throw CodingError.projectNotAllowed(candidate.path) }
         if let confirmation = configuration.confirmation {
             let allowed = await confirmation.confirm(
-                title: String(localized: "Allow coding access to this project?"), detail: expanded, chatID: chatID,
+                title: String(localized: "Allow coding access to this project?", table: "Tools"), detail: expanded, chatID: chatID,
                 category: .projectAccess)
             guard allowed else { return "error: the user declined project access" }
         }
@@ -638,7 +638,7 @@ extension CodingToolProvider {
         let relativePath = relative(url, root: root)
         guard try await approveDiff(
             chatID: chatID,
-            title: String(localized: "Apply changes to \(relativePath)?"), diff: makeDiff(path: relativePath, old: old, new: new))
+            title: String(localized: "Apply changes to \(relativePath)?", table: "Tools"), diff: makeDiff(path: relativePath, old: old, new: new))
         else {
             return "error: the user declined the edit"
         }
@@ -679,7 +679,7 @@ extension CodingToolProvider {
         let checked = try await ToolProcess.runResult(
             git, ["apply", "--check", "--whitespace=nowarn", "-"], stdin: Data(patch.utf8), timeout: 30, directory: root)
         guard checked.status == 0 else { throw CodingError.commandFailed("Patch validation failed:\n\(redact(checked.output))") }
-        guard try await approveDiff(chatID: chatID, title: String(localized: "Apply this patch?"), diff: patch) else {
+        guard try await approveDiff(chatID: chatID, title: String(localized: "Apply this patch?", table: "Tools"), diff: patch) else {
             return "error: the user declined the patch"
         }
         let snapshot = await configuration.snapshots.begin(chatID: chatID, root: root, files: files)
@@ -714,7 +714,7 @@ extension CodingToolProvider {
         let relativePath = relative(url, root: root)
         guard let confirmation = configuration.confirmation else { return "error: no confirmation service" }
         guard await confirmation.confirm(
-            title: String(localized: "Create folder \(relativePath)?"), detail: url.path,
+            title: String(localized: "Create folder \(relativePath)?", table: "Tools"), detail: url.path,
             chatID: chatID, category: .fileEdit)
         else {
             return "error: the user declined the folder creation"
@@ -742,7 +742,7 @@ extension CodingToolProvider {
         let relativePath = relative(url, root: root)
         guard let confirmation = configuration.confirmation else { return "error: no confirmation service" }
         guard await confirmation.confirm(
-            title: String(localized: "Delete file \(relativePath)?"), detail: url.path,
+            title: String(localized: "Delete file \(relativePath)?", table: "Tools"), detail: url.path,
             chatID: chatID, category: .fileDelete)
         else {
             return "error: the user declined the deletion"
@@ -774,10 +774,10 @@ extension CodingToolProvider {
         let contents = (try? FileManager.default.contentsOfDirectory(atPath: url.path)) ?? []
         let detail = contents.isEmpty
             ? url.path
-            : "\(url.path)\n\(String(localized: "Contains \(contents.count) item(s): \(contents.prefix(10).joined(separator: ", "))"))"
+            : "\(url.path)\n\(String(localized: "Contains \(contents.count) item(s): \(contents.prefix(10).joined(separator: ", "))", table: "Tools"))"
         guard let confirmation = configuration.confirmation else { return "error: no confirmation service" }
         guard await confirmation.confirm(
-            title: String(localized: "Delete folder \(relativePath) and its contents?"), detail: detail,
+            title: String(localized: "Delete folder \(relativePath) and its contents?", table: "Tools"), detail: detail,
             chatID: chatID, category: .fileDelete)
         else {
             return "error: the user declined the deletion"
@@ -802,7 +802,7 @@ extension CodingToolProvider {
         let paths = snapshot.entries.map(\.relativePath).joined(separator: "\n")
         guard let confirmation = configuration.confirmation,
             await confirmation.confirm(
-                title: String(localized: "Roll back the latest coding changes?"), detail: paths, chatID: chatID,
+                title: String(localized: "Roll back the latest coding changes?", table: "Tools"), detail: paths, chatID: chatID,
                 category: .fileEdit)
         else { return "error: the user declined the rollback" }
         var restored: [String] = []
@@ -841,7 +841,7 @@ extension CodingToolProvider {
         let original = originalData.flatMap { String(data: $0, encoding: .utf8) } ?? ""
         let relativePath = relative(url, root: root)
         let diff = makeDiff(path: relativePath, old: original, new: content)
-        guard try await approveDiff(chatID: chatID, title: String(localized: "Create or update script \(relativePath)?"), diff: diff) else {
+        guard try await approveDiff(chatID: chatID, title: String(localized: "Create or update script \(relativePath)?", table: "Tools"), diff: diff) else {
             return "error: the user declined the script"
         }
         guard (try? Data(contentsOf: url)) == originalData else { return "error: the script changed while it was being reviewed" }
@@ -932,7 +932,7 @@ extension CodingToolProvider {
         let command = ([binary.path] + arguments).joined(separator: " ")
         if let confirmation = configuration.confirmation {
             let allowed = await confirmation.confirm(
-                title: String(localized: "Run this coding command?"), detail: "\(command)\n\nWorking directory: \(directory.path)",
+                title: String(localized: "Run this coding command?", table: "Tools"), detail: "\(command)\n\nWorking directory: \(directory.path)",
                 chatID: chatID, category: .command)
             guard allowed else { return "error: the user declined the command" }
         }
@@ -1011,7 +1011,7 @@ extension CodingToolProvider {
             arguments += ["--depth", "\(depth)"]
         }
         arguments += ["--", url, target.path]
-        guard await confirm(String(localized: "Clone this repository?"), "\(url)\n→ \(target.path)", chatID: chatID) else {
+        guard await confirm(String(localized: "Clone this repository?", table: "Tools"), "\(url)\n→ \(target.path)", chatID: chatID) else {
             return "error: the user declined the clone"
         }
         let result = try await gitResult(root: target.deletingLastPathComponent(), arguments)
@@ -1058,21 +1058,21 @@ extension CodingToolProvider {
             guard let message = args.string("message"), !message.isEmpty else { return toolFailure(missing: "message") }
             let staged = try gitOutput(await gitResult(root: root, ["diff", "--cached", "--stat"]))
             guard !staged.isEmpty else { return "error: there are no staged changes" }
-            guard await confirm(String(localized: "Commit staged changes?"), message + "\n\n" + staged, chatID: chatID) else {
+            guard await confirm(String(localized: "Commit staged changes?", table: "Tools"), message + "\n\n" + staged, chatID: chatID) else {
                 return "error: the user declined the commit"
             }
             return try gitOutput(await gitResult(root: root, ["commit", "-m", message]))
         case "git_fetch":
             let remote = args.string("remote") ?? "origin"
             guard !remote.hasPrefix("-") else { return "error: invalid remote" }
-            guard await confirm(String(localized: "Fetch from \(remote)?"), root.path, chatID: chatID) else { return "error: the user declined the fetch" }
+            guard await confirm(String(localized: "Fetch from \(remote)?", table: "Tools"), root.path, chatID: chatID) else { return "error: the user declined the fetch" }
             return try gitOutput(await gitResult(root: root, ["fetch", "--prune", remote]))
         case "git_pull":
             let remote = args.string("remote") ?? "origin"
             guard !remote.hasPrefix("-"), args.string("branch")?.hasPrefix("-") != true else { return "error: invalid remote or branch" }
             var arguments = ["pull", "--ff-only", remote]
             if let branch = args.string("branch") { arguments.append(branch) }
-            guard await confirm(String(localized: "Pull with fast-forward only?"), arguments.joined(separator: " "), chatID: chatID) else {
+            guard await confirm(String(localized: "Pull with fast-forward only?", table: "Tools"), arguments.joined(separator: " "), chatID: chatID) else {
                 return "error: the user declined the pull"
             }
             return try gitOutput(await gitResult(root: root, arguments))
@@ -1084,7 +1084,7 @@ extension CodingToolProvider {
             arguments.append(remote)
             if let branch = args.string("branch") { arguments.append(branch) }
             let commits = (try? gitOutput(await gitResult(root: root, ["log", "--oneline", "@{upstream}..HEAD"]))) ?? ""
-            guard await confirm(String(localized: "Push to the remote repository?"), arguments.joined(separator: " ") + "\n\n" + commits, chatID: chatID) else {
+            guard await confirm(String(localized: "Push to the remote repository?", table: "Tools"), arguments.joined(separator: " ") + "\n\n" + commits, chatID: chatID) else {
                 return "error: the user declined the push"
             }
             return try gitOutput(await gitResult(root: root, arguments))
@@ -1103,7 +1103,7 @@ extension CodingToolProvider {
         let checked = try await gitResult(root: root, ["check-ref-format", "--branch", name])
         guard checked.status == 0 else { return "error: invalid branch name" }
         guard ["create", "switch", "delete"].contains(action) else { return "error: action must be list, create, switch or delete" }
-        guard await confirm(String(localized: "Change the current Git branch?"), action + " " + name, chatID: chatID) else {
+        guard await confirm(String(localized: "Change the current Git branch?", table: "Tools"), action + " " + name, chatID: chatID) else {
             return "error: the user declined the branch change"
         }
         let arguments = action == "create" ? ["branch", name] : action == "switch" ? ["switch", name] : ["branch", "-d", name]
@@ -1158,7 +1158,7 @@ extension CodingToolProvider {
         if let base { arguments += provider == "gh" ? ["--base", base] : ["--target-branch", base] }
         if draft { arguments.append("--draft") }
         let detail = ([binary.path] + arguments).joined(separator: " ")
-        guard await confirm(String(localized: "Create a pull request or merge request?"), detail, chatID: chatID) else {
+        guard await confirm(String(localized: "Create a pull request or merge request?", table: "Tools"), detail, chatID: chatID) else {
             return "error: the user declined the review creation"
         }
         let result = try await ToolProcess.runResult(binary, arguments, timeout: 120, directory: root)
@@ -1172,7 +1172,7 @@ extension CodingToolProvider {
         let current = try gitOutput(await gitResult(root: root, ["branch", "--show-current"])).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !current.isEmpty else { return "error: a named current branch is required" }
         let push = ["push", "--set-upstream", "origin", current]
-        guard await confirm(String(localized: "Push to the remote repository?"), push.joined(separator: " "), chatID: chatID) else {
+        guard await confirm(String(localized: "Push to the remote repository?", table: "Tools"), push.joined(separator: " "), chatID: chatID) else {
             return "error: the user declined the push"
         }
         _ = try gitOutput(await gitResult(root: root, push))
@@ -1459,7 +1459,7 @@ extension CodingToolProvider {
             }
         default: throw ConversationError.unknownTool(name)
         }
-        guard await confirm(String(localized: "Run this Git operation?"), arguments.joined(separator: " "), chatID: chatID) else {
+        guard await confirm(String(localized: "Run this Git operation?", table: "Tools"), arguments.joined(separator: " "), chatID: chatID) else {
             return "error: the user declined the Git operation"
         }
         let output = try gitOutput(await gitResult(root: root, arguments))

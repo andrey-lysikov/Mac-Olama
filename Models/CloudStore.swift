@@ -57,7 +57,7 @@ final class CloudStore {
     var baseAPI: URL { provider.baseAPI(from: configuration.baseAPI) }
     var accountName: String? {
         if let profile { return profile.name }
-        return isSignedIn ? String(localized: "Connected") : nil
+        return isSignedIn ? String(localized: "Connected", table: "Models") : nil
     }
 
     var tokenUsageIntervals: [CloudUsageInterval] {
@@ -263,11 +263,11 @@ final class CloudStore {
     }
 
     var exhaustedText: String {
-        if provider.showsBalance { return String(localized: "The DeepSeek balance is empty. Top it up to continue.") }
+        if provider.showsBalance { return String(localized: "The DeepSeek balance is empty. Top it up to continue.", table: "Models") }
         guard let reset = exhaustedEntry?.resetAt else {
-            return String(localized: "The \(provider.title) quota is exhausted.")
+            return String(localized: "The \(provider.title) quota is exhausted.", table: "Models")
         }
-        return String(localized: "The \(provider.title) quota is exhausted. Resets \(reset.formatted(date: .abbreviated, time: .shortened)).")
+        return String(localized: "The \(provider.title) quota is exhausted. Resets \(reset.formatted(date: .abbreviated, time: .shortened)).", table: "Models")
     }
 
     func refresh() async {

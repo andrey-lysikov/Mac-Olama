@@ -46,7 +46,7 @@ enum ChatExport {
         let chooser = FormatChooser(panel: panel)
         picker.target = chooser
         picker.action = #selector(FormatChooser.changed(_:))
-        let label = NSTextField(labelWithString: String(localized: "Format:"))
+        let label = NSTextField(labelWithString: String(localized: "Format:", table: "Chat"))
         let row = NSStackView(views: [label, picker])
         row.edgeInsets = NSEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
         panel.accessoryView = row
@@ -77,7 +77,7 @@ enum ChatExport {
         let title = chat.title.components(separatedBy: .newlines).joined(separator: " ")
             .components(separatedBy: CharacterSet(charactersIn: "/:\\")).joined(separator: " ")
             .trimmingCharacters(in: .whitespaces)
-        return title.isEmpty ? String(localized: "Untitled chat") : String(title.prefix(80))
+        return title.isEmpty ? String(localized: "Untitled chat", table: "Chat") : String(title.prefix(80))
     }
 
     private static func save(chat: Chat, as format: Format, to url: URL, container: AppContainer, window: NSWindow?) async {
@@ -91,7 +91,7 @@ enum ChatExport {
             }
         } catch {
             let alert = NSAlert(error: error)
-            alert.messageText = String(localized: "The chat could not be exported")
+            alert.messageText = String(localized: "The chat could not be exported", table: "Chat")
             alert.informativeText = error.localizedDescription
             if let window { alert.beginSheetModal(for: window, completionHandler: nil) } else { alert.runModal() }
         }
@@ -101,11 +101,11 @@ enum ChatExport {
         messages.compactMap { message in
             switch message.role {
             case .user:
-                var entry = Entry(isUser: true, author: String(localized: "You"), date: message.createdAt, text: message.text)
+                var entry = Entry(isUser: true, author: String(localized: "You", table: "Chat"), date: message.createdAt, text: message.text)
                 for attachment in message.attachments {
                     switch attachment.kind {
                     case .image: entry.images.append(container.paths.attachments.appendingPathComponent(attachment.relativePath))
-                    case .document: entry.documents.append(attachment.displayName ?? String(localized: "Document"))
+                    case .document: entry.documents.append(attachment.displayName ?? String(localized: "Document", table: "Chat"))
                     }
                 }
                 return entry
@@ -113,7 +113,7 @@ enum ChatExport {
                 let text = AnswerText.visible(message.text)
                 guard !text.isEmpty else { return nil }
                 let model = message.modelID.flatMap { id in container.models.first { $0.id == id }?.name ?? id }
-                return Entry(isUser: false, author: model ?? String(localized: "Model"), date: message.createdAt, text: text)
+                return Entry(isUser: false, author: model ?? String(localized: "Model", table: "App"), date: message.createdAt, text: text)
             default:
                 return nil
             }
@@ -131,7 +131,7 @@ enum ChatExport {
             parts.append("**\(entry.author)** · \(stamp(entry.date))")
             if !entry.documents.isEmpty { parts.append(entry.documents.map { "📎 " + $0 }.joined(separator: "  \n")) }
             if !entry.images.isEmpty {
-                parts.append(String(localized: "Images attached: \(entry.images.count)"))
+                parts.append(String(localized: "Images attached: \(entry.images.count)", table: "Chat"))
             }
             if !entry.text.isEmpty { parts.append(entry.text) }
         }

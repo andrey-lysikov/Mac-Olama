@@ -47,7 +47,7 @@ struct CloudSectionView: View {
                 VStack(alignment: .center, spacing: 12) {
                     identity
                     if provider.usesOAuth, !store.isSignedIn, !store.isSigningIn {
-                        Button(String(localized: "Sign in with Browser…")) { store.signIn() }
+                        Button(String(localized: "Sign in with Browser…", table: "System")) { store.signIn() }
                             .buttonStyle(.glass)
                     }
                 }
@@ -89,7 +89,7 @@ struct CloudSectionView: View {
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: 280)
                 } else {
-                    Text(provider.showsPayPerToken ? String(localized: "Pay per token") : String(localized: "Subscription"))
+                    Text(provider.showsPayPerToken ? String(localized: "Pay per token", table: "System") : String(localized: "Subscription", table: "System"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -104,16 +104,16 @@ struct CloudSectionView: View {
     private var apiKeyEntry: some View {
         VStack(alignment: .center, spacing: 10) {
             HStack(spacing: 10) {
-                SecureField(String(localized: "API key"), text: $keyDraft)
+                SecureField(String(localized: "API key", table: "System"), text: $keyDraft)
                     .glassField().frame(minWidth: 240, maxWidth: 360)
                     .onSubmit(connect)
-                Button(String(localized: "Connect"), action: connect)
+                Button(String(localized: "Connect", table: "App"), action: connect)
                     .buttonStyle(.glass)
                     .disabled(keyDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     .keyboardShortcut(.defaultAction)
             }
             if let url = provider.apiKeyURL {
-                Button(String(localized: "Get an API key")) { NSWorkspace.shared.open(url) }
+                Button(String(localized: "Get an API key", table: "System")) { NSWorkspace.shared.open(url) }
                     .buttonStyle(.link).font(.callout)
             }
         }
@@ -127,18 +127,18 @@ struct CloudSectionView: View {
     @ViewBuilder
     private var signInProgress: some View {
         if let code = store.signInCode {
-            row(String(localized: "Enter this code"), help: String(localized: "The browser page asks for it to confirm the sign-in")) {
+            row(String(localized: "Enter this code", table: "System"), help: String(localized: "The browser page asks for it to confirm the sign-in", table: "System")) {
                 Text(code).font(.title3.monospaced()).textSelection(.enabled)
             }
         }
-        row(String(localized: "Waiting for confirmation…")) {
+        row(String(localized: "Waiting for confirmation…", table: "System")) {
             HStack(spacing: 10) {
                 WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                 if let url = store.signInURL {
-                    Button(String(localized: "Open Browser")) { NSWorkspace.shared.open(url) }
+                    Button(String(localized: "Open Browser", table: "System")) { NSWorkspace.shared.open(url) }
                         .buttonStyle(.glass)
                 }
-                Button(String(localized: "Cancel")) { store.cancelSignIn() }
+                Button(String(localized: "Cancel", table: "App")) { store.cancelSignIn() }
                     .buttonStyle(.glass)
             }
         }
@@ -147,15 +147,15 @@ struct CloudSectionView: View {
     private var advanced: some View {
         VStack(alignment: .leading, spacing: 12) {
             Divider()
-            row(String(localized: "Base API"), help: String(localized: "Empty means \(provider.defaultBaseAPI); press Return to apply")) {
+            row(String(localized: "Base API", table: "System"), help: String(localized: "Empty means \(provider.defaultBaseAPI); press Return to apply", table: "System")) {
                 TextField(provider.defaultBaseAPI, text: $baseDraft)
                     .glassField()
                     .frame(width: 320)
                     .onSubmit { store.setBaseAPI(baseDraft) }
             }
             if provider.showsAPIKeyInAdvanced {
-                row(String(localized: "API key"), help: String(localized: "Only for a custom endpoint; browser sign-in is used otherwise")) {
-                    SecureField(String(localized: "Optional"), text: $keyDraft)
+                row(String(localized: "API key", table: "System"), help: String(localized: "Only for a custom endpoint; browser sign-in is used otherwise", table: "System")) {
+                    SecureField(String(localized: "Optional", table: "System"), text: $keyDraft)
                         .glassField()
                         .frame(width: 320)
                         .onSubmit { store.setAPIKey(keyDraft) }
@@ -185,7 +185,7 @@ struct CloudSectionView: View {
                 }
                 .buttonStyle(.glass)
                 .disabled(store.isRefreshing)
-                Button(provider == .deepSeek ? String(localized: "Top Up") : String(localized: "Manage Subscription")) {
+                Button(provider == .deepSeek ? String(localized: "Top Up", table: "System") : String(localized: "Manage Subscription", table: "System")) {
                     NSWorkspace.shared.open(provider.accountURL)
                 }
                 .buttonStyle(.glass)
@@ -194,7 +194,7 @@ struct CloudSectionView: View {
                         showAdvanced.toggle()
                     } label: {
                         HStack(spacing: 4) {
-                            Text(String(localized: "Advanced"))
+                            Text(String(localized: "Advanced", table: "System"))
                             Image(systemName: showAdvanced ? "chevron.up" : "chevron.down")
                                 .font(.caption.weight(.semibold))
                         }
@@ -202,7 +202,7 @@ struct CloudSectionView: View {
                     .buttonStyle(.glass)
                     .foregroundStyle(.secondary)
                 }
-                Button(String(localized: "Sign Out")) { store.signOut() }
+                Button(String(localized: "Sign Out", table: "System")) { store.signOut() }
                     .buttonStyle(.glass)
             }
         }
@@ -212,22 +212,22 @@ struct CloudSectionView: View {
     @ViewBuilder
     private var deepSeekBalance: some View {
         if store.balances.isEmpty {
-            loadingMetric(String(localized: "Balance"))
+            loadingMetric(String(localized: "Balance", table: "System"))
         } else {
             ForEach(store.balances) { balance in
                 VStack(alignment: .leading, spacing: 5) {
                     HStack {
-                        Text(String(localized: "Available balance"))
+                        Text(String(localized: "Available balance", table: "System"))
                         Spacer()
                         Text(Self.money(balance.total, currency: balance.currency)).font(.title3.weight(.semibold))
                     }
                     HStack {
-                        Text(String(localized: "Granted")).foregroundStyle(.secondary)
+                        Text(String(localized: "Granted", table: "System")).foregroundStyle(.secondary)
                         Spacer()
                         Text(Self.money(balance.granted, currency: balance.currency)).foregroundStyle(.secondary)
                     }
                     HStack {
-                        Text(String(localized: "Topped up")).foregroundStyle(.secondary)
+                        Text(String(localized: "Topped up", table: "System")).foregroundStyle(.secondary)
                         Spacer()
                         Text(Self.money(balance.toppedUp, currency: balance.currency)).foregroundStyle(.secondary)
                     }
@@ -239,11 +239,11 @@ struct CloudSectionView: View {
 
     private var alibabaLimits: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "Coding Plan Pro limits")).font(.callout.weight(.semibold))
-            limitRow(String(localized: "Every 5 hours"), requests: 6_000)
-            limitRow(String(localized: "Every week"), requests: 45_000)
-            limitRow(String(localized: "Every month"), requests: 90_000)
-            Text(String(localized: "Alibaba does not expose current Coding Plan consumption through its API. Open the console for the live remaining quota."))
+            Text(String(localized: "Coding Plan Pro limits", table: "System")).font(.callout.weight(.semibold))
+            limitRow(String(localized: "Every 5 hours", table: "System"), requests: 6_000)
+            limitRow(String(localized: "Every week", table: "System"), requests: 45_000)
+            limitRow(String(localized: "Every month", table: "System"), requests: 90_000)
+            Text(String(localized: "Alibaba does not expose current Coding Plan consumption through its API. Open the console for the live remaining quota.", table: "System"))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -252,7 +252,7 @@ struct CloudSectionView: View {
         HStack {
             Text(title).foregroundStyle(.secondary)
             Spacer()
-            Text(String(localized: "\(requests.formatted()) requests"))
+            Text(String(localized: "\(requests.formatted()) requests", table: "System"))
         }
         .font(.callout)
     }
@@ -262,7 +262,7 @@ struct CloudSectionView: View {
         if let usage = store.usage, !usage.entries.isEmpty {
             ForEach(usage.entries) { entry in quotaRow(entry) }
         } else {
-            loadingMetric(String(localized: "Quota"))
+            loadingMetric(String(localized: "Quota", table: "System"))
         }
     }
 
@@ -278,10 +278,10 @@ struct CloudSectionView: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(entry.title)
-                Text(String(localized: "\(used.formatted(.percent.precision(.fractionLength(0)))) used")).foregroundStyle(.secondary)
+                Text(String(localized: "\(used.formatted(.percent.precision(.fractionLength(0)))) used", table: "System")).foregroundStyle(.secondary)
                 Spacer()
                 if let reset = entry.resetAt {
-                    Text(String(localized: "Resets \(reset.formatted(date: .abbreviated, time: .shortened))"))
+                    Text(String(localized: "Resets \(reset.formatted(date: .abbreviated, time: .shortened))", table: "System"))
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -297,10 +297,10 @@ struct CloudSectionView: View {
 
     private var models: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(String(localized: "Connected Models")).font(.headline).padding(.bottom, 4)
+            Text(String(localized: "Connected Models", table: "App")).font(.headline).padding(.bottom, 4)
             VStack(alignment: .leading, spacing: 0) {
                 if store.catalog.isEmpty, !store.isRefreshing {
-                    Text(String(localized: "No models available for this account."))
+                    Text(String(localized: "No models available for this account.", table: "System"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 ForEach(Array(store.catalog.enumerated()), id: \.element.id) { index, model in
@@ -369,7 +369,7 @@ struct CloudSectionView: View {
         let shown = container.showsReasoning(modelID: id)
         return SymbolButton(
             symbol: shown ? "eye" : "eye.slash",
-            help: shown ? String(localized: "The chat shows how this model thinks") : String(localized: "Show how this model thinks"),
+            help: shown ? String(localized: "The chat shows how this model thinks", table: "App") : String(localized: "Show how this model thinks", table: "App"),
             style: shown ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary)
         ) {
             container.setShowsReasoning(!shown, forModelID: id)

@@ -72,20 +72,20 @@ struct ContextPermissionControl: View {
     let totals: TokenTotals
 
     private var details: String {
-        var lines = [String(localized: "Model: \(modelName)"), String(localized: "Context used: \(used.formatted()) tokens")]
+        var lines = [String(localized: "Model: \(modelName)", table: "Chat"), String(localized: "Context used: \(used.formatted()) tokens", table: "Chat")]
         if let limit {
-            lines.append(String(localized: "Context size: \(limit.formatted()) tokens"))
-            lines.append(String(localized: "Context left: \(max(limit - used, 0).formatted()) tokens"))
+            lines.append(String(localized: "Context size: \(limit.formatted()) tokens", table: "Chat"))
+            lines.append(String(localized: "Context left: \(max(limit - used, 0).formatted()) tokens", table: "Chat"))
         } else {
-            lines.append(String(localized: "Context size is unknown"))
+            lines.append(String(localized: "Context size is unknown", table: "Chat"))
         }
         if !totals.isEmpty {
             let fresh = totals.read - totals.cached
             lines.append("")
-            lines.append(String(localized: "Chat totals (\(totals.requests) requests):"))
-            lines.append(String(localized: "Read: \(ChatMessageView.compact(fresh)) tokens"))
-            lines.append(String(localized: "Written: \(ChatMessageView.compact(totals.written)) tokens"))
-            lines.append(String(localized: "From cache: \(ChatMessageView.compact(totals.cached)) tokens"))
+            lines.append(String(localized: "Chat totals (\(totals.requests) requests):", table: "Chat"))
+            lines.append(String(localized: "Read: \(ChatMessageView.compact(fresh)) tokens", table: "Chat"))
+            lines.append(String(localized: "Written: \(ChatMessageView.compact(totals.written)) tokens", table: "Chat"))
+            lines.append(String(localized: "From cache: \(ChatMessageView.compact(totals.cached)) tokens", table: "Chat"))
         }
         return lines.joined(separator: "\n")
     }
@@ -156,7 +156,7 @@ struct ContextPermissionControl: View {
         }
         menu.addItem(.separator())
         let compactItem = NSMenuItem(
-            title: String(localized: "Compact Chat"), action: #selector(ContextPermissionMenuTarget.compactChat), keyEquivalent: "")
+            title: String(localized: "Compact Chat", table: "Chat"), action: #selector(ContextPermissionMenuTarget.compactChat), keyEquivalent: "")
         compactItem.target = target
         compactItem.isEnabled = canCompact
         compactItem.image = NSImage(systemSymbolName: "rectangle.compress.vertical", accessibilityDescription: compactItem.title)
@@ -233,8 +233,8 @@ struct CompactionSuggestionView: View {
         VStack(alignment: .leading, spacing: 10) {
             Label(
                 tooBigToCompact
-                    ? String(localized: "This conversation no longer fits the chosen model, even compacted. Start a new chat?")
-                    : String(localized: "Context is at least \(thresholdText) full. Compact it before sending?"),
+                    ? String(localized: "This conversation no longer fits the chosen model, even compacted. Start a new chat?", table: "Chat")
+                    : String(localized: "Context is at least \(thresholdText) full. Compact it before sending?", table: "Chat"),
                 systemImage: "rectangle.compress.vertical")
                 .font(.callout)
                 .fixedSize(horizontal: false, vertical: true)
@@ -262,17 +262,17 @@ struct CompactionSuggestionView: View {
     @ViewBuilder
     private var primaryActions: some View {
         if !tooBigToCompact {
-            Button(String(localized: "Compact"), action: onCompact)
+            Button(String(localized: "Compact", table: "Chat"), action: onCompact)
                 .buttonStyle(.glass)
         }
-        Button(String(localized: "New Chat"), action: onNewChat)
+        Button(String(localized: "New Chat", table: "Chat"), action: onNewChat)
             .buttonStyle(.glass)
-        Button(String(localized: "Not Now"), action: onDismiss)
+        Button(String(localized: "Not Now", table: "Chat"), action: onDismiss)
             .buttonStyle(.glass)
     }
 
     private var disableButton: some View {
-        Button(String(localized: "Don't Ask Again for This Chat"), action: onDisable)
+        Button(String(localized: "Don't Ask Again for This Chat", table: "Chat"), action: onDisable)
             .buttonStyle(.glass)
     }
 }
@@ -307,7 +307,7 @@ struct DocumentChip: View {
                     Image(systemName: "eye")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Preview"))
+                .accessibilityLabel(String(localized: "Preview", table: "Chat"))
                 .accessibilityIdentifier("document.preview")
             }
             if let onRemove {
@@ -315,7 +315,7 @@ struct DocumentChip: View {
                     Image(systemName: "xmark.circle.fill")
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Remove"))
+                .accessibilityLabel(String(localized: "Remove", table: "Chat"))
             }
         }
         .font(.caption).padding(6).background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
@@ -342,7 +342,7 @@ struct AttachmentThumbnail: View {
                 }
                 .buttonStyle(.plain)
                 .frame(width: side, height: side)
-                .accessibilityLabel(String(localized: "Preview"))
+                .accessibilityLabel(String(localized: "Preview", table: "Chat"))
                 .accessibilityIdentifier("image.preview")
             }
             if let onRemove {
@@ -350,7 +350,7 @@ struct AttachmentThumbnail: View {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.white, .black.opacity(0.6))
                 }
                 .buttonStyle(.plain).offset(x: 4, y: -4)
-                .accessibilityLabel(String(localized: "Remove"))
+                .accessibilityLabel(String(localized: "Remove", table: "Chat"))
                 .accessibilityIdentifier("image.remove")
             }
         }
@@ -372,7 +372,7 @@ struct ImagePreviewPopover: View {
             .contentShape(Rectangle())
             .onTapGesture(count: 2) { isPresented = false }
             .contextMenu {
-                Button(String(localized: "Copy Image")) {
+                Button(String(localized: "Copy Image", table: "Chat")) {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.writeObjects([image])
                 }
@@ -402,11 +402,11 @@ struct DocumentPreviewPopover: View {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(String(localized: "Close"))
+                .accessibilityLabel(String(localized: "Close", table: "Chat"))
             }
             Divider()
             ScrollView {
-                Text(document.text.isEmpty ? String(localized: "The document is empty.") : document.text)
+                Text(document.text.isEmpty ? String(localized: "The document is empty.", table: "Chat") : document.text)
                     .font(.system(size: 12)).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -436,7 +436,7 @@ struct ZoomableThumbnail: View {
                             .foregroundStyle(.white).padding(5).background(.black.opacity(0.55), in: Circle())
                     }
                     .buttonStyle(.plain).padding(4)
-                    .accessibilityLabel(String(localized: "Enlarge"))
+                    .accessibilityLabel(String(localized: "Enlarge", table: "Chat"))
                 }
             }
             .contentShape(Rectangle())
@@ -456,7 +456,7 @@ struct ZoomableThumbnail: View {
     }
 
     private var copyButton: some View {
-        Button(String(localized: "Copy Image")) {
+        Button(String(localized: "Copy Image", table: "Chat")) {
             NSPasteboard.general.clearContents()
             NSPasteboard.general.writeObjects([image])
         }

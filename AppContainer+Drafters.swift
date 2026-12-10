@@ -48,8 +48,8 @@ extension AppContainer {
 
     func notifySpeculationOn(_ model: ModelDescriptor) {
         notifyAboutDownload(
-            title: String(localized: "Faster answers are on"),
-            body: String(localized: "\(model.name) drafts several tokens per round; its answers no longer vary."),
+            title: String(localized: "Faster answers are on", table: "App"),
+            body: String(localized: "\(model.name) drafts several tokens per round; its answers no longer vary.", table: "App"),
             category: .downloadFinished)
     }
 
@@ -148,10 +148,10 @@ extension AppContainer {
         if traits == nil {
             try? FileManager.default.removeItem(at: folder)
             print("drafter rejected: \(repoID) is not usable for \(model.repoID)")
-            drafterVerdicts[model.repoID] = String(localized: "\(repoID) does not hold prediction heads for \(model.name).")
+            drafterVerdicts[model.repoID] = String(localized: "\(repoID) does not hold prediction heads for \(model.name).", table: "App")
             notifyAboutDownload(
-                title: String(localized: "Not an MTP drafter"),
-                body: String(localized: "\(repoID) does not hold prediction heads for \(model.name)."))
+                title: String(localized: "Not an MTP drafter", table: "App"),
+                body: String(localized: "\(repoID) does not hold prediction heads for \(model.name).", table: "App"))
             return
         }
         print("drafter installed: \(repoID) for \(model.repoID)")

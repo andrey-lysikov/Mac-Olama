@@ -262,7 +262,7 @@ public struct TimerToolProvider: ToolProvider {
                     "error: Mac-Olama may not show notifications. System Settings → Notifications is now open: tell the user to allow Mac-Olama there and ask again."
             }
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "Reminder")
+            content.title = String(localized: "Reminder", table: "App")
             content.body = message
             content.sound = .default
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: fire.timeIntervalSinceNow, repeats: false)

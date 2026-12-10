@@ -197,7 +197,7 @@ public enum SkillError: Error, CustomStringConvertible {
 
     public var description: String {
         switch self {
-        case .notASkill(let name): String(localized: "No readable SKILL.md at \(name)")
+        case .notASkill(let name): String(localized: "No readable SKILL.md at \(name)", table: "Tools")
         case .insecure(let url): "error: only https skill URLs are allowed: \(url)"
         case .http(let code): "error: skill download failed with HTTP \(code)"
         }
@@ -255,8 +255,8 @@ public struct SkillToolProvider: ToolProvider {
             }
             let reason = args.string("reason") ?? ""
             let allowed = await confirmation?.confirm(
-                title: String(localized: "Allow a remote skill?"),
-                detail: "\(url.absoluteString)\n\n\(reason)\n\n" + String(localized: "The skill is text instructions for this chat only. It grants no file, command or network permissions."),
+                title: String(localized: "Allow a remote skill?", table: "Tools"),
+                detail: "\(url.absoluteString)\n\n\(reason)\n\n" + String(localized: "The skill is text instructions for this chat only. It grants no file, command or network permissions.", table: "Tools"),
                 chatID: chatID, category: .remoteSkill) ?? false
             guard allowed else { return "error: the user declined the skill" }
             do {

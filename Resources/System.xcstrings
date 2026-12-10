@@ -10,7 +10,6 @@
   "sourceLanguage" : "en",
   "strings" : {
     "%@ has a newer revision on its hub." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -20,8 +19,13 @@
         }
       }
     },
+    "%@ requests" : {
+
+    },
+    "%@ used" : {
+
+    },
     "%lld days" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -32,7 +36,6 @@
       }
     },
     "1 hour" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -43,7 +46,6 @@
       }
     },
     "1 minute" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -54,7 +56,6 @@
       }
     },
     "5 minutes" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -65,7 +66,6 @@
       }
     },
     "15 minutes" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -76,7 +76,6 @@
       }
     },
     "A dictated question goes out by itself when you stop speaking" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -87,7 +86,6 @@
       }
     },
     "A longer page is cut to this many characters" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -98,7 +96,6 @@
       }
     },
     "A model needs it to answer. Allow opens System Settings, where access is turned on." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -109,7 +106,6 @@
       }
     },
     "About This Mac" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -120,7 +116,6 @@
       }
     },
     "Actions" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -131,7 +126,6 @@
       }
     },
     "Add Folder…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -142,7 +136,6 @@
       }
     },
     "Add from an https URL to a SKILL.md" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -153,7 +146,6 @@
       }
     },
     "Advanced" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -164,7 +156,6 @@
       }
     },
     "After idling" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -175,7 +166,6 @@
       }
     },
     "Alibaba does not expose current Coding Plan consumption through its API. Open the console for the live remaining quota." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -186,7 +176,6 @@
       }
     },
     "All" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -197,7 +186,6 @@
       }
     },
     "All time" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -208,7 +196,6 @@
       }
     },
     "Allow Everything" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -219,7 +206,6 @@
       }
     },
     "Allow Mac-Olama access to %@?" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -230,7 +216,6 @@
       }
     },
     "Allow Mac-Olama to control Terminal in Privacy & Security → Automation, then try again." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -241,7 +226,6 @@
       }
     },
     "Answer other programs" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -252,7 +236,6 @@
       }
     },
     "API Access" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -263,7 +246,6 @@
       }
     },
     "API key" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -274,7 +256,6 @@
       }
     },
     "Applications" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -285,7 +266,6 @@
       }
     },
     "Applies to the chats window and the quick panel" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -296,7 +276,6 @@
       }
     },
     "Arithmetic appears as you type; Enter copies the result" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -307,7 +286,6 @@
       }
     },
     "Ask" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -318,7 +296,6 @@
       }
     },
     "Automatic" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -329,7 +306,6 @@
       }
     },
     "Available balance" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -340,7 +316,6 @@
       }
     },
     "Balance" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -351,7 +326,6 @@
       }
     },
     "Base API" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -362,7 +336,6 @@
       }
     },
     "Bind a project named by the user, read and search files, and follow AGENTS.md instructions" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -373,7 +346,6 @@
       }
     },
     "Browser" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -384,7 +356,6 @@
       }
     },
     "Browser access" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -395,7 +366,6 @@
       }
     },
     "Calculator" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -406,7 +376,6 @@
       }
     },
     "Calendar and Reminders" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -417,7 +386,6 @@
       }
     },
     "Caps the download speed of all network requests" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -428,7 +396,6 @@
       }
     },
     "Chats" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -439,7 +406,6 @@
       }
     },
     "Choose File…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -450,7 +416,6 @@
       }
     },
     "Cloud Request Retries" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -461,7 +426,6 @@
       }
     },
     "Coding" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -472,7 +436,6 @@
       }
     },
     "Coding Plan Pro limits" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -483,7 +446,6 @@
       }
     },
     "Commands" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -494,7 +456,6 @@
       }
     },
     "Complete an app name; Enter opens it, Tab accepts the completion" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -504,19 +465,7 @@
         }
       }
     },
-    "Contacts" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Контакты"
-          }
-        }
-      }
-    },
     "Convert to" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -527,7 +476,6 @@
       }
     },
     "Converters" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -538,7 +486,6 @@
       }
     },
     "Copy text, add reminders and run system commands (lock, volume, sleep)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -549,7 +496,6 @@
       }
     },
     "Could not load the changelog." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -560,7 +506,6 @@
       }
     },
     "Could not reach GitHub to check for updates." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -571,7 +516,6 @@
       }
     },
     "Create and run Python, sh and bash scripts in the project or a per-chat temporary folder" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -582,7 +526,6 @@
       }
     },
     "Custom list" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -593,7 +536,6 @@
       }
     },
     "Dark" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -604,7 +546,6 @@
       }
     },
     "Default for New Chats" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -615,7 +556,6 @@
       }
     },
     "Dictate a question next to the paperclip, in the chats window and the panel" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -626,7 +566,6 @@
       }
     },
     "Do not unload" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -637,7 +576,6 @@
       }
     },
     "Double-click the field, then press the keys" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -648,7 +586,6 @@
       }
     },
     "Edit files" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -659,7 +596,6 @@
       }
     },
     "Edit files and patches with diff approval, snapshots, rollback and build/test verification" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -670,7 +606,6 @@
       }
     },
     "Empty means %@; press Return to apply" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -681,7 +616,6 @@
       }
     },
     "Enter this code" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -692,7 +626,6 @@
       }
     },
     "Every 5 hours" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -703,7 +636,6 @@
       }
     },
     "Every model answers in this language unless a chat asks for another" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -714,7 +646,6 @@
       }
     },
     "Every month" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -725,7 +656,6 @@
       }
     },
     "Every week" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -736,7 +666,6 @@
       }
     },
     "Exchange Rates" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -747,7 +676,6 @@
       }
     },
     "Files and sites" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -758,7 +686,6 @@
       }
     },
     "Find and read SKILL.md files and their supporting files in the project" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -769,7 +696,6 @@
       }
     },
     "Find files, open websites and System Settings panes" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -780,7 +706,6 @@
       }
     },
     "Folder access" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -791,7 +716,6 @@
       }
     },
     "Folders the model may read" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -802,7 +726,6 @@
       }
     },
     "From cache" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -813,7 +736,6 @@
       }
     },
     "General Settings" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -824,7 +746,6 @@
       }
     },
     "Get an API key" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -834,19 +755,7 @@
         }
       }
     },
-    "Git" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Git"
-          }
-        }
-      }
-    },
     "Granted" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -857,7 +766,6 @@
       }
     },
     "How many searches and pages the model may take before it answers" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -868,7 +776,6 @@
       }
     },
     "How many times a cloud model request is repeated after a timeout or temporary connection failure" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -879,7 +786,6 @@
       }
     },
     "How model plugin actions are approved in a newly created chat" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -890,7 +796,6 @@
       }
     },
     "Index the project file map, source declarations and likely build commands" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -901,7 +806,6 @@
       }
     },
     "Input" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -912,7 +816,6 @@
       }
     },
     "Interface" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -923,7 +826,6 @@
       }
     },
     "Internet Search" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -934,7 +836,6 @@
       }
     },
     "License" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -945,7 +846,6 @@
       }
     },
     "Light" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -956,7 +856,6 @@
       }
     },
     "Loading changelog…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -967,7 +866,6 @@
       }
     },
     "Localhost only" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -978,7 +876,6 @@
       }
     },
     "Mac-Olama update" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -989,7 +886,6 @@
       }
     },
     "Mail" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1000,7 +896,6 @@
       }
     },
     "Manage Subscription" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1011,7 +906,6 @@
       }
     },
     "Maps and Location" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1022,7 +916,6 @@
       }
     },
     "Microphone button" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1033,7 +926,6 @@
       }
     },
     "Model Plugins" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1044,7 +936,6 @@
       }
     },
     "Model update available" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1055,7 +946,6 @@
       }
     },
     "Music" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1066,7 +956,6 @@
       }
     },
     "Network Diagnostics" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1077,7 +966,6 @@
       }
     },
     "No models available for this account." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1088,7 +976,6 @@
       }
     },
     "No skills installed yet" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1099,7 +986,6 @@
       }
     },
     "not set" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1110,7 +996,6 @@
       }
     },
     "Notes" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1121,7 +1006,6 @@
       }
     },
     "Off" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1132,7 +1016,6 @@
       }
     },
     "Ollama and OpenAI-compatible clients reach the models through this app" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1143,7 +1026,6 @@
       }
     },
     "Only for a custom endpoint; browser sign-in is used otherwise" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1154,7 +1036,6 @@
       }
     },
     "Open Browser" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1165,7 +1046,6 @@
       }
     },
     "Open Chats" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1176,7 +1056,6 @@
       }
     },
     "Open the chats window with" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1187,7 +1066,6 @@
       }
     },
     "Open the panel with" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1198,7 +1076,6 @@
       }
     },
     "Optional" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1209,7 +1086,6 @@
       }
     },
     "Or pick a local SKILL.md / skill folder" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1220,7 +1096,6 @@
       }
     },
     "Output" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1231,7 +1106,6 @@
       }
     },
     "Pay per token" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1242,7 +1116,6 @@
       }
     },
     "Personal" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1253,7 +1126,6 @@
       }
     },
     "Place and Weather" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1264,7 +1136,6 @@
       }
     },
     "Port" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1275,7 +1146,6 @@
       }
     },
     "Preferred language" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1286,7 +1156,6 @@
       }
     },
     "Press the keys" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1297,7 +1166,6 @@
       }
     },
     "Program Website" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1308,7 +1176,6 @@
       }
     },
     "Project files" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1319,7 +1186,6 @@
       }
     },
     "Project indexing" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1330,7 +1196,6 @@
       }
     },
     "Project skills" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1341,7 +1206,6 @@
       }
     },
     "Quick panel" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1352,7 +1216,6 @@
       }
     },
     "Quota" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1363,7 +1226,6 @@
       }
     },
     "Read from a page" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1373,19 +1235,7 @@
         }
       }
     },
-    "Reminders" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Напоминания"
-          }
-        }
-      }
-    },
     "Requests in a row" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1396,7 +1246,6 @@
       }
     },
     "Reset" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1407,7 +1256,6 @@
       }
     },
     "Resets %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1418,7 +1266,6 @@
       }
     },
     "Retry" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1429,7 +1276,6 @@
       }
     },
     "Routine Automatically" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1440,7 +1286,6 @@
       }
     },
     "Run apps, calculate and convert currencies in the quick panel without a model" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1451,7 +1296,6 @@
       }
     },
     "Run commands here or in Terminal; output stays in the panel" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1462,7 +1306,6 @@
       }
     },
     "Run processes, shell commands and background tasks with approval, output and cancellation" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1473,7 +1316,6 @@
       }
     },
     "Safari Control" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1484,7 +1326,6 @@
       }
     },
     "Screen and Clipboard" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1495,7 +1336,6 @@
       }
     },
     "Scripts" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1506,7 +1346,6 @@
       }
     },
     "Send after a pause" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1517,7 +1356,6 @@
       }
     },
     "Shortcuts" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1528,7 +1366,6 @@
       }
     },
     "Sign in with Browser…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1539,7 +1376,6 @@
       }
     },
     "Sign Out" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1550,7 +1386,6 @@
       }
     },
     "Skills" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1561,7 +1396,6 @@
       }
     },
     "Speed limit" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1572,7 +1406,6 @@
       }
     },
     "Spotlight mode" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1583,7 +1416,6 @@
       }
     },
     "Spotlight Search" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1594,7 +1426,6 @@
       }
     },
     "Subscription" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1605,7 +1436,6 @@
       }
     },
     "System Control" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1616,7 +1446,6 @@
       }
     },
     "Terminal commands" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1627,7 +1456,6 @@
       }
     },
     "Terminal could not run the command: %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1638,7 +1466,6 @@
       }
     },
     "The browser page asks for it to confirm the sign-in" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1649,7 +1476,6 @@
       }
     },
     "The destination for entries such as 100aed; official Bank of Russia rates" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1660,7 +1486,6 @@
       }
     },
     "The model computes in JavaScript instead of doing arithmetic in its head" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1671,7 +1496,6 @@
       }
     },
     "The model may change the volume and the appearance and open apps" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1682,7 +1506,6 @@
       }
     },
     "The model may find and read your emails and their attachments and prepare a new email in Mail; you send it yourself" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1693,7 +1516,6 @@
       }
     },
     "The model may find files anywhere on this Mac by name and content; opening them still needs folder access" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1704,7 +1526,6 @@
       }
     },
     "The model may find out where this Mac is and use Apple Maps for routes, distances and places" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1715,7 +1536,6 @@
       }
     },
     "The model may look up phone numbers, emails and addresses in your contacts" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1726,7 +1546,6 @@
       }
     },
     "The model may look up the weather (Open-Meteo)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1737,7 +1556,6 @@
       }
     },
     "The model may look up trains, flights, buses and commuter trains with seats and prices (Yandex Schedules) and give links to rzd.ru and Aviasales" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1748,7 +1566,6 @@
       }
     },
     "The model may open, read and click pages in your Safari; you approve typing and sending forms. Needs Safari's Develop → Allow JavaScript from Apple Events" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1759,7 +1576,6 @@
       }
     },
     "The model may play, pause and switch tracks in Music" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1770,7 +1586,6 @@
       }
     },
     "The model may read the clipboard and, with your approval each time, the text on the screen" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1781,7 +1596,6 @@
       }
     },
     "The model may read these folders; writing, moving and packing files you approve" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1792,7 +1606,6 @@
       }
     },
     "The model may read this Mac's state: battery, disk space, memory, processes" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1803,7 +1616,6 @@
       }
     },
     "The model may read your events and reminders; you approve adding new ones" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1814,7 +1626,6 @@
       }
     },
     "The model may remind you with a notification after a while or at a set time" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1825,7 +1636,6 @@
       }
     },
     "The model may run ping, traceroute, DNS and port checks from this Mac" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1836,7 +1646,6 @@
       }
     },
     "The model may run yours, asking each time" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1847,7 +1656,6 @@
       }
     },
     "The model may search and read your notes; you approve new ones" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1858,7 +1666,6 @@
       }
     },
     "The model may take the official rates of the Bank of Russia (cbr.ru)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1869,7 +1676,6 @@
       }
     },
     "Theme" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1880,7 +1686,6 @@
       }
     },
     "This Mac" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1891,7 +1696,6 @@
       }
     },
     "This Mac only" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1902,7 +1706,6 @@
       }
     },
     "Time and dates" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1913,7 +1716,6 @@
       }
     },
     "Time and Tasks" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1924,7 +1726,6 @@
       }
     },
     "Timers" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1935,7 +1736,6 @@
       }
     },
     "Token Usage" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1946,7 +1746,6 @@
       }
     },
     "Top Up" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1957,7 +1756,6 @@
       }
     },
     "Topped up" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1968,7 +1766,6 @@
       }
     },
     "Trains, Flights and Buses" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1979,7 +1776,6 @@
       }
     },
     "Units (10 km in miles) and currencies (100aed) at official Bank of Russia rates" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -1990,7 +1786,6 @@
       }
     },
     "Unlimited" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2001,7 +1796,6 @@
       }
     },
     "Unload Now" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2012,7 +1806,6 @@
       }
     },
     "Update" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2023,7 +1816,6 @@
       }
     },
     "Use local and remote Git, including PR/MR through gh/glab or the hosting web interface" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2034,7 +1826,6 @@
       }
     },
     "Version %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2045,11 +1836,10 @@
       }
     },
     "Version %@ (%@)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Version %1$@ (%2$@)"
           }
         },
@@ -2061,8 +1851,17 @@
         }
       }
     },
+    "Version %@ is available. You have %@." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступна версия %1$@. У вас %2$@."
+          }
+        }
+      }
+    },
     "Version %@ is up to date." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2073,7 +1872,6 @@
       }
     },
     "Waiting for confirmation…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2084,7 +1882,6 @@
       }
     },
     "Weather" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2095,7 +1892,6 @@
       }
     },
     "Web search" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2106,7 +1902,6 @@
       }
     },
     "What a model may use while it answers. Each plugin is off until you turn it on." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2117,7 +1912,6 @@
       }
     },
     "Which web pages may call the API from a browser (CORS)" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -2128,7 +1922,6 @@
       }
     },
     "World clock (time in Tokyo), dates and timers" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {

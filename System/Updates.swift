@@ -45,31 +45,31 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate, Too
                 identifier: Category.appUpdate.rawValue,
                 actions: [
                     UNNotificationAction(
-                        identifier: Action.downloadUpdate.rawValue, title: String(localized: "Download"), options: [.foreground])
+                        identifier: Action.downloadUpdate.rawValue, title: String(localized: "Download", table: "App"), options: [.foreground])
                 ],
                 intentIdentifiers: []),
             UNNotificationCategory(
                 identifier: Category.modelUpdate.rawValue,
-                actions: [UNNotificationAction(identifier: Action.updateModel.rawValue, title: String(localized: "Update"), options: [])],
+                actions: [UNNotificationAction(identifier: Action.updateModel.rawValue, title: String(localized: "Update", table: "System"), options: [])],
                 intentIdentifiers: []),
             UNNotificationCategory(
                 identifier: Category.downloadFinished.rawValue,
                 actions: [
                     UNNotificationAction(
-                        identifier: Action.openChats.rawValue, title: String(localized: "Open Chats"), options: [.foreground])
+                        identifier: Action.openChats.rawValue, title: String(localized: "Open Chats", table: "System"), options: [.foreground])
                 ],
                 intentIdentifiers: []),
             UNNotificationCategory(
                 identifier: Category.confirm.rawValue,
                 actions: [
-                    UNNotificationAction(identifier: Action.allow.rawValue, title: String(localized: "Allow"), options: []),
-                    UNNotificationAction(identifier: Action.deny.rawValue, title: String(localized: "Deny"), options: [.destructive]),
+                    UNNotificationAction(identifier: Action.allow.rawValue, title: String(localized: "Allow", table: "App"), options: []),
+                    UNNotificationAction(identifier: Action.deny.rawValue, title: String(localized: "Deny", table: "App"), options: [.destructive]),
                 ],
                 intentIdentifiers: []),
             UNNotificationCategory(
                 identifier: Category.access.rawValue,
                 actions: [
-                    UNNotificationAction(identifier: Action.openPrivacy.rawValue, title: String(localized: "Allow"), options: [.foreground])
+                    UNNotificationAction(identifier: Action.openPrivacy.rawValue, title: String(localized: "Allow", table: "App"), options: [.foreground])
                 ],
                 intentIdentifiers: []),
             UNNotificationCategory(identifier: Category.info.rawValue, actions: [], intentIdentifiers: []),
@@ -102,8 +102,8 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate, Too
                 return
             }
             send(
-                title: String(localized: "Allow Mac-Olama access to \(pane.title)?"),
-                body: String(localized: "A model needs it to answer. Allow opens System Settings, where access is turned on."),
+                title: String(localized: "Allow Mac-Olama access to \(pane.title)?", table: "System"),
+                body: String(localized: "A model needs it to answer. Allow opens System Settings, where access is turned on.", table: "System"),
                 category: .access, userInfo: ["url": url.absoluteString], identifier: "access-\(pane.rawValue)")
         }
     }
@@ -305,7 +305,7 @@ final class UpdateChecker {
         guard let release else {
             if force {
                 NotificationService.shared.send(
-                    title: String(localized: "Mac-Olama update"), body: String(localized: "Could not reach GitHub to check for updates."))
+                    title: String(localized: "Mac-Olama update", table: "System"), body: String(localized: "Could not reach GitHub to check for updates.", table: "System"))
             }
             return
         }
@@ -314,13 +314,13 @@ final class UpdateChecker {
         let current = Self.versionNumber(installed)
         if latest > 0, current > 0, latest > current {
             NotificationService.shared.send(
-                title: String(localized: "Mac-Olama update"),
-                body: String(localized: "Version \(release.tagName) is available. You have \(installed)."),
+                title: String(localized: "Mac-Olama update", table: "System"),
+                body: String(localized: "Version \(release.tagName) is available. You have \(installed).", table: "System"),
                 category: .appUpdate, userInfo: ["url": release.htmlUrl ?? Self.latestReleaseURL.absoluteString], identifier: "app-update"
             )
         } else if force {
             NotificationService.shared.send(
-                title: String(localized: "Mac-Olama update"), body: String(localized: "Version \(installed) is up to date."))
+                title: String(localized: "Mac-Olama update", table: "System"), body: String(localized: "Version \(installed) is up to date.", table: "System"))
         }
     }
 
@@ -357,8 +357,8 @@ final class UpdateChecker {
         pendingModelUpdates = found
         for (repo, _) in found where container.downloaderIsIdle(repoID: repo) {
             NotificationService.shared.send(
-                title: String(localized: "Model update available"),
-                body: String(localized: "\(repo) has a newer revision on its hub."),
+                title: String(localized: "Model update available", table: "System"),
+                body: String(localized: "\(repo) has a newer revision on its hub.", table: "System"),
                 category: .modelUpdate, userInfo: ["repoID": repo], identifier: "model-update-\(repo)"
             )
         }

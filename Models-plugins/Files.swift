@@ -268,9 +268,9 @@ public struct FileToolProvider: ToolProvider {
         guard configuration.textExtensions.contains(url.pathExtension.lowercased()) else { return "error: only text files can be written" }
         if let confirmation = configuration.confirmation {
             let action =
-                append && exists ? String(localized: "Append to") : exists ? String(localized: "Replace") : String(localized: "Create")
+                append && exists ? String(localized: "Append to", table: "Tools") : exists ? String(localized: "Replace", table: "Tools") : String(localized: "Create", table: "Tools")
             let allowed = await confirmation.confirm(
-                title: String(localized: "\(action) file \(url.lastPathComponent)?"),
+                title: String(localized: "\(action) file \(url.lastPathComponent)?", table: "Tools"),
                 detail: "\(url.path)\n\(content.prefix(200))", chatID: chatID, category: .fileEdit)
             guard allowed else { return "error: the user declined the write" }
         }
@@ -299,7 +299,7 @@ public struct FileToolProvider: ToolProvider {
         }
         if let confirmation = configuration.confirmation {
             let allowed = await confirmation.confirm(
-                title: String(localized: "Open \(url.lastPathComponent)?"), detail: url.absoluteString, chatID: chatID)
+                title: String(localized: "Open \(url.lastPathComponent)?", table: "Tools"), detail: url.absoluteString, chatID: chatID)
             guard allowed else { return "error: the user declined to open it" }
         }
         let opened = await MainActor.run { NSWorkspace.shared.open(url) }
@@ -325,8 +325,8 @@ public struct FileToolProvider: ToolProvider {
         guard let confirmation = configuration.confirmation else { return "error: moving needs the user's approval" }
         let title =
             renaming
-            ? String(localized: "Rename \(source.lastPathComponent) to \(destination.lastPathComponent)?")
-            : String(localized: "Move \(source.lastPathComponent)?")
+            ? String(localized: "Rename \(source.lastPathComponent) to \(destination.lastPathComponent)?", table: "Tools")
+            : String(localized: "Move \(source.lastPathComponent)?", table: "Tools")
         guard await confirmation.confirm(
             title: title, detail: "\(source.path)\n→ \(destination.path)", chatID: chatID, category: .fileEdit)
         else {
@@ -352,7 +352,7 @@ public struct FileToolProvider: ToolProvider {
         guard let confirmation = configuration.confirmation else { return "error: making an archive needs the user's approval" }
         guard
             await confirmation.confirm(
-                title: String(localized: "Pack \(source.lastPathComponent) into \(destination.lastPathComponent)?"),
+                title: String(localized: "Pack \(source.lastPathComponent) into \(destination.lastPathComponent)?", table: "Tools"),
                 detail: destination.path, chatID: chatID, category: .fileEdit)
         else { return "error: the user declined the archive" }
         let out = try await ToolProcess.run(

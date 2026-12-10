@@ -114,17 +114,17 @@ struct ToolApprovalCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 12) {
-                Button(String(localized: "Allow")) { NotificationService.shared.resolveApproval(id: request.id, allowed: true) }
+                Button(String(localized: "Allow", table: "App")) { NotificationService.shared.resolveApproval(id: request.id, allowed: true) }
                     .buttonStyle(.glass)
                     .accessibilityIdentifier("approval.allow")
                 if request.category == .remoteSkill {
                     // Keep the skill in the user's library: searchable in every chat.
-                    Button(String(localized: "Save & Allow")) { saveSkillAndAllow() }
+                    Button(String(localized: "Save & Allow", table: "Chat")) { saveSkillAndAllow() }
                         .buttonStyle(.glass)
                         .disabled(savingSkill)
                         .accessibilityIdentifier("approval.saveSkill")
                 }
-                Button(String(localized: "Deny"), role: .destructive) {
+                Button(String(localized: "Deny", table: "App"), role: .destructive) {
                     NotificationService.shared.resolveApproval(id: request.id, allowed: false)
                 }
                 .buttonStyle(.glass)
@@ -161,7 +161,7 @@ struct ToolApprovalCard: View {
                 }
             }
             savingSkill = false
-            skillSaveError = String(localized: "Could not save the skill: ") + (lastError ?? "") + " " + String(localized: "Try again, or use Allow to use it for this chat only.")
+            skillSaveError = String(localized: "Could not save the skill: ", table: "Chat") + (lastError ?? "") + " " + String(localized: "Try again, or use Allow to use it for this chat only.", table: "App")
         }
     }
 }
@@ -176,9 +176,9 @@ struct ToolApprovalHistoryCard: View {
             HStack(alignment: .firstTextBaseline) {
                 // String interpolation keeps the status colored without deprecated Text + Text.
                 let statusText: String = switch (record.allowed, record.automatic) {
-                case (true, true): String(localized: "Allowed Automatically")
-                case (true, false): String(localized: "Allowed")
-                case (false, _): String(localized: "Denied")
+                case (true, true): String(localized: "Allowed Automatically", table: "Chat")
+                case (true, false): String(localized: "Allowed", table: "Chat")
+                case (false, _): String(localized: "Denied", table: "Chat")
                 }
                 let status = Text(statusText)
                     .foregroundStyle(record.allowed ? .green : .red)
@@ -227,7 +227,7 @@ struct CompactionDivider: View {
     var body: some View {
         HStack(spacing: 8) {
             Divider()
-            Text(String(localized: "Compacted")).font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Compacted", table: "Chat")).font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -380,7 +380,8 @@ struct TokenUsageView: View {
             Text(
                 String(
                     localized:
-                        "↑ \(ChatMessageView.compact(fresh)) + \(ChatMessageView.compact(cached)) cached · ↓ \(ChatMessageView.compact(output)) · \(rounds) calls")
+                        "↑ \(ChatMessageView.compact(fresh)) + \(ChatMessageView.compact(cached)) cached · ↓ \(ChatMessageView.compact(output)) · \(rounds) calls",
+                    table: "Chat")
             )
             .font(.caption2).monospacedDigit().foregroundStyle(.tertiary).lineLimit(1)
         }

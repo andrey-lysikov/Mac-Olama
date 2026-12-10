@@ -136,7 +136,7 @@ struct TranscriptMapView: View {
         Map(initialPosition: position, interactionModes: []) {
             ForEach(Array(map.points.enumerated()), id: \.offset) { _, point in
                 if point.here == true {
-                    Marker(String(localized: "You are here"), systemImage: "location.fill", coordinate: point.coordinate)
+                    Marker(String(localized: "You are here", table: "Chat"), systemImage: "location.fill", coordinate: point.coordinate)
                 } else {
                     Marker(point.name ?? "", coordinate: point.coordinate)
                 }
@@ -150,9 +150,9 @@ struct TranscriptMapView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(alignment: .bottomTrailing) {
             HStack(spacing: 6) {
-                Button(String(localized: "Maps"), systemImage: "map", action: openInAppleMaps)
+                Button(String(localized: "Maps", table: "Chat"), systemImage: "map", action: openInAppleMaps)
                 if let url = map.yandexURL {
-                    Button(String(localized: "Yandex Maps"), systemImage: "arrow.up.right") { NSWorkspace.shared.open(url) }
+                    Button(String(localized: "Yandex Maps", table: "Chat"), systemImage: "arrow.up.right") { NSWorkspace.shared.open(url) }
                 }
             }
             .buttonStyle(.glass).controlSize(.small)
@@ -168,7 +168,7 @@ struct TranscriptMapView: View {
     private func openInAppleMaps() {
         let items = map.points.map { point in
             let item = MKMapItem(location: CLLocation(latitude: point.lat, longitude: point.lon), address: nil)
-            item.name = point.here == true ? String(localized: "You are here") : point.name
+            item.name = point.here == true ? String(localized: "You are here", table: "Chat") : point.name
             return item
         }
         var options: [String: Any] = [:]

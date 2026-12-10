@@ -5,7 +5,7 @@ import SwiftUI
 
 // Shared token usage card: one row per period plus the all-time total, as in the cloud section.
 struct TokenUsageCard: View {
-    var title = String(localized: "Token Usage")
+    var title = String(localized: "Token Usage", table: "System")
     let stats: CloudTokenStatistics
     let intervals: [CloudUsageInterval]
     let totals: (CloudUsageInterval) -> CloudTokenTotals
@@ -16,22 +16,22 @@ struct TokenUsageCard: View {
             HStack {
                 Text(title).font(.headline)
                 Spacer()
-                Button(String(localized: "Reset")) { onReset() }
+                Button(String(localized: "Reset", table: "System")) { onReset() }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
                     .disabled(stats.total.isEmpty)
             }
             HStack(spacing: 12) {
                 Color.clear.frame(width: 100, height: 0)
-                header(String(localized: "Input"))
-                header(String(localized: "Output"))
-                header(String(localized: "From cache"))
+                header(String(localized: "Input", table: "System"))
+                header(String(localized: "Output", table: "System"))
+                header(String(localized: "From cache", table: "System"))
             }
             ForEach(intervals, id: \.self) { interval in
                 row(interval.title, totals: totals(interval))
                 Divider()
             }
-            row(String(localized: "All time"), totals: stats.total)
+            row(String(localized: "All time", table: "System"), totals: stats.total)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16).padding(.vertical, 12)

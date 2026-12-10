@@ -109,7 +109,7 @@ extension AppContainer {
                         await self.refreshModels()
                         if self.settings.activeModelID == nil { self.setActiveModel(model) }
                         self.notifyAboutDownload(
-                            title: String(localized: "Model downloaded"), body: String(localized: "\(model.name) is ready to use."),
+                            title: String(localized: "Model downloaded", table: "App"), body: String(localized: "\(model.name) is ready to use.", table: "App"),
                             category: .downloadFinished)
                     case .resolved, .fileFinished: break
                     }
@@ -126,7 +126,7 @@ extension AppContainer {
                     if case HubError.cancelled = error {
                     } else {
                         self.notifyAboutDownload(
-                            title: String(localized: "Download failed"), body: "\(repoID): \(Self.describe(error))")
+                            title: String(localized: "Download failed", table: "App"), body: "\(repoID): \(Self.describe(error))")
                     }
                 }
             }
@@ -186,22 +186,22 @@ extension AppContainer {
     static func describe(_ error: Error) -> String {
         switch error {
         case HubError.gatedRepositoryRequiresToken:
-            String(localized: "This repository is gated. Add a Hugging Face token and accept the license on huggingface.co.")
-        case HubError.notFound: String(localized: "Repository not found.")
+            String(localized: "This repository is gated. Add a Hugging Face token and accept the license on huggingface.co.", table: "App")
+        case HubError.notFound: String(localized: "Repository not found.", table: "App")
         case HubError.insufficientDiskSpace(let need, let have):
             String(
                 localized:
                     "Not enough disk space: need \(ByteCountFormatter.string(fromByteCount: need, countStyle: .file)), available \(ByteCountFormatter.string(fromByteCount: have, countStyle: .file))."
             )
-        case HubError.checksumMismatch(let file): String(localized: "Checksum mismatch for \(file). Try again.")
-        case HubError.unsafePath(let path): String(localized: "The repository lists an unsafe file path (\(path)) and cannot be installed.")
-        case HubError.cancelled: String(localized: "Cancelled.")
+        case HubError.checksumMismatch(let file): String(localized: "Checksum mismatch for \(file). Try again.", table: "App")
+        case HubError.unsafePath(let path): String(localized: "The repository lists an unsafe file path (\(path)) and cannot be installed.", table: "App")
+        case HubError.cancelled: String(localized: "Cancelled.", table: "App")
         case let error as URLError
         where [
             URLError.Code.timedOut, .cannotConnectToHost, .cannotFindHost, .networkConnectionLost, .notConnectedToInternet,
             .secureConnectionFailed, .dnsLookupFailed,
         ].contains(error.code):
-            String(localized: "Connection failed")
+            String(localized: "Connection failed", table: "App")
         default: error.localizedDescription
         }
     }

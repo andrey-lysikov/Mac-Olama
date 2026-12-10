@@ -23,8 +23,8 @@ final class DownloadViewModel {
         var title: String {
             switch self {
             case .huggingFace, .modelScope: source?.displayName ?? ""
-            case .link: String(localized: "By Link")
-            case .api: String(localized: "Connect by API")
+            case .link: String(localized: "By Link", table: "Models")
+            case .api: String(localized: "Connect by API", table: "App")
             }
         }
         @MainActor var icon: Image {
@@ -40,8 +40,8 @@ final class DownloadViewModel {
         var prompt: String {
             switch self {
             case .huggingFace, .modelScope: ""
-            case .link: String(localized: "Repository or link")
-            case .api: String(localized: "Model name")
+            case .link: String(localized: "Repository or link", table: "Models")
+            case .api: String(localized: "Model name", table: "Models")
             }
         }
 
@@ -159,7 +159,7 @@ final class DownloadViewModel {
     private func addRemoteDraft() {
         let name = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !name.isEmpty else {
-            searchError = String(localized: "Type the model's name as the server knows it, e.g. qwen3:8b.")
+            searchError = String(localized: "Type the model's name as the server knows it, e.g. qwen3:8b.", table: "Models")
             return
         }
         searchError = nil
@@ -226,7 +226,7 @@ final class DownloadViewModel {
 
     private func resolveLink(_ q: String) async throws {
         guard let reference = ModelReference.parse(q) else {
-            searchError = String(localized: "Enter mlx-community/Qwen3.5-9B-MLX-4bit or a huggingface.co / modelscope.cn link")
+            searchError = String(localized: "Enter mlx-community/Qwen3.5-9B-MLX-4bit or a huggingface.co / modelscope.cn link", table: "Models")
             return
         }
         switch reference {
@@ -341,22 +341,22 @@ final class DownloadViewModel {
     }
 
     func verdict(for row: Row) -> Verdict {
-        guard row.detailsLoaded else { return .unknown(String(localized: "Checking size and architecture…")) }
-        guard let fit = fit(for: row) else { return .unknown(String(localized: "Model size is unknown.")) }
+        guard row.detailsLoaded else { return .unknown(String(localized: "Checking size and architecture…", table: "Models")) }
+        guard let fit = fit(for: row) else { return .unknown(String(localized: "Model size is unknown.", table: "Models")) }
         let hardware = container.hardware
         let machine = "\(hardware.chipName), \(hardware.memoryGB) GB"
         let needed = (Int64(hardware.memoryBytes) - fit.memoryAfterLoadBytes).memorySizeText
         let limit = Int64(hardware.wiredLimitBytes).memorySizeText
         if fit.fit == .no {
-            return .tooLarge(String(localized: "Won't fit: needs about \(needed), but \(machine) can give a model at most \(limit)."))
+            return .tooLarge(String(localized: "Won't fit: needs about \(needed), but \(machine) can give a model at most \(limit).", table: "Models"))
         }
         if row.isGated, container.hubClient.token == nil {
             return .unknown(
-                String(localized: "Gated repository: add a Hugging Face access token (key button in the toolbar) to download it."))
+                String(localized: "Gated repository: add a Hugging Face access token (key button in the toolbar) to download it.", table: "Models"))
         }
         if !row.isMLX {
             return .unknown(
-                String(localized: "Not an MLX build: it may be large and may fail to load. Prefer an MLX conversion of this model."))
+                String(localized: "Not an MLX build: it may be large and may fail to load. Prefer an MLX conversion of this model.", table: "Models"))
         }
         if fit.warnings.contains("memory-busy") {
             let free = Int64(HardwareProfile.availableMemoryBytes()).memorySizeText
@@ -364,15 +364,16 @@ final class DownloadViewModel {
             return .fits(
                 String(
                     localized:
-                        "Would fit (about \(needed) of \(limit)), but only \(free) is free right now: close some apps or expect swapping."
+                        "Would fit (about \(needed) of \(limit)), but only \(free) is free right now: close some apps or expect swapping.",
+                    table: "Models"
                 ))
         }
         if fit.fit == .tight {
             return .unknown(
-                String(localized: "Fits, but tightly: needs about \(needed) of \(limit); little memory will be left."))
+                String(localized: "Fits, but tightly: needs about \(needed) of \(limit); little memory will be left.", table: "Models"))
         }
         let left = max(0, fit.memoryAfterLoadBytes).memorySizeText
-        return .fits(String(localized: "Fits \(machine): about \(left) left for the system."))
+        return .fits(String(localized: "Fits \(machine): about \(left) left for the system.", table: "Models"))
     }
 
     func destination(for repoID: String) -> String {
@@ -402,22 +403,22 @@ struct APIConnectionForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 10) {
-                TextField(String(localized: "Model name"), text: Binding(
+                TextField(String(localized: "Model name", table: "Models"), text: Binding(
                     get: { draft.name }, set: { value in update { $0.name = value } }))
                     .textFieldStyle(.plain).frame(maxWidth: 200).searchCapsule()
                     .accessibilityIdentifier("model.api.name")
-                TextField(String(localized: "Address and port, e.g. http://localhost:8080"), text: Binding(
+                TextField(String(localized: "Address and port, e.g. http://localhost:8080", table: "Models"), text: Binding(
                     get: { draft.address }, set: { value in update { $0.address = value } }))
                     .textFieldStyle(.plain).searchCapsule()
                     .accessibilityIdentifier("model.api.address")
-                SecureField(String(localized: "Token (optional)"), text: Binding(
+                SecureField(String(localized: "Token (optional)", table: "Models"), text: Binding(
                     get: { draft.token }, set: { value in update { $0.token = value } }))
                     .textFieldStyle(.plain).frame(maxWidth: 180).searchCapsule()
                     .accessibilityIdentifier("model.api.token")
                 if draft.isSaving {
                     WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion).frame(width: 24)
                 } else {
-                    Button(String(localized: "Connect")) { viewModel.saveRemote(draft.id) }
+                    Button(String(localized: "Connect", table: "App")) { viewModel.saveRemote(draft.id) }
                         .buttonStyle(.glass).buttonBorderShape(.capsule).controlSize(.large)
                         .frame(height: 38)
                         .accessibilityIdentifier("model.api.connect")
@@ -450,7 +451,7 @@ struct ModelLibraryHeader: View {
         HStack(spacing: 10) {
             // Glass capsule hub menu with system check marks.
             Menu {
-                Picker(String(localized: "Hub"), selection: $viewModel.hub) {
+                Picker(String(localized: "Hub", table: "Models"), selection: $viewModel.hub) {
                     ForEach(hubs) { hub in
                         Label {
                             Text(verbatim: hub.title)
@@ -477,14 +478,14 @@ struct ModelLibraryHeader: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
-            .accessibilityLabel(String(localized: "Hub"))
+            .accessibilityLabel(String(localized: "Hub", table: "Models"))
             // Search capsule: magnifier left, clear right; exact-name modes confirm on the right.
             HStack(spacing: 6) {
                 if !confirmsName { actionButton }
                 TextField(viewModel.hub.prompt, text: $viewModel.query)
                     .textFieldStyle(.plain).frame(minWidth: 120, maxWidth: .infinity)
                     .focused($searchFocused)
-                    .accessibilityLabel(String(localized: "Search"))
+                    .accessibilityLabel(String(localized: "Search", table: "Models"))
                     .onSubmit { viewModel.search() }
                     .onExitCommand { clearQuery() }
                 if !viewModel.query.isEmpty {
@@ -494,7 +495,7 @@ struct ModelLibraryHeader: View {
                         Image(systemName: "xmark.circle.fill").font(.system(size: 14))
                     }
                     .buttonStyle(.plain).foregroundStyle(.tertiary)
-                    .accessibilityLabel(String(localized: "Clear"))
+                    .accessibilityLabel(String(localized: "Clear", table: "Models"))
                 }
                 if confirmsName { actionButton.padding(.leading, 4) }
             }
@@ -506,7 +507,7 @@ struct ModelLibraryHeader: View {
             }
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
-            .accessibilityLabel(String(localized: "Hugging Face Token"))
+            .accessibilityLabel(String(localized: "Hugging Face Token", table: "Models"))
             .popover(isPresented: $showsToken, arrowEdge: .bottom) {
                 TokenSettingsView(isPresented: $showsToken).environment(container)
             }
@@ -526,7 +527,7 @@ struct ModelLibraryHeader: View {
             Image(systemName: confirmsName ? "checkmark.circle" : "magnifyingglass").font(.system(size: 16))
         }
         .buttonStyle(.plain).foregroundStyle(.secondary)
-        .accessibilityLabel(viewModel.hub == .api ? String(localized: "Add") : String(localized: "Search"))
+        .accessibilityLabel(viewModel.hub == .api ? String(localized: "Add", table: "App") : String(localized: "Search", table: "Models"))
     }
 
     private func clearQuery() {
@@ -603,7 +604,7 @@ struct ModelLibraryView: View {
         if vm.isSearching {
             WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion).frame(maxWidth: .infinity).padding(12)
         } else if visible.isEmpty, vm.searchError == nil {
-            Text("Nothing found.").foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(24)
+            Text(String(localized: "Nothing found.", table: "Models")).foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(24)
         }
     }
 
@@ -624,7 +625,7 @@ struct ModelLibraryView: View {
             if installed {
                 Image(systemName: "checkmark").font(.system(size: Self.pictogramSize)).foregroundStyle(.secondary).frame(width: 24)
             } else {
-                symbolButton("arrow.down.circle", String(localized: "Download")) {
+                symbolButton("arrow.down.circle", String(localized: "Download", table: "App")) {
                     container.download(repoID: row.repoID, title: row.title, quantization: row.quantization, sizeBytes: row.sizeBytes)
                 }
             }
@@ -682,11 +683,11 @@ struct ModelLibraryView: View {
 
     private func detail(repoID: String, kind: ModelKind?, contextLength: Int?, drafter: DrafterMark = .none) -> String {
         var parts = [repoID]
-        if let kind { parts.append(kind == .vlm ? String(localized: "text, images → text") : String(localized: "text → text")) }
-        if let contextLength, contextLength > 0 { parts.append(String(localized: "up to \(contextLength / 1024)k context")) }
+        if let kind { parts.append(kind == .vlm ? String(localized: "text, images → text", table: "Models") : String(localized: "text → text", table: "Models")) }
+        if let contextLength, contextLength > 0 { parts.append(String(localized: "up to \(contextLength / 1024)k context", table: "Models")) }
         switch drafter {
         case .none: break
-        case .off: parts.append(String(localized: "MTP off"))
+        case .off: parts.append(String(localized: "MTP off", table: "Models"))
         case .on: parts.append("MTP")
         }
         return parts.joined(separator: " · ")
@@ -696,7 +697,7 @@ struct ModelLibraryView: View {
 
     private var library: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(apiOnly ? String(localized: "Connected models") : String(localized: "Connected Models")).font(.headline).padding(.bottom, 4)
+            Text(apiOnly ? String(localized: "Connected models", table: "Models") : String(localized: "Connected Models", table: "App")).font(.headline).padding(.bottom, 4)
             ViewThatFits(in: .vertical) {
                 libraryRows
                 ScrollView { libraryRows }
@@ -748,8 +749,8 @@ struct ModelLibraryView: View {
             if installedModels.isEmpty, downloads.isEmpty, broken.isEmpty {
                 Text(
                     apiOnly
-                        ? String(localized: "No API models yet. Connect one above by name or add a server by link.")
-                        : String(localized: "No models yet. Click the empty search field to see recommended models, or search a hub.")
+                        ? String(localized: "No API models yet. Connect one above by name or add a server by link.", table: "Models")
+                        : String(localized: "No models yet. Click the empty search field to see recommended models, or search a hub.", table: "Models")
                 )
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity).padding(.vertical, 16)
             }
@@ -761,11 +762,11 @@ struct ModelLibraryView: View {
             rowText(
                 source: drafter.source, owners: drafter.owners, repoID: drafter.repoID, sizeBytes: drafter.sizeBytes,
                 quantization: drafter.quantization,
-                detail: drafter.baseModel.map { String(localized: "MTP drafter · attaches itself to \($0)") }
-                    ?? String(localized: "MTP drafter · not a chat model"))
+                detail: drafter.baseModel.map { String(localized: "MTP drafter · attaches itself to \($0)", table: "Models") }
+                    ?? String(localized: "MTP drafter · not a chat model", table: "Models"))
             Spacer(minLength: 8)
             Self.mtpMark().frame(width: 24, height: 24).contentShape(Rectangle())
-            symbolButton("trash", String(localized: "Delete Model"), role: .destructive) { container.deleteStrayDrafter(drafter) }
+            symbolButton("trash", String(localized: "Delete Model", table: "Models"), role: .destructive) { container.deleteStrayDrafter(drafter) }
         }
         .padding(.vertical, 12)
     }
@@ -776,14 +777,14 @@ struct ModelLibraryView: View {
             rowText(
                 source: reference?.source, owners: reference.map { ModelOwners(repoID: $0.repoID, baseModel: nil) },
                 repoID: reference?.repoID ?? model.id, sizeBytes: nil, quantization: nil,
-                detail: String(localized: "Damaged — download again or delete"))
+                detail: String(localized: "Damaged — download again or delete", table: "Models"))
             Spacer(minLength: 8)
             Image(systemName: "exclamationmark.triangle")
                 .font(.system(size: Self.pictogramSize)).foregroundStyle(.secondary)
             if reference != nil {
-                symbolButton("arrow.down.circle", String(localized: "Download Again")) { container.redownload(model) }
+                symbolButton("arrow.down.circle", String(localized: "Download Again", table: "Models")) { container.redownload(model) }
             }
-            symbolButton("trash", String(localized: "Delete Model"), role: .destructive) { container.deleteBroken(model) }
+            symbolButton("trash", String(localized: "Delete Model", table: "Models"), role: .destructive) { container.deleteBroken(model) }
         }
         .padding(.vertical, 12)
     }
@@ -823,7 +824,7 @@ struct ModelLibraryView: View {
                         // API models: availability check, reasoning eye, delete.
                         if unavailable {
                             let checking = container.isCheckingAvailability
-                            symbolButton("arrow.clockwise", String(localized: "Check whether the server answers")) {
+                            symbolButton("arrow.clockwise", String(localized: "Check whether the server answers", table: "Models")) {
                                 container.checkModelAvailability(force: true)
                             }
                             .symbolEffect(.rotate, isActive: checking)
@@ -832,28 +833,28 @@ struct ModelLibraryView: View {
                     } else if let update {
                         // During an update download: pause/continue and cancel.
                         transferControls(update)
-                        symbolButton("xmark.circle", String(localized: "Cancel Update")) { container.cancelDownload(repoID: update.repoID) }
+                        symbolButton("xmark.circle", String(localized: "Cancel Update", table: "Models")) { container.cancelDownload(repoID: update.repoID) }
                     } else {
                         // Check for a newer revision and download it.
                         let checking = container.updates.checkingModels.contains(model.repoID)
                         symbolButton(
                             "arrow.triangle.2.circlepath",
                             container.updates.pendingModelUpdates[model.repoID] != nil
-                                ? String(localized: "Update available: click to download")
-                                : String(localized: "Check for an update and download it")
+                                ? String(localized: "Update available: click to download", table: "Models")
+                                : String(localized: "Check for an update and download it", table: "Models")
                         ) {
                             container.updates.checkAndUpdate(model)
                         }
                         .symbolEffect(.rotate, isActive: checking)
                         .disabled(checking)
                     }
-                    symbolButton("trash", String(localized: "Delete Model"), role: .destructive) { container.deleteModel(model) }
+                    symbolButton("trash", String(localized: "Delete Model", table: "Models"), role: .destructive) { container.deleteModel(model) }
                         .disabled(update != nil)
                         .accessibilityIdentifier("model.delete.\(model.id)")
                 }
                 if let update { updateProgress(update) }
                 if unavailable {
-                    Text("The server does not answer").font(.caption).foregroundStyle(.secondary)
+                    Text(String(localized: "The server does not answer", table: "Models")).font(.caption).foregroundStyle(.secondary)
                 }
                 if let status = updateStatus(model) {
                     Text(status).font(.caption).foregroundStyle(.secondary)
@@ -869,17 +870,17 @@ struct ModelLibraryView: View {
             switch update.phase {
             case .running:
                 Text(
-                    update.progress.map { $0.fraction.formatted(.percent.precision(.fractionLength(0))) } ?? String(localized: "Starting…"))
+                    update.progress.map { $0.fraction.formatted(.percent.precision(.fractionLength(0))) } ?? String(localized: "Starting…", table: "Models"))
                 ProgressView(value: update.progress?.fraction ?? 0).frame(width: 160)
             case .queued:
-                Text("Waiting for the current download to finish")
+                Text(String(localized: "Waiting for the current download to finish", table: "Models"))
             case .paused:
-                Text("Paused")
+                Text(String(localized: "Paused", table: "Models"))
                 ProgressView(value: update.progress?.fraction ?? 0).frame(width: 160)
             case .failed(let message):
                 Text(message).foregroundStyle(.red).lineLimit(1).truncationMode(.middle)
             case .needsToken, .needsAccess:
-                Text("Waiting for a Hugging Face access token")
+                Text(String(localized: "Waiting for a Hugging Face access token", table: "Models"))
             case .finished:
                 EmptyView()
             }
@@ -892,26 +893,26 @@ struct ModelLibraryView: View {
         let sizes = [131_072, 65536, 32768, 16384, 8192, 4096].filter { size in maximum.map { size < $0 } ?? true }
         let saved = container.settings.modelContextTokens[model.id] ?? 0
         let chosen = sizes.contains(saved) ? saved : 0
-        let maximumTitle = maximum.map { String(localized: "Maximum (\($0 / 1024)k)") } ?? String(localized: "Maximum")
+        let maximumTitle = maximum.map { String(localized: "Maximum (\($0 / 1024)k)", table: "Models") } ?? String(localized: "Maximum", table: "Models")
         // 0 stands for the maximum.
         return ChoiceMenu(
             items: [0] + sizes,
             choose: { container.setContextTokens($0, for: model) },
             row: { size in size == 0 ? Text(maximumTitle) : Text(verbatim: "\(size / 1024)k") }
         ) {
-            Text(verbatim: chosen == 0 ? (maximum.map { "\($0 / 1024)k" } ?? String(localized: "Maximum")) : "\(chosen / 1024)k")
+            Text(verbatim: chosen == 0 ? (maximum.map { "\($0 / 1024)k" } ?? String(localized: "Maximum", table: "Models")) : "\(chosen / 1024)k")
                 .font(.callout)
         }
         .fixedSize()
     }
 
     private func updateStatus(_ model: ModelDescriptor) -> String? {
-        if container.updates.checkingModels.contains(model.repoID) { return String(localized: "Checking for an update…") }
-        if container.updates.pendingModelUpdates[model.repoID] != nil { return String(localized: "An update is available") }
+        if container.updates.checkingModels.contains(model.repoID) { return String(localized: "Checking for an update…", table: "Models") }
+        if container.updates.pendingModelUpdates[model.repoID] != nil { return String(localized: "An update is available", table: "Models") }
         switch container.updates.modelCheckResults[model.repoID] {
-        case .upToDate: return String(localized: "No update: the hub has the same revision")
-        case .unreachable: return String(localized: "The hub did not answer")
-        case .noRevision: return String(localized: "No recorded revision: download the model again to compare")
+        case .upToDate: return String(localized: "No update: the hub has the same revision", table: "Models")
+        case .unreachable: return String(localized: "The hub did not answer", table: "Models")
+        case .noRevision: return String(localized: "No recorded revision: download the model again to compare", table: "Models")
         case nil: return nil
         }
     }
@@ -932,8 +933,8 @@ struct ModelLibraryView: View {
                     ?? Text(
                         standard.map {
                             let text = Self.temperatureText($0.value)
-                            return $0.fromModel ? String(localized: "From the model (\(text))") : String(localized: "Default (\(text))")
-                        } ?? String(localized: "Set by the server"))
+                            return $0.fromModel ? String(localized: "From the model (\(text))", table: "Models") : String(localized: "Default (\(text))", table: "Models")
+                        } ?? String(localized: "Set by the server", table: "Models"))
             }
         ) {
             Text(verbatim: (shown.map(Self.temperatureText) ?? "–") + "t").font(.callout)
@@ -952,7 +953,7 @@ struct ModelLibraryView: View {
         let shown = container.showsReasoning(modelID: model.id)
         return symbolButton(
             shown ? "eye" : "eye.slash",
-            shown ? String(localized: "The chat shows how this model thinks") : String(localized: "Show how this model thinks"),
+            shown ? String(localized: "The chat shows how this model thinks", table: "App") : String(localized: "Show how this model thinks", table: "App"),
             style: shown ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary)
         ) {
             container.setShowsReasoning(!shown, for: model)
@@ -964,8 +965,8 @@ struct ModelLibraryView: View {
         let on = installed && container.isSpeculative(model)
         let help =
             installed
-            ? (on ? String(localized: "Faster answers are on") : String(localized: "A drafter is installed, MTP is off"))
-            : String(localized: "Faster answers (MTP): needs a drafter for this model")
+            ? (on ? String(localized: "Faster answers are on", table: "App") : String(localized: "A drafter is installed, MTP is off", table: "Models"))
+            : String(localized: "Faster answers (MTP): needs a drafter for this model", table: "Models")
         return Button {
             drafterTarget = drafterTarget == model.id ? nil : model.id
         } label: {
@@ -983,26 +984,26 @@ struct ModelLibraryView: View {
 
     private func speculationSettings(_ model: ModelDescriptor, installed: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(String(localized: "Faster answers (MTP)")).font(.headline)
+            Text(String(localized: "Faster answers (MTP)", table: "Models")).font(.headline)
             if installed {
                 // Installed drafter and how to remove it.
                 HStack(spacing: 8) {
-                    Text(verbatim: container.installedDrafterRepo(for: model) ?? String(localized: "Installed drafter"))
+                    Text(verbatim: container.installedDrafterRepo(for: model) ?? String(localized: "Installed drafter", table: "Models"))
                         .font(.callout).lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 8)
-                    symbolButton("trash", String(localized: "Remove Drafter"), role: .destructive) {
+                    symbolButton("trash", String(localized: "Remove Drafter", table: "Models"), role: .destructive) {
                         container.removeDrafter(for: model)
                         // State change redraws the popover without the drafter.
                         drafterCandidates[model.id] = []
                     }
                 }
                 Toggle(
-                    String(localized: "Draft several tokens per round"),
+                    String(localized: "Draft several tokens per round", table: "Models"),
                     isOn: Binding(get: { container.isSpeculative(model) }, set: { container.setSpeculative($0, for: model) })
                 )
                 .toggleStyle(.switch)
                 .controlSize(.small)
-                Text(String(localized: "The model verifies every drafted token, so answers stay the same but stop varying."))
+                Text(String(localized: "The model verifies every drafted token, so answers stay the same but stop varying.", table: "Models"))
                     .font(.caption).foregroundStyle(.secondary)
             } else if let download = container.drafterDownload(for: model) {
                 // Drafter install in progress.
@@ -1016,21 +1017,21 @@ struct ModelLibraryView: View {
                     ProgressView(value: Double(progress.bytesReceived), total: Double(progress.bytesTotal))
                 }
             } else {
-                Text(String(localized: "Prediction heads are published as a small separate repository for this checkpoint."))
+                Text(String(localized: "Prediction heads are published as a small separate repository for this checkpoint.", table: "Models"))
                     .font(.caption).foregroundStyle(.secondary)
                 if let verdict = container.drafterVerdict(for: model) {
                     Text(verdict).font(.caption).foregroundStyle(.red)
                 }
                 if let candidates = drafterCandidates[model.id] {
                     if candidates.isEmpty {
-                        Text(String(localized: "The hub lists no MLX drafter for this model.")).font(.callout)
+                        Text(String(localized: "The hub lists no MLX drafter for this model.", table: "Models")).font(.callout)
                     }
                     // Drafters found by the hub's base-model tag.
                     ForEach(candidates, id: \.self) { candidate in
                         HStack(spacing: 8) {
                             Text(verbatim: candidate).font(.callout).lineLimit(1).truncationMode(.middle)
                             Spacer(minLength: 8)
-                            symbolButton("arrow.down.circle", String(localized: "Download")) {
+                            symbolButton("arrow.down.circle", String(localized: "Download", table: "App")) {
                                 container.installDrafter(repoID: candidate, for: model)
                                 drafterTarget = nil
                             }
@@ -1039,7 +1040,7 @@ struct ModelLibraryView: View {
                 } else {
                     HStack(spacing: 8) {
                         WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
-                        Text(String(localized: "Looking for a drafter…")).font(.callout)
+                        Text(String(localized: "Looking for a drafter…", table: "Models")).font(.callout)
                     }
                 }
             }
@@ -1064,7 +1065,7 @@ struct ModelLibraryView: View {
                     source: ModelReference.parse(download.repoID)?.source,
                     owners: ModelOwners(repoID: download.repoID, baseModel: nil), repoID: download.repoID,
                     sizeBytes: download.sizeBytes ?? download.progress?.bytesTotal, quantization: download.quantization,
-                    detail: download.drafterFor.map { String(localized: "MTP drafter for \($0)") }
+                    detail: download.drafterFor.map { String(localized: "MTP drafter for \($0)", table: "Models") }
                         ?? viewModel.destination(for: download.repoID))
                 Spacer(minLength: 8)
                 downloadControls(download)
@@ -1080,14 +1081,14 @@ struct ModelLibraryView: View {
             transferControls(download)
             switch download.phase {
             case .failed, .needsToken, .needsAccess:
-                symbolButton("arrow.clockwise.circle", String(localized: "Try Again")) {
+                symbolButton("arrow.clockwise.circle", String(localized: "Try Again", table: "Models")) {
                     container.download(
                         repoID: download.repoID, title: download.title, quantization: download.quantization, sizeBytes: download.sizeBytes)
                 }
             case .running, .paused, .queued, .finished:
                 EmptyView()
             }
-            symbolButton("xmark.circle", String(localized: "Cancel")) { container.cancelDownload(repoID: download.repoID) }
+            symbolButton("xmark.circle", String(localized: "Cancel", table: "App")) { container.cancelDownload(repoID: download.repoID) }
         }
     }
 
@@ -1095,12 +1096,12 @@ struct ModelLibraryView: View {
     private func transferControls(_ download: AppContainer.ActiveDownload) -> some View {
         switch download.phase {
         case .running:
-            symbolButton("pause.circle", String(localized: "Pause")) { container.pauseDownload(repoID: download.repoID) }
+            symbolButton("pause.circle", String(localized: "Pause", table: "Models")) { container.pauseDownload(repoID: download.repoID) }
         case .paused:
-            symbolButton("play.circle", String(localized: "Continue")) { container.resumeDownload(repoID: download.repoID) }
+            symbolButton("play.circle", String(localized: "Continue", table: "Models")) { container.resumeDownload(repoID: download.repoID) }
         case .queued:
-            symbolButton("play.circle", String(localized: "Download this one first")) { container.resumeDownload(repoID: download.repoID) }
-            symbolButton("pause.circle", String(localized: "Pause")) { container.pauseDownload(repoID: download.repoID) }
+            symbolButton("play.circle", String(localized: "Download this one first", table: "Models")) { container.resumeDownload(repoID: download.repoID) }
+            symbolButton("pause.circle", String(localized: "Pause", table: "Models")) { container.pauseDownload(repoID: download.repoID) }
         case .failed, .needsToken, .needsAccess, .finished:
             EmptyView()
         }
@@ -1112,20 +1113,20 @@ struct ModelLibraryView: View {
         case .failed(let message):
             Text(message).font(.caption).foregroundStyle(.red)
         case .needsToken:
-            Text("Waiting for a Hugging Face access token").font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Waiting for a Hugging Face access token", table: "Models")).font(.caption).foregroundStyle(.secondary)
         case .needsAccess:
             redLink(
-                String(localized: "Your Hugging Face account has no access to this model yet. Click to open its page and request access.")
+                String(localized: "Your Hugging Face account has no access to this model yet. Click to open its page and request access.", table: "Models")
             ) {
                 if let url = URL(string: "https://huggingface.co/\(download.repoID)") { NSWorkspace.shared.open(url) }
             }
         case .finished:
-            Text("Done").font(.caption).foregroundStyle(.green)
+            Text(String(localized: "Done", table: "Models")).font(.caption).foregroundStyle(.green)
         case .queued:
-            Text("Waiting for the current download to finish").font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Waiting for the current download to finish", table: "Models")).font(.caption).foregroundStyle(.secondary)
         case .paused:
             ProgressView(value: download.progress?.fraction ?? 0)
-            Text("Paused").font(.caption).foregroundStyle(.secondary)
+            Text(String(localized: "Paused", table: "Models")).font(.caption).foregroundStyle(.secondary)
         case .running:
             if let p = download.progress, p.bytesTotal > 0 {  // nothing to show until the size is known
                 ProgressView(value: p.fraction)
@@ -1136,7 +1137,7 @@ struct ModelLibraryView: View {
                 .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
             } else {
                 ProgressView().progressViewStyle(.linear)
-                Text("Starting…").font(.caption).foregroundStyle(.secondary)
+                Text(String(localized: "Starting…", table: "Models")).font(.caption).foregroundStyle(.secondary)
             }
         }
     }
@@ -1176,7 +1177,7 @@ struct TokenSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Text("Hugging Face Access Token").font(.headline)
+                Text(String(localized: "Hugging Face Access Token", table: "Models")).font(.headline)
                 Spacer()
                 // The globe opens the page where a token is created.
                 Button {
@@ -1188,16 +1189,16 @@ struct TokenSettingsView: View {
                 .buttonBorderShape(.circle)
                 .controlSize(.small)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel(String(localized: "Get a token on huggingface.co"))
+                .accessibilityLabel(String(localized: "Get a token on huggingface.co", table: "Models"))
             }
-            Text("Needed only for gated models. Create a token with the Read role and paste it here.")
+            Text(String(localized: "Needed only for gated models. Create a token with the Read role and paste it here.", table: "Models"))
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            SecureField(String(localized: "Access token"), text: $hfToken, prompt: Text(verbatim: "hf_…"))
+            SecureField(String(localized: "Access token", table: "Models"), text: $hfToken, prompt: Text(verbatim: "hf_…"))
                 .glassField()
                 .onSubmit(save)
             HStack {
                 Spacer()
-                Button(String(localized: "Save Token"), action: save).buttonStyle(.glass)
+                Button(String(localized: "Save Token", table: "Models"), action: save).buttonStyle(.glass)
             }
         }
         .padding(16)
@@ -1229,12 +1230,12 @@ private struct RemoteDraftRow: View {
         HStack(alignment: .center, spacing: 14) {
             Image(systemName: "network").font(.system(size: 16)).foregroundStyle(.secondary).frame(width: 20)
             VStack(alignment: .leading, spacing: 6) {
-                TextField(String(localized: "Model name"), text: $draft.name)
+                TextField(String(localized: "Model name", table: "Models"), text: $draft.name)
                     .glassField().font(.title3)
                 HStack(spacing: 8) {
-                    TextField(String(localized: "Address and port, e.g. http://localhost:8080"), text: $draft.address)
+                    TextField(String(localized: "Address and port, e.g. http://localhost:8080", table: "Models"), text: $draft.address)
                         .glassField()
-                    SecureField(String(localized: "Token (optional)"), text: $draft.token)
+                    SecureField(String(localized: "Token (optional)", table: "Models"), text: $draft.token)
                         .glassField().frame(maxWidth: 220)
                 }
                 if let error = draft.error {
@@ -1246,7 +1247,7 @@ private struct RemoteDraftRow: View {
                 WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion).frame(width: 24)
             } else {
                 SymbolButton(
-                    symbol: "checkmark.circle", help: String(localized: "Save: check the model on the server and add it"),
+                    symbol: "checkmark.circle", help: String(localized: "Save: check the model on the server and add it", table: "Models"),
                     action: onSave
                 )
                 .disabled(
@@ -1254,7 +1255,7 @@ private struct RemoteDraftRow: View {
                 )
                 .keyboardShortcut(.defaultAction)
             }
-            SymbolButton(symbol: "xmark.circle", help: String(localized: "Cancel"), action: onCancel)
+            SymbolButton(symbol: "xmark.circle", help: String(localized: "Cancel", table: "App"), action: onCancel)
         }
         .padding(.vertical, 12)
     }

@@ -111,13 +111,13 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
 
     var accountPrompt: String {
         switch self {
-        case .kimi: String(localized: "A browser opens to confirm the sign-in with your Kimi membership")
-        case .deepSeek: String(localized: "Pay-per-token API. Add an API key to see your balance and available models.")
-        case .alibaba: String(localized: "Add the sk-sp- key from your Coding Plan page. Use the plan key, not a pay-as-you-go Model Studio key.")
-        case .zAI: String(localized: "Add the API key from your Personal or Team Coding Plan. Use the plan key, not a Standard API key.")
-        case .openAI: String(localized: "A browser opens to confirm sign-in with your ChatGPT subscription")
+        case .kimi: String(localized: "A browser opens to confirm the sign-in with your Kimi membership", table: "Models")
+        case .deepSeek: String(localized: "Pay-per-token API. Add an API key to see your balance and available models.", table: "Models")
+        case .alibaba: String(localized: "Add the sk-sp- key from your Coding Plan page. Use the plan key, not a pay-as-you-go Model Studio key.", table: "Models")
+        case .zAI: String(localized: "Add the API key from your Personal or Team Coding Plan. Use the plan key, not a Standard API key.", table: "Models")
+        case .openAI: String(localized: "A browser opens to confirm sign-in with your ChatGPT subscription", table: "Models")
         case .gigaChat:
-            String(localized: "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically.")
+            String(localized: "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically.", table: "Models")
         }
     }
 }
@@ -187,10 +187,10 @@ public enum CloudUsageInterval: String, Codable, Sendable, CaseIterable {
 
     var title: String {
         switch self {
-        case .fiveHours: String(localized: "5-hour window")
-        case .day: String(localized: "Today")
-        case .week: String(localized: "This week")
-        case .month: String(localized: "This month")
+        case .fiveHours: String(localized: "5-hour window", table: "Models")
+        case .day: String(localized: "Today", table: "App")
+        case .week: String(localized: "This week", table: "Models")
+        case .month: String(localized: "This month", table: "Models")
         }
     }
 
@@ -392,11 +392,11 @@ public enum CloudError: DescribedError {
 
     public var description: String {
         switch self {
-        case .unauthorized(let provider): String(localized: "\(provider.title) rejected the credentials. Sign in again.")
-        case .http(let provider, let status, let message): String(localized: "\(provider.title) error \(status): \(message)")
-        case .badResponse(let provider): String(localized: "\(provider.title) returned an unexpected answer.")
-        case .denied: String(localized: "Authorization was declined in the browser.")
-        case .expired: String(localized: "The authorization code expired. Start signing in again.")
+        case .unauthorized(let provider): String(localized: "\(provider.title) rejected the credentials. Sign in again.", table: "Models")
+        case .http(let provider, let status, let message): String(localized: "\(provider.title) error \(status): \(message)", table: "Models")
+        case .badResponse(let provider): String(localized: "\(provider.title) returned an unexpected answer.", table: "Models")
+        case .denied: String(localized: "Authorization was declined in the browser.", table: "Models")
+        case .expired: String(localized: "The authorization code expired. Start signing in again.", table: "Models")
         }
     }
 }

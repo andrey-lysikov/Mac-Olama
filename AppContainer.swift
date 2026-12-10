@@ -246,9 +246,11 @@ final class AppContainer {
         spotlightIndexes.start()
         // Local generations report their tokens here; API models are counted below.
         let routing = routingEngine
-        Task { await routing.setOnUsage { [weak self] usage in
-            Task { @MainActor [weak self] in self?.recordLocalTokenUsage(usage) }
-        } }
+        Task { [weak self] in
+            await routing.setOnUsage { [weak self] usage in
+                Task { @MainActor [weak self] in self?.recordLocalTokenUsage(usage) }
+            }
+        }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
             self?.requestEnabledPermissions()
@@ -258,7 +260,7 @@ final class AppContainer {
         }
         watcher = DirectoryWatcher(url: paths.models) { [weak self] in Task { await self?.refreshModels() } }
         for store in cloudStores.values { store.start() }
-        Task {
+        Task { [weak self, remoteEngine, cloudStores] in
             for store in cloudStores.values {
                 await remoteEngine.setTokenRefresher({ [store] in try await store.validToken() }, for: store.provider.source)
                 await remoteEngine.setQuotaExhaustedHandler({ [store] in

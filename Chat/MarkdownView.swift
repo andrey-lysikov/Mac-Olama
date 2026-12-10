@@ -22,9 +22,9 @@ struct MarkdownView: View {
                     Text(String(tail)).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 case .code:
-                    TailPlaceholder(symbol: "chevron.left.forwardslash.chevron.right", title: String(localized: "Writing code…"))
+                    TailPlaceholder(symbol: "chevron.left.forwardslash.chevron.right", title: String(localized: "Writing code…", table: "Chat"))
                 case .markup:
-                    TailPlaceholder(symbol: "text.alignleft", title: String(localized: "Formatting…"))
+                    TailPlaceholder(symbol: "text.alignleft", title: String(localized: "Formatting…", table: "Chat"))
                 }
             }
             .font(.system(size: baseFontSize))

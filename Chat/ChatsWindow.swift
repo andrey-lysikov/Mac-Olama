@@ -541,16 +541,18 @@ private struct StoreFailureBanner: View {
                 failure.recovered
                     ? String(
                         localized:
-                            "The chat database is incompatible or damaged and has been reset (\(failure.message)). The old one was backed up.")
+                            "The chat database is incompatible or damaged and has been reset (\(failure.message)). The old one was backed up.",
+                        table: "Chat")
                     : String(
                         localized:
-                            "Chat history is unavailable (\(failure.message)). New chats will not be saved. A backup of the database was made."
+                            "Chat history is unavailable (\(failure.message)). New chats will not be saved. A backup of the database was made.",
+                        table: "Chat"
                     )
             )
             .lineLimit(2)
             Spacer()
             if let backup = failure.backup {
-                Button(String(localized: "Show Backup in Finder")) {
+                Button(String(localized: "Show Backup in Finder", table: "Chat")) {
                     NSWorkspace.shared.activateFileViewerSelecting([backup])
                 }
                 .buttonStyle(.glass)
@@ -630,7 +632,7 @@ private struct ChatsSplitView: View {
                             Button {
                                 viewModel.newChat()
                             } label: {
-                                Label(String(localized: "New Chat"), systemImage: "square.and.pencil")
+                                Label(String(localized: "New Chat", table: "Chat"), systemImage: "square.and.pencil")
                             }
                             .keyboardShortcut("n", modifiers: .command)
                             .accessibilityIdentifier("chat.new")
@@ -641,7 +643,7 @@ private struct ChatsSplitView: View {
             detailColumn
         }
         // The system search field at the top of the sidebar, as in Mail.
-        .searchable(text: $viewModel.filter, placement: .sidebar, prompt: Text(String(localized: "Search chats")))
+        .searchable(text: $viewModel.filter, placement: .sidebar, prompt: Text(String(localized: "Search chats", table: "Chat")))
         .onAppear {
             if models == nil { models = DownloadViewModel(container: container) }
         }
@@ -794,12 +796,12 @@ private struct ChatsSplitView: View {
 
     private var windowTitle: String {
         if let provider = container.section.cloudProvider { return provider.title }
-        if container.section == .models { return String(localized: "Local Models") }
-        if container.section == .apiModels { return String(localized: "Connect by API") }
-        if container.section == .settings { return String(localized: "Settings") }
-        if container.section == .about { return String(localized: "About") }
-        return viewModel.selectedChat.map { $0.title.isEmpty ? String(localized: "Untitled chat") : $0.title }
-            ?? String(localized: "New Chat")
+        if container.section == .models { return String(localized: "Local Models", table: "Chat") }
+        if container.section == .apiModels { return String(localized: "Connect by API", table: "App") }
+        if container.section == .settings { return String(localized: "Settings", table: "App") }
+        if container.section == .about { return String(localized: "About", table: "App") }
+        return viewModel.selectedChat.map { $0.title.isEmpty ? String(localized: "Untitled chat", table: "Chat") : $0.title }
+            ?? String(localized: "New Chat", table: "Chat")
     }
 
     private var windowSubtitle: String {
@@ -841,7 +843,7 @@ private struct ChatsSplitView: View {
                                 Button {
                                     viewModel.stop(chatID: chat.id)
                                 } label: {
-                                    Label(String(localized: "Stop"), systemImage: "stop.fill")
+                                    Label(String(localized: "Stop", table: "Chat"), systemImage: "stop.fill")
                                 }
                                 .tint(.blue)
                             }
@@ -851,7 +853,7 @@ private struct ChatsSplitView: View {
                             Button(role: .destructive) {
                                 viewModel.delete(chat)
                             } label: {
-                                Label(String(localized: "Delete"), systemImage: "trash")
+                                Label(String(localized: "Delete", table: "Chat"), systemImage: "trash")
                             }
                         }
                     }
@@ -886,7 +888,7 @@ private struct ChatsSplitView: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
                 // Coding chats lead with the project folder, not its absolute path.
-                let title = Text(Hyphenation.soft(chat.title.isEmpty ? String(localized: "Untitled chat") : chat.title))
+                let title = Text(Hyphenation.soft(chat.title.isEmpty ? String(localized: "Untitled chat", table: "Chat") : chat.title))
                 let heading = projectPath.map {
                     let project = Text(verbatim: URL(fileURLWithPath: $0, isDirectory: true).lastPathComponent).bold()
                     return Text("\(project): \(title)")
@@ -933,22 +935,22 @@ private struct ChatsSplitView: View {
                 ForEach(CloudProvider.allCases) { provider in
                     sectionEntry(.cloud(provider), title: provider.title, provider: provider)
                 }
-                sectionEntry(.models, title: String(localized: "Local LLMs"), symbol: "cpu")
-                sectionEntry(.apiModels, title: String(localized: "Connect by API"), symbol: "network")
+                sectionEntry(.models, title: String(localized: "Local LLMs", table: "Chat"), symbol: "cpu")
+                sectionEntry(.apiModels, title: String(localized: "Connect by API", table: "App"), symbol: "network")
             } else {
                 ForEach(connectedProviders) { provider in
                     sectionEntry(.cloud(provider), title: provider.title, provider: provider)
                 }
                 if hasLocal {
-                    sectionEntry(.models, title: String(localized: "Local LLMs"), symbol: "cpu")
+                    sectionEntry(.models, title: String(localized: "Local LLMs", table: "Chat"), symbol: "cpu")
                 }
                 if hasAPI {
-                    sectionEntry(.apiModels, title: String(localized: "Connect by API"), symbol: "network")
+                    sectionEntry(.apiModels, title: String(localized: "Connect by API", table: "App"), symbol: "network")
                 }
             }
             Divider().padding(.vertical, 6)
-            sectionEntry(.settings, title: String(localized: "Settings"), symbol: "gearshape")
-            sectionEntry(.about, title: String(localized: "About"), symbol: "info.circle")
+            sectionEntry(.settings, title: String(localized: "Settings", table: "App"), symbol: "gearshape")
+            sectionEntry(.about, title: String(localized: "About", table: "App"), symbol: "info.circle")
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
     }
@@ -984,7 +986,7 @@ private struct ChatsSplitView: View {
         }
         .buttonStyle(.plain)
         .disabled(!expandable)
-        .accessibilityLabel(String(localized: "Models"))
+        .accessibilityLabel(String(localized: "Models", table: "Chat"))
     }
 
     private func sectionEntry(
@@ -1047,13 +1049,13 @@ private struct ChatsSplitView: View {
         let cal = Calendar.current
         var buckets: [(String, [Chat])] = []
         func bucket(_ c: Chat) -> String {
-            if cal.isDateInToday(c.updatedAt) { return String(localized: "Today") }
-            if cal.isDateInYesterday(c.updatedAt) { return String(localized: "Yesterday") }
-            if let week = cal.date(byAdding: .day, value: -7, to: .now), c.updatedAt > week { return String(localized: "Previous 7 days") }
+            if cal.isDateInToday(c.updatedAt) { return String(localized: "Today", table: "App") }
+            if cal.isDateInYesterday(c.updatedAt) { return String(localized: "Yesterday", table: "Chat") }
+            if let week = cal.date(byAdding: .day, value: -7, to: .now), c.updatedAt > week { return String(localized: "Previous 7 days", table: "Chat") }
             if let month = cal.date(byAdding: .day, value: -30, to: .now), c.updatedAt > month {
-                return String(localized: "Previous 30 days")
+                return String(localized: "Previous 30 days", table: "Chat")
             }
-            return String(localized: "Older")
+            return String(localized: "Older", table: "Chat")
         }
         for chat in viewModel.filteredChats {
             let b = bucket(chat)
@@ -1068,7 +1070,7 @@ private struct ChatsSplitView: View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if viewModel.isLoadingChat {
-                    Text(String(localized: "Loading…"))
+                    Text(String(localized: "Loading…", table: "Chat"))
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if viewModel.messages.isEmpty && !viewModel.isGenerating && viewModel.errorMessage == nil {
@@ -1183,8 +1185,8 @@ private struct ChatsSplitView: View {
                         Image(systemName: "square.and.pencil")
                     }
                     .buttonStyle(.plain).font(.system(size: 16)).foregroundStyle(.secondary)
-                    .help(String(localized: "New Chat"))
-                    .accessibilityLabel(String(localized: "New Chat"))
+                    .help(String(localized: "New Chat", table: "Chat"))
+                    .accessibilityLabel(String(localized: "New Chat", table: "Chat"))
                     .keyboardShortcut("n", modifiers: .command)
                 }
                 if container.settings.voiceInputEnabled {
@@ -1212,7 +1214,7 @@ private struct ChatsSplitView: View {
                     modelPicker
                     ContextPermissionControl(
                         used: viewModel.contextUsed, limit: viewModel.contextLimit,
-                        modelName: viewModel.activeModel?.name ?? String(localized: "No model"),
+                        modelName: viewModel.activeModel?.name ?? String(localized: "No model", table: "Chat"),
                         mode: viewModel.selectedChatID.map { container.permissionMode(for: $0) } ?? .ask,
                         compacting: viewModel.compacting,
                         canCompact: viewModel.selectedChatID != nil && !viewModel.isGenerating && !viewModel.messages.isEmpty
@@ -1293,7 +1295,7 @@ private struct ChatsSplitView: View {
                         || (container.contextTokens(for: m).map { viewModel.contextUsed > $0 } ?? false))
             }
             if container.models.isEmpty {
-                Button(String(localized: "Model Library…")) { WindowManager.shared.openModels() }
+                Button(String(localized: "Model Library…", table: "Chat")) { WindowManager.shared.openModels() }
             }
         } label: {
             if let model = viewModel.activeModel {
@@ -1306,7 +1308,7 @@ private struct ChatsSplitView: View {
                 }
                 .foregroundStyle(container.isAvailable(model) ? .primary : .tertiary)  // VERIFY(mac): menu label keeps the style
             } else {
-                Text(String(localized: "No model")).font(.callout)
+                Text(String(localized: "No model", table: "Chat")).font(.callout)
             }
         }
         .menuStyle(.borderlessButton)
@@ -1378,9 +1380,9 @@ struct ChatMessageView: View {
 
     private var answer: String { AnswerText.visible(message.text) }
 
-    nonisolated static let perSecond = String(localized: "t/s", comment: "tokens per second, after the number")
-    nonisolated static let thousands = String(localized: "k", comment: "thousands suffix of a token count")
-    nonisolated static let millions = String(localized: "M", comment: "millions suffix of a token count")
+    nonisolated static let perSecond = String(localized: "t/s", table: "Chat", comment: "tokens per second, after the number")
+    nonisolated static let thousands = String(localized: "k", table: "Chat", comment: "thousands suffix of a token count")
+    nonisolated static let millions = String(localized: "M", table: "Chat", comment: "millions suffix of a token count")
 
     nonisolated static func pace(tokensPerSecond: Double?, tokens: Int?, limit: Int?) -> String? {
         var inner: String?
@@ -1662,7 +1664,7 @@ private struct ChatExportLink: View {
 
     var body: some View {
         Button(action: action) {
-            Text(String(localized: "Export…")).contentShape(Rectangle())
+            Text(String(localized: "Export…", table: "Chat")).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         // The date's own colour, set here: a plain button would paint its words in the primary one.

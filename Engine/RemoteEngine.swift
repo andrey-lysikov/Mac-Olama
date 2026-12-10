@@ -12,14 +12,14 @@ enum RemoteError: DescribedError {
 
     var description: String {
         switch self {
-        case .badAddress: String(localized: "Enter the server address, e.g. http://localhost:8080.")
-        case .unreachable(let detail): String(localized: "The server does not answer as an OpenAI-compatible API: \(detail)")
+        case .badAddress: String(localized: "Enter the server address, e.g. http://localhost:8080.", table: "Engine")
+        case .unreachable(let detail): String(localized: "The server does not answer as an OpenAI-compatible API: \(detail)", table: "Engine")
         case .modelNotFound(let name, let available):
             available.isEmpty
-                ? String(localized: "The server has no model “\(name)”.")
-                : String(localized: "The server has no model “\(name)”. Available: \(available.prefix(8).joined(separator: ", "))")
-        case .http(let status, let message): String(localized: "Server error \(status): \(message)")
-        case .timedOut(let seconds): String(localized: "The server did not answer in \(seconds) s. Check the address and port.")
+                ? String(localized: "The server has no model “\(name)”.", table: "Engine")
+                : String(localized: "The server has no model “\(name)”. Available: \(available.prefix(8).joined(separator: ", "))", table: "Engine")
+        case .http(let status, let message): String(localized: "Server error \(status): \(message)", table: "Engine")
+        case .timedOut(let seconds): String(localized: "The server did not answer in \(seconds) s. Check the address and port.", table: "Engine")
         }
     }
 }
@@ -331,7 +331,7 @@ actor RemoteEngine: InferenceEngine {
         let (data, response) = try await NetworkSession.shared.data(for: request)
         try check(response, data: data)
         guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw RemoteError.unreachable(String(localized: "the answer is not JSON"))
+            throw RemoteError.unreachable(String(localized: "the answer is not JSON", table: "Engine"))
         }
         return object
     }

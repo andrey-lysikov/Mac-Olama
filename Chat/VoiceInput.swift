@@ -46,7 +46,7 @@ final class VoiceInput {
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
             PrivacySettings.ask(.microphone)
             return fail(
-                String(localized: "Mac-Olama may not use the microphone: allow it in System Settings → Privacy & Security → Microphone."))
+                String(localized: "Mac-Olama may not use the microphone: allow it in System Settings → Privacy & Security → Microphone.", table: "Chat"))
         }
         let wanted = Self.locale(for: language)
         do {
@@ -69,7 +69,8 @@ final class VoiceInput {
                 return fail(
                     String(
                         localized:
-                            "This Mac cannot recognize speech in \(wanted.localizedString(forIdentifier: wanted.identifier) ?? wanted.identifier)."
+                            "This Mac cannot recognize speech in \(wanted.localizedString(forIdentifier: wanted.identifier) ?? wanted.identifier).",
+                        table: "Chat"
                     ))
             }
             // The language's model is downloaded by macOS the first time, then kept.
@@ -77,7 +78,7 @@ final class VoiceInput {
                 try await download.downloadAndInstall()
             }
             guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [module]) else {
-                return fail(String(localized: "Speech recognition has no audio format for this microphone."))
+                return fail(String(localized: "Speech recognition has no audio format for this microphone.", table: "Chat"))
             }
             let (input, feed) = AsyncStream.makeStream(of: AnalyzerInput.self)
             let analyzer = SpeechAnalyzer(modules: [module])
@@ -96,7 +97,7 @@ final class VoiceInput {
             watchForSilence()
         } catch {
             teardown()
-            fail(String(localized: "Speech recognition did not start: \(error.localizedDescription)"))
+            fail(String(localized: "Speech recognition did not start: \(error.localizedDescription)", table: "Chat"))
         }
     }
 

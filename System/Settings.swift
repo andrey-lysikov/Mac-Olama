@@ -115,9 +115,9 @@ public enum PermissionMode: String, CaseIterable, Codable, Sendable, Identifiabl
 
     public var title: String {
         switch self {
-        case .ask: String(localized: "Ask")
-        case .acceptEdits: String(localized: "Routine Automatically")
-        case .bypass: String(localized: "Allow Everything")
+        case .ask: String(localized: "Ask", table: "System")
+        case .acceptEdits: String(localized: "Routine Automatically", table: "System")
+        case .bypass: String(localized: "Allow Everything", table: "System")
         }
     }
 

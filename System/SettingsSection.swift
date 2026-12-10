@@ -19,20 +19,20 @@ struct SettingsSectionView: View {
     private static let pageSizes = [4000, 8000, 12000, 20000, 30000, 60000]
     private static let toolRounds = [10, 25, 50, 75, 100, 125, 150]
     private static let idleTimeouts: [(String, TimeInterval)] = [
-        (String(localized: "1 minute"), 60), (String(localized: "5 minutes"), 300), (String(localized: "15 minutes"), 900),
-        (String(localized: "1 hour"), 3600),
+        (String(localized: "1 minute", table: "System"), 60), (String(localized: "5 minutes", table: "System"), 300), (String(localized: "15 minutes", table: "System"), 900),
+        (String(localized: "1 hour", table: "System"), 3600),
         // Zero means the model is loaded at launch and stays resident.
-        (String(localized: "Do not unload"), 0),
+        (String(localized: "Do not unload", table: "System"), 0),
     ]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                group(String(localized: "General Settings")) { preferences }
-                group(String(localized: "Quick panel")) { quickPanel }
+                group(String(localized: "General Settings", table: "System")) { preferences }
+                group(String(localized: "Quick panel", table: "System")) { quickPanel }
                 pluginGroups
-                group(String(localized: "Skills")) { skills }
-                group(String(localized: "API Access")) { apiAccess }
+                group(String(localized: "Skills", table: "System")) { skills }
+                group(String(localized: "API Access", table: "System")) { apiAccess }
             }
             .padding(.horizontal, 16).padding(.vertical, 12)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -52,7 +52,7 @@ struct SettingsSectionView: View {
     }
 
     private static let languages: [(String, String)] = [
-        (String(localized: "Automatic"), ""),
+        (String(localized: "Automatic", table: "System"), ""),
         ("English", "English"), ("Русский", "Russian"), ("Deutsch", "German"), ("Français", "French"),
         ("Español", "Spanish"), ("Italiano", "Italian"), ("Português", "Portuguese"), ("Polski", "Polish"),
         ("Türkçe", "Turkish"), ("Українська", "Ukrainian"), ("中文", "Chinese"), ("日本語", "Japanese"), ("한국어", "Korean"),
@@ -63,34 +63,34 @@ struct SettingsSectionView: View {
     private var preferences: some View {
         VStack(alignment: .leading, spacing: 12) {
             pickerRow(
-                String(localized: "Preferred language"),
-                help: String(localized: "Every model answers in this language unless a chat asks for another"),
+                String(localized: "Preferred language", table: "System"),
+                help: String(localized: "Every model answers in this language unless a chat asks for another", table: "System"),
                 width: 160,
                 get: { container.settings.preferredLanguage }, set: { container.setPreferredLanguage($0) },
                 options: Self.languages
             )
             pickerRow(
-                String(localized: "Theme"),
-                help: String(localized: "Applies to the chats window and the quick panel"),
+                String(localized: "Theme", table: "System"),
+                help: String(localized: "Applies to the chats window and the quick panel", table: "System"),
                 width: 160,
                 get: { container.settings.appearance }, set: { container.setAppearance($0) },
                 options: [
-                    (String(localized: "Automatic"), "system"),
-                    (String(localized: "Light"), "light"),
-                    (String(localized: "Dark"), "dark"),
+                    (String(localized: "Automatic", table: "System"), "system"),
+                    (String(localized: "Light", table: "System"), "light"),
+                    (String(localized: "Dark", table: "System"), "dark"),
                 ]
             )
             Divider()
             pickerRow(
-                String(localized: "Default for New Chats"),
-                help: String(localized: "How model plugin actions are approved in a newly created chat"),
+                String(localized: "Default for New Chats", table: "System"),
+                help: String(localized: "How model plugin actions are approved in a newly created chat", table: "System"),
                 width: 280,
                 get: { container.settings.defaultPermissionMode }, set: { container.settings.defaultPermissionMode = $0 },
                 options: PermissionMode.allCases.map { ($0.title, $0) }
             )
             pickerRow(
-                String(localized: "Cloud Request Retries"),
-                help: String(localized: "How many times a cloud model request is repeated after a timeout or temporary connection failure"),
+                String(localized: "Cloud Request Retries", table: "System"),
+                help: String(localized: "How many times a cloud model request is repeated after a timeout or temporary connection failure", table: "System"),
                 width: 100,
                 get: { container.settings.cloudTimeoutRetries }, set: { container.setCloudTimeoutRetries($0) },
                 options: [3, 5, 10].map { ("\($0)", $0) }
@@ -98,19 +98,19 @@ struct SettingsSectionView: View {
             Divider()
             unloading
             pickerRow(
-                String(localized: "Speed limit"), help: String(localized: "Caps the download speed of all network requests"),
+                String(localized: "Speed limit", table: "System"), help: String(localized: "Caps the download speed of all network requests", table: "System"),
                 width: 140,
                 get: { container.settings.downloadSpeedLimitMBps }, set: { container.setDownloadSpeedLimit($0) },
                 options: Self.speedLimits
             )
             Divider()
             switchRow(
-                String(localized: "Microphone button"),
-                help: String(localized: "Dictate a question next to the paperclip, in the chats window and the panel"),
+                String(localized: "Microphone button", table: "System"),
+                help: String(localized: "Dictate a question next to the paperclip, in the chats window and the panel", table: "System"),
                 get: { container.settings.voiceInputEnabled }, set: { container.setVoiceInputEnabled($0) })
             switchRow(
-                String(localized: "Send after a pause"),
-                help: String(localized: "A dictated question goes out by itself when you stop speaking"),
+                String(localized: "Send after a pause", table: "System"),
+                help: String(localized: "A dictated question goes out by itself when you stop speaking", table: "System"),
                 indented: true,
                 get: { container.settings.voiceAutoSend }, set: { container.setVoiceAutoSend($0) })
         }
@@ -118,18 +118,18 @@ struct SettingsSectionView: View {
 
     private var quickPanel: some View {
         VStack(alignment: .leading, spacing: 12) {
-            row(String(localized: "Open the panel with"), help: String(localized: "Double-click the field, then press the keys")) {
+            row(String(localized: "Open the panel with", table: "System"), help: String(localized: "Double-click the field, then press the keys", table: "System")) {
                 ShortcutField(
-                    identifier: "settings.hotkey.panel", label: String(localized: "Open the panel with"),
+                    identifier: "settings.hotkey.panel", label: String(localized: "Open the panel with", table: "System"),
                     combination: $draft, recording: $recording, applied: container.hotkey,
                     onCommit: { container.setHotkey($0) }, onCancel: { draft = container.hotkey }
                 )
                 .frame(width: 110, height: Self.shortcutControlHeight)
                 .glassEffect(.regular.interactive(), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
-            row(String(localized: "Open the chats window with"), help: String(localized: "Double-click the field, then press the keys")) {
+            row(String(localized: "Open the chats window with", table: "System"), help: String(localized: "Double-click the field, then press the keys", table: "System")) {
                 ShortcutField(
-                    identifier: "settings.hotkey.chats", label: String(localized: "Open the chats window with"),
+                    identifier: "settings.hotkey.chats", label: String(localized: "Open the chats window with", table: "System"),
                     combination: $chatsDraft, recording: $chatsRecording, applied: container.chatsHotkey,
                     onCommit: { container.setChatsHotkey($0) }, onCancel: { chatsDraft = container.chatsHotkey }
                 )
@@ -138,36 +138,36 @@ struct SettingsSectionView: View {
             }
             Divider()
             switchRow(
-                String(localized: "Spotlight mode"),
-                help: String(localized: "Run apps, calculate and convert currencies in the quick panel without a model"),
+                String(localized: "Spotlight mode", table: "System"),
+                help: String(localized: "Run apps, calculate and convert currencies in the quick panel without a model", table: "System"),
                 get: { container.settings.spotlightModeEnabled }, set: { container.setSpotlightModeEnabled($0) })
             Divider()
             switchRow(
-                String(localized: "Applications"),
-                help: String(localized: "Complete an app name; Enter opens it, Tab accepts the completion"),
+                String(localized: "Applications", table: "System"),
+                help: String(localized: "Complete an app name; Enter opens it, Tab accepts the completion", table: "System"),
                 indented: true,
                 get: { container.settings.spotlightAppsEnabled }, set: { container.setSpotlightAppsEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
             switchRow(
-                String(localized: "Terminal commands"),
-                help: String(localized: "Run commands here or in Terminal; output stays in the panel"),
+                String(localized: "Terminal commands", table: "System"),
+                help: String(localized: "Run commands here or in Terminal; output stays in the panel", table: "System"),
                 indented: true,
                 get: { container.settings.spotlightCommandsEnabled }, set: { container.setSpotlightCommandsEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
             switchRow(
-                Self.title(of: .calculator), help: String(localized: "Arithmetic appears as you type; Enter copies the result"),
+                Self.title(of: .calculator), help: String(localized: "Arithmetic appears as you type; Enter copies the result", table: "System"),
                 indented: true,
                 get: { container.settings.spotlightCalculatorEnabled }, set: { container.setSpotlightCalculatorEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
             switchRow(
-                String(localized: "Converters"),
-                help: String(localized: "Units (10 km in miles) and currencies (100aed) at official Bank of Russia rates"),
+                String(localized: "Converters", table: "System"),
+                help: String(localized: "Units (10 km in miles) and currencies (100aed) at official Bank of Russia rates", table: "System"),
                 indented: true,
                 get: { container.settings.spotlightConvertersEnabled }, set: { container.setSpotlightConvertersEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
             pickerRow(
-                String(localized: "Convert to"),
-                help: String(localized: "The destination for entries such as 100aed; official Bank of Russia rates"),
+                String(localized: "Convert to", table: "System"),
+                help: String(localized: "The destination for entries such as 100aed; official Bank of Russia rates", table: "System"),
                 width: 100,
                 get: { container.settings.spotlightCurrency }, set: { container.setSpotlightCurrency($0) },
                 options: ["RUB", "USD", "EUR", "AED", "CNY", "GBP", "JPY"].map { ($0, $0) }
@@ -175,20 +175,20 @@ struct SettingsSectionView: View {
             .padding(.leading, 18)
             .disabled(!container.settings.spotlightModeEnabled || !container.settings.spotlightConvertersEnabled)
             switchRow(
-                String(localized: "Time and dates"),
-                help: String(localized: "World clock (time in Tokyo), dates and timers"),
+                String(localized: "Time and dates", table: "System"),
+                help: String(localized: "World clock (time in Tokyo), dates and timers", table: "System"),
                 indented: true,
                 get: { container.settings.spotlightTimeEnabled }, set: { container.setSpotlightTimeEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
             switchRow(
-                String(localized: "Files and sites"),
-                help: String(localized: "Find files, open websites and System Settings panes"),
+                String(localized: "Files and sites", table: "System"),
+                help: String(localized: "Find files, open websites and System Settings panes", table: "System"),
                 indented: true,
                 get: { container.settings.spotlightFilesEnabled }, set: { container.setSpotlightFilesEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
             switchRow(
-                String(localized: "Actions"),
-                help: String(localized: "Copy text, add reminders and run system commands (lock, volume, sleep)"),
+                String(localized: "Actions", table: "System"),
+                help: String(localized: "Copy text, add reminders and run system commands (lock, volume, sleep)", table: "System"),
                 indented: true,
                 get: { container.settings.spotlightActionsEnabled }, set: { container.setSpotlightActionsEnabled($0) })
                 .disabled(!container.settings.spotlightModeEnabled)
@@ -198,8 +198,8 @@ struct SettingsSectionView: View {
     private var pluginGroups: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(String(localized: "Model Plugins")).font(.headline)
-                Text(String(localized: "What a model may use while it answers. Each plugin is off until you turn it on."))
+                Text(String(localized: "Model Plugins", table: "System")).font(.headline)
+                Text(String(localized: "What a model may use while it answers. Each plugin is off until you turn it on.", table: "System"))
                     .font(.callout).foregroundStyle(.secondary)
             }
             .padding(.leading, Self.headerInset)
@@ -226,7 +226,7 @@ struct SettingsSectionView: View {
             }
             if kind == .thisMac {
                 switchRow(
-                    String(localized: "Shortcuts"), help: String(localized: "The model may run yours, asking each time"),
+                    String(localized: "Shortcuts", table: "System"), help: String(localized: "The model may run yours, asking each time", table: "System"),
                     get: { container.settings.shortcutsToolEnabled }, set: { container.setShortcutsToolEnabled($0) })
             }
         }
@@ -234,7 +234,7 @@ struct SettingsSectionView: View {
 
     @ViewBuilder
     private var webSearch: some View {
-        row(String(localized: "Web search")) {
+        row(String(localized: "Web search", table: "System")) {
             HStack(spacing: 10) {
                 if container.settings.toolsEnabled {
                     picker(
@@ -244,18 +244,18 @@ struct SettingsSectionView: View {
                         options: [("DuckDuckGo", "duckduckgo"), ("Google", "google")]
                     )
                 }
-                smallSwitch(label: String(localized: "Web search"), get: { container.settings.toolsEnabled }, set: { container.setToolsEnabled($0) })
+                smallSwitch(label: String(localized: "Web search", table: "System"), get: { container.settings.toolsEnabled }, set: { container.setToolsEnabled($0) })
             }
         }
         pickerRow(
-            String(localized: "Read from a page"), help: String(localized: "A longer page is cut to this many characters"),
+            String(localized: "Read from a page", table: "System"), help: String(localized: "A longer page is cut to this many characters", table: "System"),
             width: 120,
             get: { container.settings.pageCharacters }, set: { container.setPageCharacters($0) },
             options: Self.pageSizes.map { ("\($0 / 1000)k", $0) }
         )
         pickerRow(
-            String(localized: "Requests in a row"),
-            help: String(localized: "How many searches and pages the model may take before it answers"),
+            String(localized: "Requests in a row", table: "System"),
+            help: String(localized: "How many searches and pages the model may take before it answers", table: "System"),
             width: 120,
             get: { container.settings.toolIterations }, set: { container.setToolIterations($0) },
             options: Self.toolRounds.map { ("\($0)", $0) }
@@ -265,8 +265,8 @@ struct SettingsSectionView: View {
     @ViewBuilder
     private var folders: some View {
         switchRow(
-            String(localized: "Folder access"),
-            help: String(localized: "The model may read these folders; writing, moving and packing files you approve"),
+            String(localized: "Folder access", table: "System"),
+            help: String(localized: "The model may read these folders; writing, moving and packing files you approve", table: "System"),
             get: { container.settings.fileToolsEnabled }, set: { container.setFileToolsEnabled($0) })
         ForEach(container.settings.allowedFolders, id: \.self) { path in
             row(URL(filePath: path).lastPathComponent, help: path, indented: true) {
@@ -278,8 +278,8 @@ struct SettingsSectionView: View {
                 .buttonStyle(.glass)
             }
         }
-        row(String(localized: "Folders the model may read"), indented: true) {
-            Button(String(localized: "Add Folder…"), action: addFolder)
+        row(String(localized: "Folders the model may read", table: "System"), indented: true) {
+            Button(String(localized: "Add Folder…", table: "System"), action: addFolder)
                 .buttonStyle(.glass)
         }
     }
@@ -303,20 +303,20 @@ struct SettingsSectionView: View {
                 }
             }
             if installedSkills.isEmpty {
-                Text(String(localized: "No skills installed yet")).font(.callout).foregroundStyle(.secondary)
+                Text(String(localized: "No skills installed yet", table: "System")).font(.callout).foregroundStyle(.secondary)
             }
             Divider()
-            row(String(localized: "Add from an https URL to a SKILL.md"), indented: false) {
+            row(String(localized: "Add from an https URL to a SKILL.md", table: "System"), indented: false) {
                 HStack(spacing: 8) {
                     TextField("https://…/SKILL.md", text: $skillURL)
                         .textFieldStyle(.roundedBorder).frame(width: 240)
-                    Button(String(localized: "Add")) { addSkillFromURL() }
+                    Button(String(localized: "Add", table: "App")) { addSkillFromURL() }
                         .buttonStyle(.glass)
                         .disabled(!skillURL.hasPrefix("https://"))
                 }
             }
-            row(String(localized: "Or pick a local SKILL.md / skill folder")) {
-                Button(String(localized: "Choose File…"), action: addSkillFromFile)
+            row(String(localized: "Or pick a local SKILL.md / skill folder", table: "System")) {
+                Button(String(localized: "Choose File…", table: "System"), action: addSkillFromFile)
                     .buttonStyle(.glass)
             }
             if let skillError {
@@ -359,13 +359,13 @@ struct SettingsSectionView: View {
     }
 
     private var unloading: some View {
-        row(String(localized: "After idling"), help: container.engineState.modelID) {
+        row(String(localized: "After idling", table: "System"), help: container.engineState.modelID) {
             HStack(spacing: 10) {
                 picker(
                     width: 160, get: { container.settings.idleUnloadSeconds }, set: { container.setIdleTimeout($0) },
                     options: Self.idleTimeouts
                 )
-                Button(String(localized: "Unload Now")) { container.unloadNow() }
+                Button(String(localized: "Unload Now", table: "System")) { container.unloadNow() }
                     .buttonStyle(.glass)
                     .disabled(container.engineState.modelID == nil)
                     .fixedSize()
@@ -374,7 +374,7 @@ struct SettingsSectionView: View {
     }
 
     private static let speedLimits: [(String, Int)] = [
-        (String(localized: "Unlimited"), 0), ("1 MB/s", 1), ("5 MB/s", 5), ("10 MB/s", 10), ("20 MB/s", 20),
+        (String(localized: "Unlimited", table: "System"), 0), ("1 MB/s", 1), ("5 MB/s", 5), ("10 MB/s", 10), ("20 MB/s", 20),
         ("50 MB/s", 50), ("100 MB/s", 100),
     ]
 
@@ -382,10 +382,10 @@ struct SettingsSectionView: View {
         VStack(alignment: .leading, spacing: 12) {
             // A busy port keeps the switch off; the port field stays open so another one can be typed.
             switchRow(
-                String(localized: "Answer other programs"),
+                String(localized: "Answer other programs", table: "System"),
                 help: container.apiPortBusy
                     ? AppContainer.portBusyText(container.settings.apiServerPort)
-                    : String(localized: "Ollama and OpenAI-compatible clients reach the models through this app"),
+                    : String(localized: "Ollama and OpenAI-compatible clients reach the models through this app", table: "System"),
                 get: { container.settings.apiServerEnabled && !container.apiPortBusy }, set: { container.setAPIEnabled($0) }
             )
             .disabled(container.apiPortBusy)
@@ -397,8 +397,8 @@ struct SettingsSectionView: View {
 
     private var corsRow: some View {
         row(
-            String(localized: "Browser access"),
-            help: String(localized: "Which web pages may call the API from a browser (CORS)")
+            String(localized: "Browser access", table: "System"),
+            help: String(localized: "Which web pages may call the API from a browser (CORS)", table: "System")
         ) {
             HStack(spacing: 10) {
                 if container.settings.apiCORSMode == "custom" {
@@ -411,9 +411,9 @@ struct SettingsSectionView: View {
                 picker(
                     width: 140, get: { container.settings.apiCORSMode }, set: { container.setCORSMode($0) },
                     options: [
-                        (String(localized: "Localhost only"), "localhost"),
-                        (String(localized: "Off"), "off"),
-                        (String(localized: "Custom list"), "custom"),
+                        (String(localized: "Localhost only", table: "System"), "localhost"),
+                        (String(localized: "Off", table: "System"), "off"),
+                        (String(localized: "Custom list", table: "System"), "custom"),
                     ]
                 )
             }
@@ -422,19 +422,19 @@ struct SettingsSectionView: View {
 
     // A saved address that is no longer on this Mac is still shown as the title, so the pop-up is never blank.
     private var interfaceOptions: [(String, String)] {
-        [(String(localized: "This Mac only"), "127.0.0.1"), (String(localized: "All"), "0.0.0.0")]
+        [(String(localized: "This Mac only", table: "System"), "127.0.0.1"), (String(localized: "All", table: "System"), "0.0.0.0")]
             + NetworkInterfaces.addresses().map { ("\($0.name) · \($0.address)", $0.address) }
     }
 
     private var interfaceRow: some View {
-        row(String(localized: "Interface"), help: container.apiURL.absoluteString) {
+        row(String(localized: "Interface", table: "System"), help: container.apiURL.absoluteString) {
             HStack(spacing: 10) {
                 picker(
                     width: 220, get: { container.settings.apiBindHost }, set: { container.setAPIBindHost($0) },
                     options: interfaceOptions
                 )
                 // The port sits with the interface: together they are the address.
-                Text(String(localized: "Port")).foregroundStyle(container.apiPortBusy ? .red : .secondary)
+                Text(String(localized: "Port", table: "System")).foregroundStyle(container.apiPortBusy ? .red : .secondary)
                     .fixedSize()  // keep the whole word on one line
                 TextField(
                     "",
@@ -537,83 +537,85 @@ struct SettingsSectionView: View {
 
     private static func title(of kind: PluginGroup) -> String {
         switch kind {
-        case .webSearch: String(localized: "Internet Search")
-        case .browser: String(localized: "Browser")
-        case .files: String(localized: "Files")
-        case .coding: String(localized: "Coding")
-        case .time: String(localized: "Time and Tasks")
-        case .personal: String(localized: "Personal")
-        case .thisMac: String(localized: "This Mac")
-        case .places: String(localized: "Place and Weather")
+        case .webSearch: String(localized: "Internet Search", table: "System")
+        case .browser: String(localized: "Browser", table: "System")
+        case .files: String(localized: "Files", table: "App")
+        case .coding: String(localized: "Coding", table: "System")
+        case .time: String(localized: "Time and Tasks", table: "System")
+        case .personal: String(localized: "Personal", table: "System")
+        case .thisMac: String(localized: "This Mac", table: "System")
+        case .places: String(localized: "Place and Weather", table: "System")
         }
     }
 
     private static func title(of tool: ExtraTool) -> String {
         switch tool {
-        case .calculator: String(localized: "Calculator")
-        case .macInfo: String(localized: "About This Mac")
-        case .network: String(localized: "Network Diagnostics")
-        case .weather: String(localized: "Weather")
-        case .location: String(localized: "Maps and Location")
-        case .trips: String(localized: "Trains, Flights and Buses")
-        case .browser: String(localized: "Safari Control")
-        case .calendar: String(localized: "Calendar and Reminders")
-        case .timers: String(localized: "Timers")
-        case .screen: String(localized: "Screen and Clipboard")
-        case .currency: String(localized: "Exchange Rates")
-        case .contacts: String(localized: "Contacts")
-        case .notes: String(localized: "Notes")
-        case .mail: String(localized: "Mail")
-        case .spotlight: String(localized: "Spotlight Search")
-        case .macControl: String(localized: "System Control")
-        case .music: String(localized: "Music")
-        case .codingFiles: String(localized: "Project files")
-        case .codingSkills: String(localized: "Project skills")
-        case .codingEdit: String(localized: "Edit files")
-        case .codingScripts: String(localized: "Scripts")
-        case .codingCommands: String(localized: "Commands")
+        case .calculator: String(localized: "Calculator", table: "System")
+        case .macInfo: String(localized: "About This Mac", table: "System")
+        case .network: String(localized: "Network Diagnostics", table: "System")
+        case .weather: String(localized: "Weather", table: "System")
+        case .location: String(localized: "Maps and Location", table: "System")
+        case .trips: String(localized: "Trains, Flights and Buses", table: "System")
+        case .browser: String(localized: "Safari Control", table: "System")
+        case .calendar: String(localized: "Calendar and Reminders", table: "System")
+        case .timers: String(localized: "Timers", table: "System")
+        case .screen: String(localized: "Screen and Clipboard", table: "System")
+        case .currency: String(localized: "Exchange Rates", table: "System")
+        case .contacts: String(localized: "Contacts", table: "App")
+        case .notes: String(localized: "Notes", table: "System")
+        case .mail: String(localized: "Mail", table: "System")
+        case .spotlight: String(localized: "Spotlight Search", table: "System")
+        case .macControl: String(localized: "System Control", table: "System")
+        case .music: String(localized: "Music", table: "System")
+        case .codingFiles: String(localized: "Project files", table: "System")
+        case .codingSkills: String(localized: "Project skills", table: "System")
+        case .codingEdit: String(localized: "Edit files", table: "System")
+        case .codingScripts: String(localized: "Scripts", table: "System")
+        case .codingCommands: String(localized: "Commands", table: "System")
         case .codingGit: "Git"
-        case .codingIndexing: String(localized: "Project indexing")
+        case .codingIndexing: String(localized: "Project indexing", table: "System")
         }
     }
 
     private static func help(of tool: ExtraTool) -> String {
         switch tool {
-        case .calculator: String(localized: "The model computes in JavaScript instead of doing arithmetic in its head")
-        case .macInfo: String(localized: "The model may read this Mac's state: battery, disk space, memory, processes")
-        case .network: String(localized: "The model may run ping, traceroute, DNS and port checks from this Mac")
-        case .weather: String(localized: "The model may look up the weather (Open-Meteo)")
+        case .calculator: String(localized: "The model computes in JavaScript instead of doing arithmetic in its head", table: "System")
+        case .macInfo: String(localized: "The model may read this Mac's state: battery, disk space, memory, processes", table: "System")
+        case .network: String(localized: "The model may run ping, traceroute, DNS and port checks from this Mac", table: "System")
+        case .weather: String(localized: "The model may look up the weather (Open-Meteo)", table: "System")
         case .location:
-            String(localized: "The model may find out where this Mac is and use Apple Maps for routes, distances and places")
+            String(localized: "The model may find out where this Mac is and use Apple Maps for routes, distances and places", table: "System")
         case .trips:
             String(
                 localized:
-                    "The model may look up trains, flights, buses and commuter trains with seats and prices (Yandex Schedules) and give links to rzd.ru and Aviasales"
+                    "The model may look up trains, flights, buses and commuter trains with seats and prices (Yandex Schedules) and give links to rzd.ru and Aviasales",
+                table: "System"
             )
         case .browser:
             String(
                 localized:
-                    "The model may open, read and click pages in your Safari; you approve typing and sending forms. Needs Safari's Develop → Allow JavaScript from Apple Events"
+                    "The model may open, read and click pages in your Safari; you approve typing and sending forms. Needs Safari's Develop → Allow JavaScript from Apple Events",
+                table: "System"
             )
-        case .calendar: String(localized: "The model may read your events and reminders; you approve adding new ones")
-        case .timers: String(localized: "The model may remind you with a notification after a while or at a set time")
-        case .screen: String(localized: "The model may read the clipboard and, with your approval each time, the text on the screen")
-        case .currency: String(localized: "The model may take the official rates of the Bank of Russia (cbr.ru)")
-        case .contacts: String(localized: "The model may look up phone numbers, emails and addresses in your contacts")
-        case .notes: String(localized: "The model may search and read your notes; you approve new ones")
-        case .mail: String(localized: "The model may find and read your emails and their attachments and prepare a new email in Mail; you send it yourself")
+        case .calendar: String(localized: "The model may read your events and reminders; you approve adding new ones", table: "System")
+        case .timers: String(localized: "The model may remind you with a notification after a while or at a set time", table: "System")
+        case .screen: String(localized: "The model may read the clipboard and, with your approval each time, the text on the screen", table: "System")
+        case .currency: String(localized: "The model may take the official rates of the Bank of Russia (cbr.ru)", table: "System")
+        case .contacts: String(localized: "The model may look up phone numbers, emails and addresses in your contacts", table: "System")
+        case .notes: String(localized: "The model may search and read your notes; you approve new ones", table: "System")
+        case .mail: String(localized: "The model may find and read your emails and their attachments and prepare a new email in Mail; you send it yourself", table: "System")
         case .spotlight:
-            String(localized: "The model may find files anywhere on this Mac by name and content; opening them still needs folder access")
-        case .macControl: String(localized: "The model may change the volume and the appearance and open apps")
-        case .music: String(localized: "The model may play, pause and switch tracks in Music")
+            String(localized: "The model may find files anywhere on this Mac by name and content; opening them still needs folder access", table: "System")
+        case .macControl: String(localized: "The model may change the volume and the appearance and open apps", table: "System")
+        case .music: String(localized: "The model may play, pause and switch tracks in Music", table: "System")
         case .codingFiles:
-            String(localized: "Bind a project named by the user, read and search files, and follow AGENTS.md instructions")
-        case .codingSkills: String(localized: "Find and read SKILL.md files and their supporting files in the project")
-        case .codingEdit: String(localized: "Edit files and patches with diff approval, snapshots, rollback and build/test verification")
-        case .codingScripts: String(localized: "Create and run Python, sh and bash scripts in the project or a per-chat temporary folder")
-        case .codingCommands: String(localized: "Run processes, shell commands and background tasks with approval, output and cancellation")
-        case .codingGit: String(localized: "Use local and remote Git, including PR/MR through gh/glab or the hosting web interface")
-        case .codingIndexing: String(localized: "Index the project file map, source declarations and likely build commands")
+            String(localized: "Bind a project named by the user, read and search files, and follow AGENTS.md instructions", table: "System")
+        case .codingSkills: String(localized: "Find and read SKILL.md files and their supporting files in the project", table: "System")
+        case .codingEdit: String(localized: "Edit files and patches with diff approval, snapshots, rollback and build/test verification", table: "System")
+        case .codingScripts: String(localized: "Create and run Python, sh and bash scripts in the project or a per-chat temporary folder", table: "System")
+        case .codingCommands: String(localized: "Run processes, shell commands and background tasks with approval, output and cancellation", table: "System")
+        case .codingGit: String(localized: "Use local and remote Git, including PR/MR through gh/glab or the hosting web interface", table: "System")
+        case .codingIndexing: String(localized: "Index the project file map, source declarations and likely build commands", table: "System")
         }
     }
 }
@@ -758,8 +760,8 @@ private struct ShortcutField: NSViewRepresentable {
 
         private var displayedText: String {
             recording
-                ? String(localized: "Press the keys")
-                : (GlobalHotkey.describe(awaiting ? combination : applied) ?? String(localized: "not set"))
+                ? String(localized: "Press the keys", table: "System")
+                : (GlobalHotkey.describe(awaiting ? combination : applied) ?? String(localized: "not set", table: "System"))
         }
 
         override func mouseDown(with event: NSEvent) {
@@ -901,13 +903,13 @@ struct AboutSectionView: View {
                 Spacer(minLength: 12)
                 VStack(alignment: .trailing, spacing: 10) {
                     Link(destination: Self.repositoryURL) {
-                        Label(String(localized: "Program Website"), systemImage: "link")
+                        Label(String(localized: "Program Website", table: "System"), systemImage: "link")
                             .frame(minWidth: 160)
                     }
                     .buttonStyle(.glass)
                     .controlSize(.large)
                     Link(destination: Self.licenseURL) {
-                        Label(String(localized: "License"), systemImage: "doc.text")
+                        Label(String(localized: "License", table: "System"), systemImage: "doc.text")
                             .frame(minWidth: 160)
                     }
                     .buttonStyle(.glass)
@@ -919,7 +921,7 @@ struct AboutSectionView: View {
                             if container.updates.isCheckingApp {
                                 WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
                             }
-                            Text(String(localized: "Check for Updates"))
+                            Text(String(localized: "Check for Updates", table: "App"))
                         }
                         .frame(minWidth: 160)
                     }
@@ -940,16 +942,16 @@ struct AboutSectionView: View {
                     if changelogLoading {
                         HStack {
                             WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
-                            Text(String(localized: "Loading changelog…"))
+                            Text(String(localized: "Loading changelog…", table: "System"))
                                 .foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 24)
                     } else if changelogError {
                         VStack(spacing: 8) {
-                            Text(String(localized: "Could not load the changelog."))
+                            Text(String(localized: "Could not load the changelog.", table: "System"))
                                 .foregroundStyle(.secondary)
-                            Button(String(localized: "Retry")) { loadChangelog() }
+                            Button(String(localized: "Retry", table: "System")) { loadChangelog() }
                                 .buttonStyle(.glass)
                         }
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -972,8 +974,8 @@ struct AboutSectionView: View {
     private var versionLine: String {
         let version = container.updates.installedVersion
         return build.isEmpty || build == version
-            ? String(localized: "Version \(version)")
-            : String(localized: "Version \(version) (\(build))")
+            ? String(localized: "Version \(version)", table: "System")
+            : String(localized: "Version \(version) (\(build))", table: "System")
     }
 
     private func loadChangelog() {

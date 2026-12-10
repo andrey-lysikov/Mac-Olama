@@ -1,16 +1,7 @@
 {
-  "knownRegions" : [
-    {
-      "id" : "en"
-    },
-    {
-      "id" : "ru"
-    }
-  ],
   "sourceLanguage" : "en",
   "strings" : {
     "%@ does not hold prediction heads for %@." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -21,7 +12,6 @@
       }
     },
     "%@ drafts several tokens per round; its answers no longer vary." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -32,7 +22,6 @@
       }
     },
     "%@ is ready to use." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -43,7 +32,6 @@
       }
     },
     "About" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -53,8 +41,27 @@
         }
       }
     },
+    "Add" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить"
+          }
+        }
+      }
+    },
     "API port in use" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -65,7 +72,6 @@
       }
     },
     "Autostart is off" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -76,7 +82,6 @@
       }
     },
     "Autostart is on" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -86,8 +91,17 @@
         }
       }
     },
+    "Cancel" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        }
+      }
+    },
     "Cancelled." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -98,7 +112,6 @@
       }
     },
     "Check for Updates" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -109,7 +122,6 @@
       }
     },
     "Checksum mismatch for %@. Try again." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -120,7 +132,6 @@
       }
     },
     "Close Window" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -130,8 +141,37 @@
         }
       }
     },
+    "Connect" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        }
+      }
+    },
+    "Connect by API" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить по API"
+          }
+        }
+      }
+    },
+    "Connected Models" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключенные модели"
+          }
+        }
+      }
+    },
     "Connection failed" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -141,25 +181,17 @@
         }
       }
     },
-    "Contains %lld item(s): %@" : {
-      "extractionState" : "stale",
+    "Contacts" : {
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Contains %1$lld item(s): %2$@"
-          }
-        },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Содержит %1$lld элемент(ов): %2$@"
+            "value" : "Контакты"
           }
         }
       }
     },
     "Copy" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -170,7 +202,6 @@
       }
     },
     "Cut" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -180,19 +211,27 @@
         }
       }
     },
-    "Delete file %@?" : {
-      "extractionState" : "stale",
+    "Deny" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Удалить файл %@?"
+            "value" : "Запретить"
+          }
+        }
+      }
+    },
+    "Download" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить"
           }
         }
       }
     },
     "Download failed" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -203,7 +242,6 @@
       }
     },
     "Downloading model…" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -214,7 +252,6 @@
       }
     },
     "Edit" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -225,7 +262,6 @@
       }
     },
     "Faster answers are on" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -236,7 +272,6 @@
       }
     },
     "File" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -246,30 +281,37 @@
         }
       }
     },
-    "Generating · %@ · %lld tok/s" : {
-      "extractionState" : "stale",
+    "Files" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Генерирую · %1$@ · %2$lld ток/с"
+            "value" : "Файлы"
+          }
+        }
+      }
+    },
+    "Generating · %@ · %lld tok/s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Generating · %1$@ · %2$lld tok/s"
           }
         }
       }
     },
     "Loading model %@… %@" : {
-      "extractionState" : "stale",
       "localizations" : {
-        "ru" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Загружаю модель %1$@… %2$@"
+            "value" : "Loading model %1$@… %2$@"
           }
         }
       }
     },
     "Model" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -280,7 +322,6 @@
       }
     },
     "Model downloaded" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -291,7 +332,6 @@
       }
     },
     "Model unloaded" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -302,7 +342,6 @@
       }
     },
     "No models installed" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -313,7 +352,6 @@
       }
     },
     "Not an MTP drafter" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -323,19 +361,7 @@
         }
       }
     },
-    "Not enough disk space: need %@, available %@." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Недостаточно места на диске: нужно %1$@, доступно %2$@."
-          }
-        }
-      }
-    },
     "Open Chat List" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -346,7 +372,6 @@
       }
     },
     "Paste" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -357,18 +382,9 @@
       }
     },
     "Port %lld is taken by another program: choose a free one to turn the API on." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Порт %lld занят другой программой: выберите свободный, чтобы включить API."
-          }
-        }
-      }
+
     },
     "Quit" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -379,7 +395,6 @@
       }
     },
     "Ready · %@" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -390,7 +405,6 @@
       }
     },
     "Redo" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -400,8 +414,27 @@
         }
       }
     },
+    "Reminder" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание"
+          }
+        }
+      }
+    },
+    "Reminders" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминания"
+          }
+        }
+      }
+    },
     "Repository not found." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -411,19 +444,7 @@
         }
       }
     },
-    "Running the shortcut %@…" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Запускаю быструю команду «%@»…"
-          }
-        }
-      }
-    },
     "Select All" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -433,19 +454,7 @@
         }
       }
     },
-    "Server error %lld: %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ошибка сервера %1$lld: %2$@"
-          }
-        }
-      }
-    },
     "Settings" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -455,19 +464,17 @@
         }
       }
     },
-    "Text" : {
-      "extractionState" : "manual",
+    "Show how this model thinks" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Текст"
+            "value" : "Показывать, как модель думает"
           }
         }
       }
     },
     "Text only" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -477,8 +484,17 @@
         }
       }
     },
+    "The chat shows how this model thinks" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В чате видно, как модель думает"
+          }
+        }
+      }
+    },
     "The repository lists an unsafe file path (%@) and cannot be installed." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -489,18 +505,19 @@
       }
     },
     "The server does not answer" : {
-      "extractionState" : "stale",
+
+    },
+    "This model does not accept images." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сервер не отвечает"
+            "value" : "Эта модель не принимает изображения."
           }
         }
       }
     },
     "This repository is gated. Add a Hugging Face token and accept the license on huggingface.co." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -510,8 +527,17 @@
         }
       }
     },
+    "Today" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        }
+      }
+    },
     "Try again, or use Allow to use it for this chat only." : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -522,7 +548,6 @@
       }
     },
     "Understands images and text" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -533,7 +558,6 @@
       }
     },
     "Undo" : {
-      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
@@ -542,18 +566,7 @@
           }
         }
       }
-    },
-    "Version %@ is available. You have %@." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступна версия %1$@. У вас %2$@."
-          }
-        }
-      }
     }
   },
-  "version" : "1.0"
+  "version" : "1.1"
 }

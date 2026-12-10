@@ -98,7 +98,6 @@
 				Chat.xcstrings,
 				Engine.xcstrings,
 				InfoPlist.xcstrings,
-				Localizable.xcstrings,
 				Models.xcstrings,
 				ServicesMenu.xcstrings,
 				System.xcstrings,
