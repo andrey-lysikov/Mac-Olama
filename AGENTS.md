@@ -67,7 +67,7 @@ Guidance for coding agents working on **Mac-Olama** — a macOS app for local (M
 - When adding a new file to `Models-plugins/`, also add it to the `membershipExceptions` list in `project.pbxproj` (synchronized folder) or it won't compile into the target.
 
 ### Cloud token usage stats
-- `System/CloudSectionView.swift`, `tokenUsageCard`. It is intentionally **plain text — no `.glassCard`** (the glass "bubble" look was explicitly rejected).
+- `System/CloudSectionView.swift`, `tokenUsageCard`. A `.glassCard(radius: 22)` card pinned at the bottom edge **above** the connected models card (the earlier plain-text look was replaced on request).
 - Row order is smallest period → largest: 5-hour window, Today, This week, This month, **All time last**. The interval order comes from `CloudUsageInterval`'s `CaseIterable` declaration order in `Models/CloudProvider.swift`.
 
 ## UI conventions observed in this codebase

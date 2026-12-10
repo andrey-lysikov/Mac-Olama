@@ -574,9 +574,20 @@ struct ModelLibraryView: View {
             } else {
                 Spacer(minLength: 0)
             }
+            // Token statistics above the connected models card, as in the cloud sections.
+            tokenUsageCard
             // Card first; results take what is left.
             library.layoutPriority(1)
         }
+    }
+
+    private var tokenUsageCard: some View {
+        TokenUsageCard(
+            stats: apiOnly ? container.apiTokenStatistics : container.localTokenStatistics,
+            intervals: [.month],
+            totals: { (apiOnly ? container.apiTokenStatistics : container.localTokenStatistics).totals(for: $0) },
+            onReset: { apiOnly ? container.resetAPIUsage() : container.resetLocalTokenUsage() })
+            .padding(.horizontal, 16).padding(.top, 8)
     }
 
     // Results

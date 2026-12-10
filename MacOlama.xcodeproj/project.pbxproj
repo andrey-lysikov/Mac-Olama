@@ -182,6 +182,7 @@
 				SpotlightComposer.swift,
 				SpotlightMode.swift,
 				SystemServices.swift,
+				TokenUsageCard.swift,
 				Updates.swift,
 				WindowManager.swift,
 				WindowPresenter.swift,

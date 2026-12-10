@@ -18,18 +18,17 @@ struct CloudSectionView: View {
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    account
-                    if store.isSignedIn { tokenUsageCard }
-                }
-                .padding(.horizontal, 16).padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                account
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .defaultScrollAnchor(.top, for: .alignment)
             .scrollContentBackground(.hidden)
             .scrollEdgeEffectHidden(true, for: .top)
-            // The connected models card sits at the bottom edge, as in the local and API sections.
+            // The token usage and connected models cards sit at the bottom edge, as in the local and API sections.
             if store.isSignedIn {
+                tokenUsageCard
+                    .padding(.horizontal, 16).padding(.top, 8)
                 models
                     .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 16)
                     .layoutPriority(1)
@@ -291,52 +290,9 @@ struct CloudSectionView: View {
     }
 
     private var tokenUsageCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(String(localized: "Token Usage")).font(.headline)
-                Spacer()
-                Button(String(localized: "Reset")) { store.resetTokenUsage() }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .disabled(store.tokenStatistics.total.isEmpty)
-            }
-            HStack(spacing: 12) {
-                Color.clear.frame(width: 100, height: 0)
-                tokenHeader(String(localized: "Input"))
-                tokenHeader(String(localized: "Output"))
-                tokenHeader(String(localized: "From cache"))
-            }
-            ForEach(store.tokenUsageIntervals, id: \.self) { interval in
-                tokenTotalsRow(interval.title, totals: store.tokenTotals(for: interval))
-                Divider()
-            }
-            tokenTotalsRow(String(localized: "All time"), totals: store.tokenStatistics.total)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-    }
-
-    private func tokenHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.caption2).foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-
-    private func tokenTotalsRow(_ title: String, totals: CloudTokenTotals) -> some View {
-        HStack(spacing: 12) {
-            Text(title)
-                .font(.callout)
-                .frame(width: 100, alignment: .leading)
-            tokenValue(totals.input)
-            tokenValue(totals.output)
-            tokenValue(totals.cached)
-        }
-    }
-
-    private func tokenValue(_ value: Int) -> some View {
-        Text(verbatim: ChatMessageView.compact(value))
-            .font(.callout.monospacedDigit())
-            .help(value.formatted())
-            .frame(maxWidth: .infinity, alignment: .trailing)
+        TokenUsageCard(
+            stats: store.tokenStatistics, intervals: store.tokenUsageIntervals,
+            totals: { store.tokenTotals(for: $0) }, onReset: { store.resetTokenUsage() })
     }
 
     private var models: some View {

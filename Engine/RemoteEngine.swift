@@ -368,6 +368,12 @@ actor RoutingEngine: InferenceEngine {
     private let local: any InferenceEngine
     private let remote: any InferenceEngine
     private(set) var loadedModel: ModelDescriptor?
+    // Reports tokens of every locally generated answer.
+    var onUsage: (@Sendable (GenerationUsage) -> Void)?
+
+    func setOnUsage(_ handler: (@Sendable (GenerationUsage) -> Void)?) {
+        self.onUsage = handler
+    }
 
     init(local: any InferenceEngine, remote: any InferenceEngine) {
         self.local = local
@@ -399,8 +405,12 @@ actor RoutingEngine: InferenceEngine {
 
     func generate(_ request: GenerationRequest, model: ModelDescriptor) -> AsyncThrowingStream<GenerationEvent, Error> {
         let engine = model.source.isRemote ? remote : local
+        let onUsage = model.source.isRemote ? nil : self.onUsage
         return .engine { continuation in
-            for try await event in await engine.generate(request, model: model) { continuation.yield(event) }
+            for try await event in await engine.generate(request, model: model) {
+                if let onUsage, case .usage(let usage) = event { onUsage(usage) }
+                continuation.yield(event)
+            }
         }
     }
 }

@@ -14,6 +14,7 @@ final class AppContainer {
     let catalog: ModelCatalog
     let engineManager: EngineManager
     private let remoteEngine: RemoteEngine
+    private let routingEngine: RoutingEngine
     let chatStore: any ChatStore
     let conversation: ConversationService
     let hardware: HardwareProfile
@@ -37,6 +38,8 @@ final class AppContainer {
     var section: Section = .chat
     var tokenPromptRequested = false
     private(set) var answersFinished = 0
+    private(set) var localTokenStatistics = CloudTokenStatistics()
+    private(set) var apiTokenStatistics = CloudTokenStatistics()
     private(set) var unreadChatIDs: Set<UUID> = []
     // Chats awaiting a tool approval: marked in the list like unread ones.
     private(set) var approvalChatIDs: Set<UUID> = []
@@ -155,8 +158,10 @@ final class AppContainer {
         self.catalog = ModelCatalog(modelsDirectory: paths.models)
         let remote = RemoteEngine()
         self.remoteEngine = remote
+        let routing = RoutingEngine(local: MLXEngine(), remote: remote)
+        self.routingEngine = routing
         self.engineManager = EngineManager(
-            engine: engine ?? RoutingEngine(local: MLXEngine(), remote: remote),
+            engine: engine ?? routing,
             configuration: .init(idleUnloadSeconds: settings.idleUnloadSeconds))
 
         let store: any ChatStore
@@ -193,6 +198,14 @@ final class AppContainer {
             ($0, CloudStore(provider: $0, settings: appSettings, modelsDirectory: paths.models))
         })
         self.updates = UpdateChecker(container: self)
+        // Restore local and API token statistics from settings.
+        let saved = settings.tokenStatistics
+        if let data = saved["local"], let stats = try? JSONCoding.decoder.decode(CloudTokenStatistics.self, from: data) {
+            localTokenStatistics = stats
+        }
+        if let data = saved["api"], let stats = try? JSONCoding.decoder.decode(CloudTokenStatistics.self, from: data) {
+            apiTokenStatistics = stats
+        }
         for store in cloudStores.values {
             store.onChange = { [weak self] in Task { await self?.refreshModels() } }
         }
@@ -200,9 +213,42 @@ final class AppContainer {
 
     func cloudStore(for provider: CloudProvider) -> CloudStore { cloudStores[provider]! }
 
+    // Token statistics for locally generated answers.
+    func recordLocalTokenUsage(_ usage: GenerationUsage) {
+        localTokenStatistics.record(usage)
+        persistTokenStatistics("local", localTokenStatistics)
+    }
+
+    func resetLocalTokenUsage() {
+        localTokenStatistics = CloudTokenStatistics()
+        persistTokenStatistics("local", localTokenStatistics)
+    }
+
+    func recordAPIUsage(_ usage: GenerationUsage) {
+        apiTokenStatistics.record(usage)
+        persistTokenStatistics("api", apiTokenStatistics)
+    }
+
+    func resetAPIUsage() {
+        apiTokenStatistics = CloudTokenStatistics()
+        persistTokenStatistics("api", apiTokenStatistics)
+    }
+
+    private func persistTokenStatistics(_ key: String, _ stats: CloudTokenStatistics) {
+        guard let data = try? JSONCoding.encoder.encode(stats) else { return }
+        var saved = settings.tokenStatistics
+        saved[key] = data
+        settings.tokenStatistics = saved
+    }
+
     func start() {
         observeChatStore()
         spotlightIndexes.start()
+        // Local generations report their tokens here; API models are counted below.
+        let routing = routingEngine
+        Task { await routing.setOnUsage { [weak self] usage in
+            Task { @MainActor [weak self] in self?.recordLocalTokenUsage(usage) }
+        } }
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(500))
             self?.requestEnabledPermissions()
@@ -222,6 +268,10 @@ final class AppContainer {
                     await MainActor.run { store.recordTokenUsage(usage) }
                 }, for: store.provider.source)
             }
+            // API models share one statistics counter of their own.
+            await remoteEngine.setUsageHandler({ [weak self] usage in
+                await MainActor.run { self?.recordAPIUsage(usage) }
+            }, for: .remote)
         }
         Task {
             let chats = (try? await chatStore.allChats(includeArchived: true)) ?? []

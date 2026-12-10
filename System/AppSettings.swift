@@ -258,6 +258,10 @@ final class AppSettings {
         get { dictionary(.cloudTokenStatistics) }
         set { set(newValue, .cloudTokenStatistics) }
     }
+    var tokenStatistics: [String: Data] {
+        get { dictionary(.tokenStatistics) }
+        set { set(newValue, .tokenStatistics) }
+    }
     var chatProjectPaths: [String: String] {
         get { dictionary(.chatProjectPaths) }
         set { set(newValue, .chatProjectPaths) }
