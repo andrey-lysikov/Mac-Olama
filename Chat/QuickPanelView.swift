@@ -311,7 +311,7 @@ private struct SpotlightResultView: View {
                     HStack(spacing: 8) {
                         Text(viewModel.spotlightAmount ?? "")
                             .foregroundStyle(.secondary).lineLimit(1)
-                        Text("=").foregroundStyle(.secondary)
+                        Text(verbatim: "=").foregroundStyle(.secondary)
                         Text(result).font(.system(size: 20, weight: .semibold)).lineLimit(1)
                     }
                     Text(viewModel.spotlightSource ?? String(localized: "Enter to copy the result"))

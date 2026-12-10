@@ -676,7 +676,7 @@ struct ModelLibraryView: View {
         switch drafter {
         case .none: break
         case .off: parts.append(String(localized: "MTP off"))
-        case .on: parts.append(String(localized: "MTP"))
+        case .on: parts.append("MTP")
         }
         return parts.joined(separator: " · ")
     }

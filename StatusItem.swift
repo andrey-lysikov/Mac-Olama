@@ -16,7 +16,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     private var blinkStart = ContinuousClock.now
     private static let icon: NSImage? = {
         let configuration = NSImage.SymbolConfiguration(pointSize: 16, weight: .regular)
-        let image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: String(localized: "Mac-Olama"))?
+        let image = NSImage(systemSymbolName: "sparkles", accessibilityDescription: "Mac-Olama")?
             .withSymbolConfiguration(configuration)
         image?.isTemplate = true
         return image

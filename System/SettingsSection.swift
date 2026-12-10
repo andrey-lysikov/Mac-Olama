@@ -402,8 +402,7 @@ struct SettingsSectionView: View {
         ) {
             HStack(spacing: 10) {
                 if container.settings.apiCORSMode == "custom" {
-                    TextField(
-                        String(localized: "https://example.com, …"),
+                    TextField("https://example.com, …",
                         text: Binding(get: { container.settings.apiCORSOrigins }, set: { container.setCORSOrigins($0) })
                     )
                     .glassField()
@@ -573,7 +572,7 @@ struct SettingsSectionView: View {
         case .codingEdit: String(localized: "Edit files")
         case .codingScripts: String(localized: "Scripts")
         case .codingCommands: String(localized: "Commands")
-        case .codingGit: String(localized: "Git")
+        case .codingGit: "Git"
         case .codingIndexing: String(localized: "Project indexing")
         }
     }
