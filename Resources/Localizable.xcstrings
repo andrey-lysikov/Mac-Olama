@@ -4607,11 +4607,22 @@
       }
     },
     "Queued" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "В очереди"
+          }
+        }
+      }
+    },
+    "Queued · send now: Ctrl+S" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "В очереди, отправить сейчас: Ctrl+S"
           }
         }
       }

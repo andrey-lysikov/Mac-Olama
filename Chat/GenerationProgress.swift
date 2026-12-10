@@ -308,10 +308,10 @@ struct QueuedQuestionsView: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
-            // Cmd+S sends the first waiting question, also from the AppKit composer.
+            // Ctrl+S sends the first waiting question, also from the AppKit composer.
             if let first = questions.first {
                 Button(String(localized: "Send Now")) { onSendNow(first.id) }
-                    .keyboardShortcut("s", modifiers: .command)
+                    .keyboardShortcut("s", modifiers: .control)
                     .hidden()
                     .accessibilityIdentifier("queue.sendFirst")
             }
@@ -323,7 +323,7 @@ struct QueuedQuestionsView: View {
                         Text(verbatim: question.summary).lineLimit(3).font(.system(size: scaledText))
                             .padding(.horizontal, 12).padding(.vertical, 7)
                             .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        Label(String(localized: "Queued"), systemImage: "clock").font(.caption2).foregroundStyle(.secondary)
+                        Label(String(localized: "Queued · send now: Ctrl+S"), systemImage: "clock").font(.caption2).foregroundStyle(.secondary)
                     }
                     .foregroundStyle(.secondary)
                     // Interrupts the current answer and sends this question at once.
@@ -333,7 +333,7 @@ struct QueuedQuestionsView: View {
                         Image(systemName: "arrow.up.circle")
                     }
                     .buttonStyle(.plain).foregroundStyle(.secondary)
-                    .help(String(localized: "Send Now") + " (⌘S)")
+                    .help(String(localized: "Send Now") + " (Ctrl+S)")
                     .accessibilityLabel(String(localized: "Send Now"))
                     .accessibilityIdentifier("queue.sendNow")
                     Button {
