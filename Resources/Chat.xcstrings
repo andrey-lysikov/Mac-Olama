@@ -1,0 +1,3489 @@
+{
+  "knownRegions" : [
+    {
+      "id" : "en"
+    },
+    {
+      "id" : "ru"
+    }
+  ],
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ is up" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время вышло: %@"
+          }
+        }
+      }
+    },
+    "%@ used" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовано %@"
+          }
+        }
+      }
+    },
+    "↑ %@ + %@ cached · ↓ %@ · %lld calls" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "↑ %1$@ + %2$@ из кэша · ↓ %3$@ · %4$lld вызовов"
+          }
+        }
+      }
+    },
+    "Adding “%@” to the calendar on %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляю «%1$@» в календарь на %2$@…"
+          }
+        }
+      }
+    },
+    "Adding “%@” to the calendar…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляю «%@» в календарь…"
+          }
+        }
+      }
+    },
+    "Adding a reminder…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляю напоминание…"
+          }
+        }
+      }
+    },
+    "Adding an event to the calendar…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляю событие в календарь…"
+          }
+        }
+      }
+    },
+    "Adding the reminder “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляю напоминание «%@»…"
+          }
+        }
+      }
+    },
+    "Allow" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Allowed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено"
+          }
+        }
+      }
+    },
+    "Allowed Automatically" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Allowed Automatically"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешено автоматически"
+          }
+        }
+      }
+    },
+    "Answering · %lld s" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечает · %lld с"
+          }
+        }
+      }
+    },
+    "Answering · %lld s · Tokens: %lld/s (%lld)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечает · %1$lld с · Токенов: %2$lld/с (%3$lld)"
+          }
+        }
+      }
+    },
+    "Applying a patch…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применяю патч…"
+          }
+        }
+      }
+    },
+    "Bank of Russia rate for %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курс Банка России на %@"
+          }
+        }
+      }
+    },
+    "Binding the project %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привязываю проект %@…"
+          }
+        }
+      }
+    },
+    "Binding the project…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Привязываю проект…"
+          }
+        }
+      }
+    },
+    "Calculating %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считаю %@…"
+          }
+        }
+      }
+    },
+    "Calculating…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считаю…"
+          }
+        }
+      }
+    },
+    "Cancelling a background command…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Останавливаю фоновую команду…"
+          }
+        }
+      }
+    },
+    "Cancelling a timer…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменяю таймер…"
+          }
+        }
+      }
+    },
+    "Cancelling timer %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменяю таймер %@…"
+          }
+        }
+      }
+    },
+    "Changing the Git index: %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменяю индекс Git: %@…"
+          }
+        }
+      }
+    },
+    "Changing the Git index…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменяю индекс Git…"
+          }
+        }
+      }
+    },
+    "Changing this Mac's settings…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меняю настройки Mac…"
+          }
+        }
+      }
+    },
+    "Chat history is unavailable (%@). New chats will not be saved. A backup of the database was made." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История чатов недоступна (%@). Новые чаты не будут сохраняться. Создана резервная копия базы данных."
+          }
+        }
+      }
+    },
+    "Chat totals (%lld requests):" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Итого по чату (%lld запросов):"
+          }
+        }
+      }
+    },
+    "Checking background commands…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю фоновые команды…"
+          }
+        }
+      }
+    },
+    "Checking diagnostics in %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю диагностику в %@…"
+          }
+        }
+      }
+    },
+    "Checking diagnostics…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю диагностику…"
+          }
+        }
+      }
+    },
+    "Checking Git status…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю статус Git…"
+          }
+        }
+      }
+    },
+    "Checking port %@ on %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю порт %1$@ на %2$@…"
+          }
+        }
+      }
+    },
+    "Checking the Bank of Russia rate: %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю курс Банка России: %@…"
+          }
+        }
+      }
+    },
+    "Checking the Bank of Russia rate…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю курс Банка России…"
+          }
+        }
+      }
+    },
+    "Checking the battery…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю аккумулятор…"
+          }
+        }
+      }
+    },
+    "Checking the memory…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю память…"
+          }
+        }
+      }
+    },
+    "Checking the network…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю сеть…"
+          }
+        }
+      }
+    },
+    "Checking the storage…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю место на диске…"
+          }
+        }
+      }
+    },
+    "Checking the timers…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю таймеры…"
+          }
+        }
+      }
+    },
+    "Checking the weather in %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю погоду: %@…"
+          }
+        }
+      }
+    },
+    "Checking the weather…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю погоду…"
+          }
+        }
+      }
+    },
+    "Checking this Mac…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю сведения об этом Mac…"
+          }
+        }
+      }
+    },
+    "Checking this Mac's network…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю сеть этого Mac…"
+          }
+        }
+      }
+    },
+    "Checking this Mac's settings…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю настройки этого Mac…"
+          }
+        }
+      }
+    },
+    "Checking what is playing in Music…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю, что играет в Музыке…"
+          }
+        }
+      }
+    },
+    "Checking what is running on this Mac…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю, что запущено на этом Mac…"
+          }
+        }
+      }
+    },
+    "Cherry-picking commits…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переношу коммиты через cherry-pick…"
+          }
+        }
+      }
+    },
+    "Clicking element %@ in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажимаю элемент %@ в Safari…"
+          }
+        }
+      }
+    },
+    "Clicking in Safari, now on “%@”" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажимаю в Safari, теперь на «%@»"
+          }
+        }
+      }
+    },
+    "Clicking in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажимаю в Safari…"
+          }
+        }
+      }
+    },
+    "Cloning %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клонирую %@…"
+          }
+        }
+      }
+    },
+    "Cloning a repository…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клонирую репозиторий…"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть"
+          }
+        }
+      }
+    },
+    "Cloud connection failed. Retry %lld of %lld…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбой соединения с облачной моделью. Повтор %1$lld из %2$lld…"
+          }
+        }
+      }
+    },
+    "Committing “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю коммит «%@»…"
+          }
+        }
+      }
+    },
+    "Compact" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сжать"
+          }
+        }
+      }
+    },
+    "Compact Chat" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сжать контекст (суммаризировать)"
+          }
+        }
+      }
+    },
+    "Compacted" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скомпоновано"
+          }
+        }
+      }
+    },
+    "Connect by API" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить по API"
+          }
+        }
+      }
+    },
+    "Context is at least %@ full. Compact it before sending?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Context is at least %1$@ full. Compact it before sending?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Контекст заполнен на %1$@ или больше. Сжать его перед отправкой?"
+          }
+        }
+      }
+    },
+    "Context left: %@ tokens" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Свободно: %@ токенов"
+          }
+        }
+      }
+    },
+    "Context size is unknown" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер контекста неизвестен"
+          }
+        }
+      }
+    },
+    "Context size: %@ tokens" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер контекста: %@ токенов"
+          }
+        }
+      }
+    },
+    "Context used: %@ tokens" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Занято: %@ токенов"
+          }
+        }
+      }
+    },
+    "Controlling Music…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управляю музыкой…"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировано"
+          }
+        }
+      }
+    },
+    "Copy Image" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать изображение"
+          }
+        }
+      }
+    },
+    "Copy result" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопировать результат"
+          }
+        }
+      }
+    },
+    "Copying “%@” to the clipboard…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копирую «%@» в буфер обмена…"
+          }
+        }
+      }
+    },
+    "Copying to the clipboard…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Копирую в буфер обмена…"
+          }
+        }
+      }
+    },
+    "Could not load the page: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить страницу: %@"
+          }
+        }
+      }
+    },
+    "Could not save the skill: " : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить навык: "
+          }
+        }
+      }
+    },
+    "Creating a commit…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю коммит…"
+          }
+        }
+      }
+    },
+    "Creating a note…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю заметку…"
+          }
+        }
+      }
+    },
+    "Creating a pull request or merge request…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю pull request или merge request…"
+          }
+        }
+      }
+    },
+    "Creating a script…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю скрипт…"
+          }
+        }
+      }
+    },
+    "Creating the note “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю заметку «%@»…"
+          }
+        }
+      }
+    },
+    "Creating the review “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю ревью «%@»…"
+          }
+        }
+      }
+    },
+    "Creating the script %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создаю скрипт %@…"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Denied" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отклонено"
+          }
+        }
+      }
+    },
+    "Deny" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запретить"
+          }
+        }
+      }
+    },
+    "Dismiss command result" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть результат команды"
+          }
+        }
+      }
+    },
+    "Document" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документ"
+          }
+        }
+      }
+    },
+    "Don't Ask Again for This Chat" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не задавать больше для этого чата"
+          }
+        }
+      }
+    },
+    "Due %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Срок: %@"
+          }
+        }
+      }
+    },
+    "Editing %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменяю %@…"
+          }
+        }
+      }
+    },
+    "Editing a file…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменяю файл…"
+          }
+        }
+      }
+    },
+    "Enlarge" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увеличить"
+          }
+        }
+      }
+    },
+    "Enter to copy the result" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — скопировать результат"
+          }
+        }
+      }
+    },
+    "Enter to copy to the clipboard" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — скопировать в буфер"
+          }
+        }
+      }
+    },
+    "Enter to open" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — открыть"
+          }
+        }
+      }
+    },
+    "Enter to open · Tab to complete" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — открыть · Tab — дополнить"
+          }
+        }
+      }
+    },
+    "Enter to open in the browser" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — открыть в браузере"
+          }
+        }
+      }
+    },
+    "Enter to run here" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — выполнить в панели"
+          }
+        }
+      }
+    },
+    "Enter to run in Terminal" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — выполнить в Terminal"
+          }
+        }
+      }
+    },
+    "Enter to search “%@”" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — найти «%@»"
+          }
+        }
+      }
+    },
+    "Enter to set a %@ timer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter — таймер на %@"
+          }
+        }
+      }
+    },
+    "Export…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт…"
+          }
+        }
+      }
+    },
+    "Files" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлы"
+          }
+        }
+      }
+    },
+    "Finding a definition in %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу определение в %@…"
+          }
+        }
+      }
+    },
+    "Finding a definition…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу определение…"
+          }
+        }
+      }
+    },
+    "Finding references in %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу ссылки в %@…"
+          }
+        }
+      }
+    },
+    "Finding references…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу ссылки…"
+          }
+        }
+      }
+    },
+    "Finding where this Mac is…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Определяю местоположение…"
+          }
+        }
+      }
+    },
+    "Finished · Exit code %d" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершено · Код выхода: %d"
+          }
+        }
+      }
+    },
+    "Format:" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Формат:"
+          }
+        }
+      }
+    },
+    "Formatting…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оформляет текст…"
+          }
+        }
+      }
+    },
+    "From cache: %@ tokens" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из кеша: %@ токенов"
+          }
+        }
+      }
+    },
+    "Getting Bank of Russia rates…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получаю курсы Банка России…"
+          }
+        }
+      }
+    },
+    "Git %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Git: %@…"
+          }
+        }
+      }
+    },
+    "Going back in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращаюсь назад в Safari…"
+          }
+        }
+      }
+    },
+    "Going back to “%@” in Safari" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращаюсь к «%@» в Safari"
+          }
+        }
+      }
+    },
+    "Going back to the previous track…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращаюсь к предыдущему треку…"
+          }
+        }
+      }
+    },
+    "Images attached: %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прикреплено изображений: %lld"
+          }
+        }
+      }
+    },
+    "Images: %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображения: %lld"
+          }
+        }
+      }
+    },
+    "Indexing the project…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Индексирую проект…"
+          }
+        }
+      }
+    },
+    "k" : {
+      "comment" : "thousands suffix of a token count",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "к"
+          }
+        }
+      }
+    },
+    "Launching…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускаю…"
+          }
+        }
+      }
+    },
+    "Loading model… %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загружаю модель… %@"
+          }
+        }
+      }
+    },
+    "Loading…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка…"
+          }
+        }
+      }
+    },
+    "Local LLMs" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальные LLM"
+          }
+        }
+      }
+    },
+    "Local Models" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальные модели"
+          }
+        }
+      }
+    },
+    "Lock screen" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заблокировать экран"
+          }
+        }
+      }
+    },
+    "Looking at the calendar for %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю календарь на %@…"
+          }
+        }
+      }
+    },
+    "Looking at the calendar for the next %@ days…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю календарь на ближайшие %@ дн.…"
+          }
+        }
+      }
+    },
+    "Looking at the calendar: %@ days from %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю календарь: %1$@ дн. с %2$@…"
+          }
+        }
+      }
+    },
+    "Looking at the latest mail…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю последние письма…"
+          }
+        }
+      }
+    },
+    "Looking at the notes…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю заметки…"
+          }
+        }
+      }
+    },
+    "Looking at the reminders in “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю напоминания в «%@»…"
+          }
+        }
+      }
+    },
+    "Looking at the reminders…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю напоминания…"
+          }
+        }
+      }
+    },
+    "Looking at the Safari tabs…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю вкладки Safari…"
+          }
+        }
+      }
+    },
+    "Looking at the sent mail…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю отправленные письма…"
+          }
+        }
+      }
+    },
+    "Looking at the shortcuts…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю быстрые команды…"
+          }
+        }
+      }
+    },
+    "Looking at the unread mail…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю непрочитанные письма…"
+          }
+        }
+      }
+    },
+    "Looking at today's calendar…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю календарь на сегодня…"
+          }
+        }
+      }
+    },
+    "Looking at your files…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Смотрю ваши файлы…"
+          }
+        }
+      }
+    },
+    "Looking for “%@” in the contacts…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу «%@» в контактах…"
+          }
+        }
+      }
+    },
+    "Looking for “%@” in the mail…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу «%@» в почте…"
+          }
+        }
+      }
+    },
+    "Looking for “%@” in the notes…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу «%@» в заметках…"
+          }
+        }
+      }
+    },
+    "Looking for “%@” in the sent mail…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу «%@» в отправленных письмах…"
+          }
+        }
+      }
+    },
+    "Looking for “%@” in your files…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу «%@» в ваших файлах…"
+          }
+        }
+      }
+    },
+    "Looking for “%@” near %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу «%1$@» рядом с %2$@…"
+          }
+        }
+      }
+    },
+    "Looking for “%@” on the map…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу на карте «%@»…"
+          }
+        }
+      }
+    },
+    "Looking for project skills…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу навыки проекта…"
+          }
+        }
+      }
+    },
+    "Looking for trips from %@ to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу рейсы: %1$@ → %2$@…"
+          }
+        }
+      }
+    },
+    "Looking for trips to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу рейсы: → %@…"
+          }
+        }
+      }
+    },
+    "Looking for trips…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу рейсы…"
+          }
+        }
+      }
+    },
+    "Looking in the contacts…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу в контактах…"
+          }
+        }
+      }
+    },
+    "Looking on the map…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу на карте…"
+          }
+        }
+      }
+    },
+    "Looking up “%@” on the map…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу «%@» на карте…"
+          }
+        }
+      }
+    },
+    "Looking up %@ in DNS…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу %@ в DNS…"
+          }
+        }
+      }
+    },
+    "Looking up the address…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу адрес…"
+          }
+        }
+      }
+    },
+    "M" : {
+      "comment" : "millions suffix of a token count",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "М"
+          }
+        }
+      }
+    },
+    "Mac-Olama may not use the microphone: allow it in System Settings → Privacy & Security → Microphone." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-Olama не может использовать микрофон: разрешите его в Системных настройках → Конфиденциальность и безопасность → Микрофон."
+          }
+        }
+      }
+    },
+    "Maps" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Карты"
+          }
+        }
+      }
+    },
+    "Measuring the connection speed…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измеряю скорость соединения…"
+          }
+        }
+      }
+    },
+    "Model Library…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Набор моделей…"
+          }
+        }
+      }
+    },
+    "Model: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель: %@"
+          }
+        }
+      }
+    },
+    "Models" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модели"
+          }
+        }
+      }
+    },
+    "Moving %@ to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещаю %1$@ в %2$@…"
+          }
+        }
+      }
+    },
+    "Moving a file…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемещаю файл…"
+          }
+        }
+      }
+    },
+    "Mute" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без звука"
+          }
+        }
+      }
+    },
+    "Muting the sound…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключаю звук…"
+          }
+        }
+      }
+    },
+    "New Chat" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый чат"
+          }
+        }
+      }
+    },
+    "No access to Reminders. Allow it in System Settings." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет доступа к Напоминаниям. Разрешите его в Системных настройках."
+          }
+        }
+      }
+    },
+    "No due date" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без срока"
+          }
+        }
+      }
+    },
+    "No model" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет модели"
+          }
+        }
+      }
+    },
+    "No model is chosen for this chat." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для этого чата не выбрана модель."
+          }
+        }
+      }
+    },
+    "No model selected. Download one from the menu." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не выбрана. Загрузите её через меню."
+          }
+        }
+      }
+    },
+    "No output" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет вывода"
+          }
+        }
+      }
+    },
+    "Not Now" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не нужно"
+          }
+        }
+      }
+    },
+    "Notification in %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомление через %@"
+          }
+        }
+      }
+    },
+    "Notification when it ends" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомление по окончании"
+          }
+        }
+      }
+    },
+    "Notifications are off. Allow them in System Settings." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уведомления выключены. Разрешите их в Системных настройках."
+          }
+        }
+      }
+    },
+    "Older" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ранее"
+          }
+        }
+      }
+    },
+    "Opening %@ in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открываю %@ в Safari…"
+          }
+        }
+      }
+    },
+    "Opening %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открываю %@…"
+          }
+        }
+      }
+    },
+    "Opening a page in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открываю страницу в Safari…"
+          }
+        }
+      }
+    },
+    "Opening Terminal…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открываем Terminal…"
+          }
+        }
+      }
+    },
+    "Opening the page…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открываю страницу…"
+          }
+        }
+      }
+    },
+    "Opening…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открываю…"
+          }
+        }
+      }
+    },
+    "Opens the first result; ⌘Enter shows in Finder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает первый результат; ⌘Enter — показать в Finder"
+          }
+        }
+      }
+    },
+    "Packing %@ into an archive…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Упаковываю %@ в архив…"
+          }
+        }
+      }
+    },
+    "Packing into an archive…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Упаковываю в архив…"
+          }
+        }
+      }
+    },
+    "Pages read: %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитано страниц: %lld"
+          }
+        }
+      }
+    },
+    "Pasted text" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставленный текст"
+          }
+        }
+      }
+    },
+    "Pausing Music…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставлю Музыку на паузу…"
+          }
+        }
+      }
+    },
+    "Pinging %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пингую %@…"
+          }
+        }
+      }
+    },
+    "Planning the route from %@ to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строю маршрут от %1$@ до %2$@…"
+          }
+        }
+      }
+    },
+    "Planning the route to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокладываю маршрут до %@…"
+          }
+        }
+      }
+    },
+    "Planning the route…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прокладываю маршрут…"
+          }
+        }
+      }
+    },
+    "Preparing an email…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готовлю письмо…"
+          }
+        }
+      }
+    },
+    "Preparing the email “%@” to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готовлю письмо «%1$@» для %2$@…"
+          }
+        }
+      }
+    },
+    "Preparing the email “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готовлю письмо «%@»…"
+          }
+        }
+      }
+    },
+    "Preview" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просмотреть"
+          }
+        }
+      }
+    },
+    "Previous 7 days" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние 7 дней"
+          }
+        }
+      }
+    },
+    "Previous 30 days" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последние 30 дней"
+          }
+        }
+      }
+    },
+    "Queued · send now: Ctrl+S" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "В очереди, отправить сейчас: Ctrl+S"
+          }
+        }
+      }
+    },
+    "Rates unavailable. Check the connection and try again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Курсы недоступны. Проверьте подключение и попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "Read: %@ tokens" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитано: %@ токенов"
+          }
+        }
+      }
+    },
+    "Reading “%@” in Safari" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю «%@» в Safari"
+          }
+        }
+      }
+    },
+    "Reading %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю %@…"
+          }
+        }
+      }
+    },
+    "Reading a project skill…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю навык проекта…"
+          }
+        }
+      }
+    },
+    "Reading an attachment…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю вложение…"
+          }
+        }
+      }
+    },
+    "Reading an email…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю письмо…"
+          }
+        }
+      }
+    },
+    "Reading background command output…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю вывод фоновой команды…"
+          }
+        }
+      }
+    },
+    "Reading Git history…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю историю Git…"
+          }
+        }
+      }
+    },
+    "Reading more of the attachment…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю продолжение вложения…"
+          }
+        }
+      }
+    },
+    "Reading more tool output…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю продолжение результата инструмента…"
+          }
+        }
+      }
+    },
+    "Reading pull requests or merge requests…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю pull request или merge request…"
+          }
+        }
+      }
+    },
+    "Reading tab %@ in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю вкладку %@ в Safari…"
+          }
+        }
+      }
+    },
+    "Reading the attachment %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю вложение %@…"
+          }
+        }
+      }
+    },
+    "Reading the clipboard…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю буфер обмена…"
+          }
+        }
+      }
+    },
+    "Reading the email “%@”" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю письмо «%@»"
+          }
+        }
+      }
+    },
+    "Reading the note “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю заметку «%@»…"
+          }
+        }
+      }
+    },
+    "Reading the page in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю страницу в Safari…"
+          }
+        }
+      }
+    },
+    "Reading the project…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю проект…"
+          }
+        }
+      }
+    },
+    "Reading the screen…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю экран…"
+          }
+        }
+      }
+    },
+    "Reading the skill %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читаю навык %@…"
+          }
+        }
+      }
+    },
+    "Recognizing the text in %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознаю текст в %@…"
+          }
+        }
+      }
+    },
+    "Recognizing the text…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознаю текст…"
+          }
+        }
+      }
+    },
+    "Reminder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание"
+          }
+        }
+      }
+    },
+    "Reminder added" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напоминание добавлено"
+          }
+        }
+      }
+    },
+    "Remove" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить"
+          }
+        }
+      }
+    },
+    "Requesting %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрашиваю %@…"
+          }
+        }
+      }
+    },
+    "Restart" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перезагрузить"
+          }
+        }
+      }
+    },
+    "Reviewing the Git diff…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Просматриваю diff Git…"
+          }
+        }
+      }
+    },
+    "Rolling back coding changes…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откатываю изменения Coding…"
+          }
+        }
+      }
+    },
+    "Running · Enter sends a line to stdin" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполняется · Enter отправляет строку в stdin"
+          }
+        }
+      }
+    },
+    "Running %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускаю %@…"
+          }
+        }
+      }
+    },
+    "Running a process…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускаю процесс…"
+          }
+        }
+      }
+    },
+    "Running a script…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускаю скрипт…"
+          }
+        }
+      }
+    },
+    "Running a shell command…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполняю shell-команду…"
+          }
+        }
+      }
+    },
+    "Running a shortcut…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускаю быструю команду…"
+          }
+        }
+      }
+    },
+    "Running the script %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускаю скрипт %@…"
+          }
+        }
+      }
+    },
+    "Save & Allow" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить и разрешить"
+          }
+        }
+      }
+    },
+    "Search chats" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск по чатам"
+          }
+        }
+      }
+    },
+    "Searches: %lld" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск: %lld"
+          }
+        }
+      }
+    },
+    "Searching %@ for “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу в %@ по запросу «%@»…"
+          }
+        }
+      }
+    },
+    "Searching %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу в %@…"
+          }
+        }
+      }
+    },
+    "Searching the project for “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу в проекте «%@»…"
+          }
+        }
+      }
+    },
+    "Searching the project…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу в проекте…"
+          }
+        }
+      }
+    },
+    "Searching this Mac for “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу на Mac «%@»…"
+          }
+        }
+      }
+    },
+    "Searching this Mac…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищу на Mac…"
+          }
+        }
+      }
+    },
+    "Send Now" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить сейчас"
+          }
+        }
+      }
+    },
+    "Setting a timer for %@ min: “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставлю таймер на %1$@ мин: «%2$@»…"
+          }
+        }
+      }
+    },
+    "Setting a timer for %@: “%@”…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставлю таймер на %1$@: «%2$@»…"
+          }
+        }
+      }
+    },
+    "Setting a timer…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставлю таймер…"
+          }
+        }
+      }
+    },
+    "Setting the volume to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставлю громкость %@…"
+          }
+        }
+      }
+    },
+    "Show Backup in Finder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать копию в Finder"
+          }
+        }
+      }
+    },
+    "Shut down" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключить"
+          }
+        }
+      }
+    },
+    "Skipping to the next track…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключаю на следующий трек…"
+          }
+        }
+      }
+    },
+    "Sleep" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спящий режим"
+          }
+        }
+      }
+    },
+    "Speech recognition did not start: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознавание речи не запустилось: %@"
+          }
+        }
+      }
+    },
+    "Speech recognition has no audio format for this microphone." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распознавание речи не поддерживает формат звука этого микрофона."
+          }
+        }
+      }
+    },
+    "Starting Music…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включаю Музыку…"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить"
+          }
+        }
+      }
+    },
+    "Stop command" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановить команду"
+          }
+        }
+      }
+    },
+    "Switching to the dark appearance…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включаю тёмное оформление…"
+          }
+        }
+      }
+    },
+    "Switching to the light appearance…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включаю светлое оформление…"
+          }
+        }
+      }
+    },
+    "Synchronizing with the remote repository…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизируюсь с удалённым репозиторием…"
+          }
+        }
+      }
+    },
+    "System" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Система"
+          }
+        }
+      }
+    },
+    "System Settings" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Системные настройки"
+          }
+        }
+      }
+    },
+    "t/s" : {
+      "comment" : "tokens per second, after the number",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "т/с"
+          }
+        }
+      }
+    },
+    "The answer stopped at the limit of %lld tokens." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ оборван: достигнут предел в %lld токенов."
+          }
+        }
+      }
+    },
+    "The answer was stopped." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ответ остановлен."
+          }
+        }
+      }
+    },
+    "The application could not be opened." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть приложение."
+          }
+        }
+      }
+    },
+    "The chat could not be exported" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось экспортировать чат"
+          }
+        }
+      }
+    },
+    "The chat database is incompatible or damaged and has been reset (%@). The old one was backed up." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "База данных чатов несовместима или повреждена и была сброшена (%@). Старая версия сохранена в резервной копии."
+          }
+        }
+      }
+    },
+    "The cloud model request failed after %lld automatic retries: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрос к облачной модели не выполнен после %1$lld автоматических повторов: %2$@"
+          }
+        }
+      }
+    },
+    "The document is empty." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Документ пуст."
+          }
+        }
+      }
+    },
+    "The failed response is no longer available. Send the question again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неудачный ответ больше недоступен. Отправьте вопрос ещё раз."
+          }
+        }
+      }
+    },
+    "The model asked for an unknown tool: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель запросила неизвестный инструмент: %@"
+          }
+        }
+      }
+    },
+    "The model gave no answer. Ask again or rephrase the question." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не дала ответа. Спросите ещё раз или переформулируйте вопрос."
+          }
+        }
+      }
+    },
+    "The model kept calling tools without answering; the round limit was reached." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель вызывала инструменты, не отвечая: достигнут предел раундов."
+          }
+        }
+      }
+    },
+    "The model server did not answer: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер модели не ответил: %@"
+          }
+        }
+      }
+    },
+    "The reminder could not be saved." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить напоминание."
+          }
+        }
+      }
+    },
+    "Thinking · %lld s" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размышляет · %lld с"
+          }
+        }
+      }
+    },
+    "Thinking · %lld s · Tokens: %lld/s (%lld)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размышляет · %1$lld с · Токенов: %2$lld/с (%3$lld)"
+          }
+        }
+      }
+    },
+    "This chat no longer exists." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этого чата больше нет."
+          }
+        }
+      }
+    },
+    "This conversation no longer fits the chosen model, even compacted. Start a new chat?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разговор больше не помещается в выбранную модель даже после сжатия. Начать новый чат?"
+          }
+        }
+      }
+    },
+    "This Mac cannot recognize speech in %@." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот Mac не умеет распознавать речь на языке: %@."
+          }
+        }
+      }
+    },
+    "This model does not accept images." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта модель не принимает изображения."
+          }
+        }
+      }
+    },
+    "Thought for %lld s" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Думал %lld с"
+          }
+        }
+      }
+    },
+    "Time in %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время — %@"
+          }
+        }
+      }
+    },
+    "Timer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таймер"
+          }
+        }
+      }
+    },
+    "Timer set" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Таймер установлен"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сегодня"
+          }
+        }
+      }
+    },
+    "Tools used: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Инструменты: %@"
+          }
+        }
+      }
+    },
+    "Tracing the route to %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трассирую путь до %@…"
+          }
+        }
+      }
+    },
+    "Turning the sound back on…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включаю звук…"
+          }
+        }
+      }
+    },
+    "Typing “%@” in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввожу «%@» в Safari…"
+          }
+        }
+      }
+    },
+    "Typing in Safari…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввожу текст в Safari…"
+          }
+        }
+      }
+    },
+    "Unsupported file: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неподдерживаемый файл: %@"
+          }
+        }
+      }
+    },
+    "Untitled chat" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чат без названия"
+          }
+        }
+      }
+    },
+    "Updating the branch from %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновляю ветку из %@…"
+          }
+        }
+      }
+    },
+    "Updating the branch…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновляю ветку…"
+          }
+        }
+      }
+    },
+    "Updating the coding plan…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновляю план работы с кодом…"
+          }
+        }
+      }
+    },
+    "Using %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использую %@…"
+          }
+        }
+      }
+    },
+    "Verifying changes with a build or tests…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю изменения сборкой или тестами…"
+          }
+        }
+      }
+    },
+    "Verifying with %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю командой %@…"
+          }
+        }
+      }
+    },
+    "Volume %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Громкость %@"
+          }
+        }
+      }
+    },
+    "Volume down" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тише"
+          }
+        }
+      }
+    },
+    "Volume up" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Громче"
+          }
+        }
+      }
+    },
+    "Website" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сайт"
+          }
+        }
+      }
+    },
+    "Writing %@…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записываю %@…"
+          }
+        }
+      }
+    },
+    "Writing a file…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записываю файл…"
+          }
+        }
+      }
+    },
+    "Writing code…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пишет код…"
+          }
+        }
+      }
+    },
+    "Written: %@ tokens" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записано: %@ токенов"
+          }
+        }
+      }
+    },
+    "Yandex Maps" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яндекс Карты"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчера"
+          }
+        }
+      }
+    },
+    "You" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы"
+          }
+        }
+      }
+    },
+    "You are here" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы здесь"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,1109 @@
+{
+  "knownRegions" : [
+    {
+      "id" : "en"
+    },
+    {
+      "id" : "ru"
+    }
+  ],
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ rejected the credentials. Sign in again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис %@ отклонил учётные данные. Войдите снова."
+          }
+        }
+      }
+    },
+    "%@ returned an unexpected answer." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис %@ вернул неожиданный ответ."
+          }
+        }
+      }
+    },
+    "5-hour window" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5-часовое окно"
+          }
+        }
+      }
+    },
+    "A browser opens to confirm sign-in with your ChatGPT subscription" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В браузере откроется подтверждение входа с подпиской ChatGPT"
+          }
+        }
+      }
+    },
+    "A browser opens to confirm the sign-in with your Kimi membership" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откроется браузер для подтверждения входа с вашей подпиской Kimi"
+          }
+        }
+      }
+    },
+    "A drafter is installed, MTP is off" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Драфтер установлен, MTP выключен"
+          }
+        }
+      }
+    },
+    "Access token" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токен доступа"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить"
+          }
+        }
+      }
+    },
+    "Add the API key from your Personal or Team Coding Plan. Use the plan key, not a Standard API key." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте ключ API из личного или командного Coding Plan. Используйте ключ подписки, а не Standard API Key."
+          }
+        }
+      }
+    },
+    "Add the Authorization Key from your GigaChat API project. Access tokens are renewed automatically." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте Authorization Key из проекта GigaChat API. Токены доступа обновляются автоматически."
+          }
+        }
+      }
+    },
+    "Add the sk-sp- key from your Coding Plan page. Use the plan key, not a pay-as-you-go Model Studio key." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте ключ sk-sp- со страницы Coding Plan. Используйте ключ подписки, а не ключ Model Studio с оплатой по токенам."
+          }
+        }
+      }
+    },
+    "Address and port, e.g. http://localhost:8080" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Адрес и порт, например http://localhost:8080"
+          }
+        }
+      }
+    },
+    "An update is available" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Есть обновление"
+          }
+        }
+      }
+    },
+    "Authorization was declined in the browser." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Авторизация отклонена в браузере."
+          }
+        }
+      }
+    },
+    "By Link" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По ссылке"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отмена"
+          }
+        }
+      }
+    },
+    "Cancel Update" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отменить обновление"
+          }
+        }
+      }
+    },
+    "Check for an update and download it" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить обновление и загрузить его"
+          }
+        }
+      }
+    },
+    "Check whether the server answers" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить, отвечает ли сервер"
+          }
+        }
+      }
+    },
+    "Checking for an update…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяю обновление…"
+          }
+        }
+      }
+    },
+    "Checking size and architecture…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверяем размер и архитектуру…"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очистить"
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключить"
+          }
+        }
+      }
+    },
+    "Connected" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключено"
+          }
+        }
+      }
+    },
+    "Connected models" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключенные модели"
+          }
+        }
+      }
+    },
+    "Connected Models" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключенные модели"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продолжить"
+          }
+        }
+      }
+    },
+    "Damaged — download again or delete" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повреждено — скачайте заново или удалите"
+          }
+        }
+      }
+    },
+    "Default (%@)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По умолчанию (%@)"
+          }
+        }
+      }
+    },
+    "Delete Model" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить модель"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово"
+          }
+        }
+      }
+    },
+    "Download" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить"
+          }
+        }
+      }
+    },
+    "Download Again" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скачать заново"
+          }
+        }
+      }
+    },
+    "Download this one first" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузить эту первой"
+          }
+        }
+      }
+    },
+    "Draft several tokens per round" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предсказывать несколько токенов за раз"
+          }
+        }
+      }
+    },
+    "Enter mlx-community/Qwen3.5-9B-MLX-4bit or a huggingface.co / modelscope.cn link" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите mlx-community/Qwen3.5-9B-MLX-4bit или ссылку на huggingface.co / modelscope.cn"
+          }
+        }
+      }
+    },
+    "Faster answers (MTP)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые ответы (MTP)"
+          }
+        }
+      }
+    },
+    "Faster answers (MTP): needs a drafter for this model" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые ответы (MTP): нужен драфтер для этой модели"
+          }
+        }
+      }
+    },
+    "Fits %@: about %@ left for the system." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подходит для %@: системе останется около %@."
+          }
+        }
+      }
+    },
+    "Fits, but tightly: needs about %@ of %@; little memory will be left." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помещается, но впритык: нужно около %@ из %@; свободной памяти почти не останется."
+          }
+        }
+      }
+    },
+    "From the model (%@)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как в модели (%@)"
+          }
+        }
+      }
+    },
+    "Gated repository: add a Hugging Face access token (key button in the toolbar) to download it." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрытый репозиторий: для загрузки добавьте токен доступа Hugging Face (кнопка с ключом в тулбаре)."
+          }
+        }
+      }
+    },
+    "Get a token on huggingface.co" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить токен на huggingface.co"
+          }
+        }
+      }
+    },
+    "Hub" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хаб"
+          }
+        }
+      }
+    },
+    "Hugging Face Access Token" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токен доступа Hugging Face"
+          }
+        }
+      }
+    },
+    "Hugging Face Token" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токен Hugging Face"
+          }
+        }
+      }
+    },
+    "Installed drafter" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Установленный драфтер"
+          }
+        }
+      }
+    },
+    "Looking for a drafter…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ищем драфтер…"
+          }
+        }
+      }
+    },
+    "Maximum" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Максимум"
+          }
+        }
+      }
+    },
+    "Maximum (%lldk)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Максимум (%lldk)"
+          }
+        }
+      }
+    },
+    "Model name" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя модели"
+          }
+        }
+      }
+    },
+    "Model size is unknown." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размер модели неизвестен."
+          }
+        }
+      }
+    },
+    "MTP" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTP"
+          }
+        }
+      }
+    },
+    "MTP drafter · attaches itself to %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Драфтер MTP · прикрепится к %@"
+          }
+        }
+      }
+    },
+    "MTP drafter · not a chat model" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Драфтер MTP · не модель для чата"
+          }
+        }
+      }
+    },
+    "MTP drafter for %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Драфтер MTP для %@"
+          }
+        }
+      }
+    },
+    "MTP off" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MTP выкл."
+          }
+        }
+      }
+    },
+    "Needed only for gated models. Create a token with the Read role and paste it here." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужен только для закрытых моделей. Создайте токен с ролью Read и вставьте его сюда."
+          }
+        }
+      }
+    },
+    "No API models yet. Connect one above by name or add a server by link." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока нет моделей по API. Подключите модель выше по имени или добавьте сервер по ссылке."
+          }
+        }
+      }
+    },
+    "No models yet. Click the empty search field to see recommended models, or search a hub." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моделей пока нет. Нажмите на пустое поле поиска, чтобы увидеть рекомендованные модели, или найдите модель в хабе."
+          }
+        }
+      }
+    },
+    "No recorded revision: download the model again to compare" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ревизия не записана: скачайте модель заново, чтобы сравнивать"
+          }
+        }
+      }
+    },
+    "No update: the hub has the same revision" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновлений нет: в хабе та же ревизия"
+          }
+        }
+      }
+    },
+    "Not an MLX build: it may be large and may fail to load. Prefer an MLX conversion of this model." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это не MLX-сборка: модель может быть большой и может не загрузиться. Лучше выбрать MLX-конвертацию этой модели."
+          }
+        }
+      }
+    },
+    "Nothing found." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ничего не найдено."
+          }
+        }
+      }
+    },
+    "Pause" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пауза"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено"
+          }
+        }
+      }
+    },
+    "Pay-per-token API. Add an API key to see your balance and available models." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплата за токены через API. Добавьте API-ключ, чтобы увидеть остаток средств и доступные модели."
+          }
+        }
+      }
+    },
+    "Prediction heads are published as a small separate repository for this checkpoint." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Головы предсказания публикуются отдельным небольшим репозиторием для этой сборки модели."
+          }
+        }
+      }
+    },
+    "Remove Drafter" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить драфтер"
+          }
+        }
+      }
+    },
+    "Repository or link" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Репозиторий или ссылка"
+          }
+        }
+      }
+    },
+    "Save Token" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить токен"
+          }
+        }
+      }
+    },
+    "Save: check the model on the server and add it" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить: проверить модель на сервере и добавить"
+          }
+        }
+      }
+    },
+    "Search" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск"
+          }
+        }
+      }
+    },
+    "Set by the server" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задаёт сервер"
+          }
+        }
+      }
+    },
+    "Show how this model thinks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать, как модель думает"
+          }
+        }
+      }
+    },
+    "Signed in" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вы вошли"
+          }
+        }
+      }
+    },
+    "Starting…" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запуск…"
+          }
+        }
+      }
+    },
+    "text → text" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "текст → текст"
+          }
+        }
+      }
+    },
+    "text, images → text" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "текст, изображения → текст"
+          }
+        }
+      }
+    },
+    "The %@ quota is exhausted." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит %@ исчерпан."
+          }
+        }
+      }
+    },
+    "The %@ quota is exhausted. Resets %@." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лимит %@ исчерпан. Сброс: %@."
+          }
+        }
+      }
+    },
+    "The authorization code expired. Start signing in again." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Код авторизации истёк. Начните вход заново."
+          }
+        }
+      }
+    },
+    "The chat shows how this model thinks" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В чате видно, как модель думает"
+          }
+        }
+      }
+    },
+    "The DeepSeek balance is empty. Top it up to continue." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Средства DeepSeek закончились. Пополните баланс, чтобы продолжить."
+          }
+        }
+      }
+    },
+    "The hub did not answer" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хаб не ответил"
+          }
+        }
+      }
+    },
+    "The hub lists no MLX drafter for this model." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В хабе нет MLX-драфтера для этой модели."
+          }
+        }
+      }
+    },
+    "The model verifies every drafted token, so answers stay the same but stop varying." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель проверяет каждый предсказанный токен: ответ тот же, но перестаёт меняться от запуска к запуску."
+          }
+        }
+      }
+    },
+    "This month" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом месяце"
+          }
+        }
+      }
+    },
+    "This week" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта неделя"
+          }
+        }
+      }
+    },
+    "Token (optional)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Токен (необязательно)"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
+          }
+        }
+      }
+    },
+    "Type the model's name as the server knows it, e.g. qwen3:8b." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите имя модели так, как его знает сервер, например qwen3:8b."
+          }
+        }
+      }
+    },
+    "up to %lldk context" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "контекст до %lldk"
+          }
+        }
+      }
+    },
+    "Update available: click to download" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно обновление: нажмите, чтобы загрузить"
+          }
+        }
+      }
+    },
+    "Waiting for a Hugging Face access token" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидает токен доступа Hugging Face"
+          }
+        }
+      }
+    },
+    "Waiting for the current download to finish" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ждёт окончания текущей загрузки"
+          }
+        }
+      }
+    },
+    "Won't fit: needs about %@, but %@ can give a model at most %@." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не поместится: нужно около %@, а %@ может отдать модели не больше %@."
+          }
+        }
+      }
+    },
+    "Would fit (about %@ of %@), but only %@ is free right now: close some apps or expect swapping." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Would fit (about %1$@ of %2$@), but only %3$@ is free right now: close some apps or expect swapping."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поместится (примерно %1$@ из %2$@), но сейчас свободно только %3$@: закройте часть приложений или ждите подкачки."
+          }
+        }
+      }
+    },
+    "Your Hugging Face account has no access to this model yet. Click to open its page and request access." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вашей учётной записи Hugging Face пока нет доступа к этой модели. Нажмите, чтобы открыть её страницу и запросить доступ."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

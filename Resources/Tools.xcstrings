@@ -1,0 +1,432 @@
+{
+  "knownRegions" : [
+    {
+      "id" : "en"
+    },
+    {
+      "id" : "ru"
+    }
+  ],
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ file %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ файл %2$@?"
+          }
+        }
+      }
+    },
+    "Add this event to the calendar?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить это событие в календарь?"
+          }
+        }
+      }
+    },
+    "Add this reminder?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить это напоминание?"
+          }
+        }
+      }
+    },
+    "Allow a remote skill?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить удалённый навык?"
+          }
+        }
+      }
+    },
+    "Allow coding access to this project?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить Coding доступ к этому проекту?"
+          }
+        }
+      }
+    },
+    "Append to" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дописать в"
+          }
+        }
+      }
+    },
+    "Apply changes to %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить изменения в %@?"
+          }
+        }
+      }
+    },
+    "Apply this patch?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить этот патч?"
+          }
+        }
+      }
+    },
+    "Automation" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автоматизация"
+          }
+        }
+      }
+    },
+    "Calendars" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Календари"
+          }
+        }
+      }
+    },
+    "Change the current Git branch?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить текущую ветку Git?"
+          }
+        }
+      }
+    },
+    "Clone this repository?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Клонировать этот репозиторий?"
+          }
+        }
+      }
+    },
+    "Commit staged changes?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать коммит с подготовленными изменениями?"
+          }
+        }
+      }
+    },
+    "Create" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать"
+          }
+        }
+      }
+    },
+    "Create a pull request or merge request?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать pull request или merge request?"
+          }
+        }
+      }
+    },
+    "Create folder %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать папку %@?"
+          }
+        }
+      }
+    },
+    "Create or update script %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать или изменить скрипт %@?"
+          }
+        }
+      }
+    },
+    "Create this note?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать эту заметку?"
+          }
+        }
+      }
+    },
+    "Delete folder %@ and its contents?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удалить папку %@ и все содержимое?"
+          }
+        }
+      }
+    },
+    "Fetch from %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить изменения из %@?"
+          }
+        }
+      }
+    },
+    "Location Services" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Службы геолокации"
+          }
+        }
+      }
+    },
+    "Microphone" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Микрофон"
+          }
+        }
+      }
+    },
+    "Move %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переместить %@?"
+          }
+        }
+      }
+    },
+    "No readable SKILL.md at %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не найден читаемый SKILL.md: %@"
+          }
+        }
+      }
+    },
+    "Open %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открыть %@?"
+          }
+        }
+      }
+    },
+    "Pack %@ into %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Упаковать %1$@ в %2$@?"
+          }
+        }
+      }
+    },
+    "Pull with fast-forward only?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить pull только в режиме fast-forward?"
+          }
+        }
+      }
+    },
+    "Push to the remote repository?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отправить изменения в удалённый репозиторий?"
+          }
+        }
+      }
+    },
+    "Read the text on your screen?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитать текст на вашем экране?"
+          }
+        }
+      }
+    },
+    "Rename %@ to %@?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переименовать %1$@ в %2$@?"
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заменить"
+          }
+        }
+      }
+    },
+    "Roll back the latest coding changes?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Откатить последние изменения Coding?"
+          }
+        }
+      }
+    },
+    "Run this coding command?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить эту команду Coding?"
+          }
+        }
+      }
+    },
+    "Run this Git operation?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнить эту операцию Git?"
+          }
+        }
+      }
+    },
+    "Run this shortcut?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запустить эту быструю команду?"
+          }
+        }
+      }
+    },
+    "Screen & System Audio Recording" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запись экрана и системного звука"
+          }
+        }
+      }
+    },
+    "The skill is text instructions for this chat only. It grants no file, command or network permissions." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навык — это текстовые инструкции только для текущего чата. Он не даёт прав на файлы, команды или сеть."
+          }
+        }
+      }
+    },
+    "Type this text in Safari?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести этот текст в Safari?"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

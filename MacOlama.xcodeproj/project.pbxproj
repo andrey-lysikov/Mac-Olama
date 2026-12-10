@@ -92,11 +92,17 @@
 		7F426281305DD08300005A57 /* Exceptions for "Resources" folder in "MacOlama" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				App.xcstrings,
 				AppIcon.icon,
 				Assets.xcassets,
+				Chat.xcstrings,
+				Engine.xcstrings,
 				InfoPlist.xcstrings,
 				Localizable.xcstrings,
+				Models.xcstrings,
 				ServicesMenu.xcstrings,
+				System.xcstrings,
+				Tools.xcstrings,
 			);
 			target = E100000000000000000000E1 /* MacOlama */;
 		};

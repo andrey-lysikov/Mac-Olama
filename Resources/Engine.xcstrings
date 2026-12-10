@@ -1,0 +1,179 @@
+{
+  "knownRegions" : [
+    {
+      "id" : "en"
+    },
+    {
+      "id" : "ru"
+    }
+  ],
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ error %lld: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка %@ %lld: %@"
+          }
+        }
+      }
+    },
+    "%@ requests" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ запросов"
+          }
+        }
+      }
+    },
+    "Enter the server address, e.g. http://localhost:8080." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите адрес сервера, например http://localhost:8080."
+          }
+        }
+      }
+    },
+    "Generation failed: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка генерации: %@"
+          }
+        }
+      }
+    },
+    "No model is loaded." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не загружена."
+          }
+        }
+      }
+    },
+    "the answer is not JSON" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ответ не в формате JSON"
+          }
+        }
+      }
+    },
+    "The MLX engine in this version of the app does not support this model's architecture (%@). Another conversion of it will not load either; choose a different model or wait for an app update." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Движок MLX в этой версии приложения не поддерживает архитектуру этой модели (%@). Другая конвертация тоже не загрузится: выберите другую модель или дождитесь обновления приложения."
+          }
+        }
+      }
+    },
+    "The model could not be loaded: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить модель: %@"
+          }
+        }
+      }
+    },
+    "The model is busy with another request." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель занята другим запросом."
+          }
+        }
+      }
+    },
+    "The prompt is %lld tokens long, but the context window holds %lld." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Промпт длиной %lld токенов, а окно контекста вмещает %lld."
+          }
+        }
+      }
+    },
+    "The server did not answer in %lld s. Check the address and port." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не ответил за %lld с. Проверьте адрес и порт."
+          }
+        }
+      }
+    },
+    "The server does not answer as an OpenAI-compatible API: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервер не отвечает как OpenAI-совместимый API: %@"
+          }
+        }
+      }
+    },
+    "The server has no model “%@”." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сервере нет модели «%@»."
+          }
+        }
+      }
+    },
+    "The server has no model “%@”. Available: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На сервере нет модели «%1$@». Есть: %2$@"
+          }
+        }
+      }
+    },
+    "This build of the model cannot be loaded: its weight files do not match what the current MLX engine expects. Try another conversion of the same model (another author or quantization). Details: %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эту сборку модели загрузить нельзя: её файлы весов не совпадают с тем, что ожидает текущая версия движка MLX. Попробуйте другую конвертацию этой же модели (другой автор или квантование). Подробности: %@"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
