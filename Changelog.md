@@ -1,4 +1,11 @@
 # Changelog
+## 1.9
+
+- Token usage statistics for local and API models, with cached tokens counted from the local KV cache
+- Chat list updates are faster and smoother
+- Send the first queued question now with Ctrl+S and hint it in the queue label
+- Fix empty text content in remote requests
+- Bug fixes
 ## 1.8
 
 - Run terminal commands from the quick panel with inline output
