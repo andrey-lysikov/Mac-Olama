@@ -112,17 +112,6 @@ extension AppContainer {
         }
     }
 
-    func chatFits(_ chat: Chat, in model: ModelDescriptor) async -> Bool {
-        guard let limit = contextTokens(for: model) else { return true }
-        let messages = (try? await chatStore.messages(chatID: chat.id)) ?? []
-        let used = ConversationService.contextEstimate(
-            chat: chat, history: messages, streamingText: "", input: "",
-            toolSpecs: model.supportsTools ? toolSpecs : [], codingContext: await conversation.codingContext(for: chat.id),
-            preferredLanguage: settings.preferredLanguage,
-            codingDynamicContext: await conversation.codingDynamicContext(for: chat.id))
-        return used <= limit
-    }
-
     func setActiveModel(_ model: ModelDescriptor?) {
         settings.activeModelID = model?.id
         Task { await conversation.setActiveModel(id: model?.id) }

@@ -131,11 +131,6 @@ public actor ConversationService {
 
     // Chats
 
-    public func activeChat(origin: ChatOrigin) async throws -> Chat {
-        if let id = activeChatID, let chat = try await store.chat(id: id) { return chat }
-        return try await newChat(origin: origin)
-    }
-
     @discardableResult
     public func newChat(origin: ChatOrigin, modelID: String? = nil, systemPrompt: String? = nil) async throws -> Chat {
         let chat = Chat(modelID: modelID ?? activeModelID, systemPrompt: systemPrompt, origin: origin)

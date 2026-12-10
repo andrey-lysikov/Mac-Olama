@@ -1368,7 +1368,6 @@ private struct ChatStreamTail: View {
 // ChatMessageView
 
 struct ChatMessageView: View {
-    static let textSize: CGFloat = 13
     let message: Message
     var summary: String?
     var maps: [TranscriptMap] = []
@@ -1394,8 +1393,6 @@ struct ChatMessageView: View {
         case (nil, nil): return nil
         }
     }
-
-    nonisolated static func contextLeft(_ tokens: Int) -> String { "≈\(compact(tokens))" }
 
     nonisolated static func compact(_ value: Int) -> String {
         switch value {

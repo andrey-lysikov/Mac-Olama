@@ -158,8 +158,6 @@ public actor SkillStore {
         return String(text.prefix(20_000))
     }
 
-    public func clearChat(_ chatID: UUID) { chatRemote[chatID] = nil }
-
     // Fetching and parsing
 
     private static func fetch(url: URL) async throws -> String {

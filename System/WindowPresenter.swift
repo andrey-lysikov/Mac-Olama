@@ -42,14 +42,6 @@ final class WindowPresenter {
         }
     }
 
-    func togglePanel(prefill: String? = nil) {
-        if panelController?.panelWindow?.isKeyWindow == true {
-            panelController?.hide()
-        } else {
-            present(.panel, prefill: prefill)
-        }
-    }
-
     private func presentChats() {
         NSApp.setActivationPolicy(.regular)
         let window: NSWindow

@@ -136,8 +136,8 @@ class MacOlamaUITestCase: XCTestCase {
     }
 
     func stopChat(_ title: String) {
-        chatRow(title).rightClick()
-        let stop = app.menuItems["Stop"]
+        chatRow(title).swipeRight()
+        let stop = app.buttons["Stop"]
         require(stop, "Stop action is missing")
         stop.click()
         requireEnabled(app.menuButtons["chat.modelPicker"], "Generation did not stop")
@@ -190,15 +190,15 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         search.click()
         search.typeKey("a", modifierFlags: .command)
         search.typeKey(.delete, modifierFlags: [])
-        chatRow("Beta unique chat").rightClick()
-        let delete = app.menuItems["Delete"]
+        chatRow("Beta unique chat").swipeLeft()
+        let delete = app.buttons["Delete"]
         require(delete, "Delete action is missing")
         delete.click()
         // Deletion is immediate: the current UI has no confirmation sheet.
         requireDisappearance(chatRow("Beta unique chat"), "Chat was not deleted")
     }
 
-    func testSendFirstQueuedMessageWithCommandS() {
+    func testSendFirstQueuedMessageWithControlS() {
         launch()
         beginSending("Slow answer")
         require(app.staticTexts["Partial answer"], "Slow answer did not start", timeout: 20)
@@ -206,7 +206,7 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         require(app.buttons["queue.sendNow"].firstMatch, "Question was not queued")
         let composer = app.textViews["chat.composer"]
         composer.typeText("Keep this draft")
-        composer.typeKey("s", modifierFlags: .command)
+        composer.typeKey("s", modifierFlags: .control)
         waitForAnswer("Queued shortcut")
         requireDisappearance(app.buttons["queue.sendNow"].firstMatch, "Queued question was not sent")
         XCTAssertEqual(composer.value as? String, "Keep this draft")
@@ -240,21 +240,16 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         XCTAssertEqual(NSPasteboard.general.string(forType: .string), "Test answer: First question")
     }
 
-    func testChatContextMenuStopAndExport() {
+    func testChatSwipeStopAndExport() {
         launch()
         beginSending("Slow answer")
         require(app.staticTexts["Partial answer"], "Partial answer did not start", timeout: 20)
         let row = chatRow("Slow answer")
         require(row, "Generating chat is missing from the list")
-        row.rightClick()
-        let stop = app.menuItems["Stop"]
-        require(stop, "Stop action is missing")
-        stop.click()
-        requireEnabled(app.menuButtons["chat.modelPicker"], "Generation did not stop")
+        stopChat("Slow answer")
         require(app.staticTexts["Partial answer"], "Stopped answer was not kept")
 
-        row.rightClick()
-        let export = app.menuItems["Export"]
+        let export = chatList.buttons["Export…"]
         require(export, "Export action is missing")
         export.click()
         require(app.windows.sheets.firstMatch, "Export panel did not open")
@@ -421,7 +416,7 @@ final class QuickPanelAndSpotlightUITests: MacOlamaUITestCase {
         requireDisappearance(app.dialogs["quickPanel"], "Panel did not close with Escape")
     }
 
-    func testPanelSendsFirstQueuedMessageWithCommandS() {
+    func testPanelSendsFirstQueuedMessageWithControlS() {
         launch(panel: true)
         beginSending("Slow answer")
         require(app.staticTexts["Partial answer"], "Slow answer did not start", timeout: 20)
@@ -429,7 +424,7 @@ final class QuickPanelAndSpotlightUITests: MacOlamaUITestCase {
         require(app.buttons["queue.sendNow"].firstMatch, "Question was not queued")
         let composer = app.textViews["chat.composer"]
         composer.typeText("Keep panel draft")
-        composer.typeKey("s", modifierFlags: .command)
+        composer.typeKey("s", modifierFlags: .control)
         waitForAnswer("Queued panel shortcut")
         requireDisappearance(app.buttons["queue.sendNow"].firstMatch, "Queued question was not sent")
         XCTAssertEqual(composer.value as? String, "Keep panel draft")

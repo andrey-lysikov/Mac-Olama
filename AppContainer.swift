@@ -67,10 +67,6 @@ final class AppContainer {
         return draft
     }
 
-    func dropDrafts(keeping ids: Set<UUID>) {
-        drafts = drafts.filter { ids.contains($0.key) }
-    }
-
     var unavailableModelIDs: Set<String> = []
     var lastAvailabilityCheck: ContinuousClock.Instant?
     var availabilityTask: Task<Void, Never>?

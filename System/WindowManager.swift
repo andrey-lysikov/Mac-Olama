@@ -47,11 +47,6 @@ final class WindowManager: NSObject, NSWindowDelegate {
         return window.isVisible || window.isMiniaturized
     }
 
-    func isOnScreen(_ id: ID) -> Bool {
-        guard let window = windows[id] else { return false }
-        return window.isVisible && !window.isMiniaturized && window.occlusionState.contains(.visible)
-    }
-
     func window(_ id: ID) -> NSWindow? {
         windows[id]
     }
