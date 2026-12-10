@@ -838,6 +838,22 @@ private struct ChatsSplitView: View {
                         .background(ChatRowBackground(isChosen: isChosen))
                         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
                         .accessibilityIdentifier("chat.row.\(chat.id.uuidString)")
+                        .contextMenu {
+                            if isAnswering {
+                                Button { viewModel.stop(chatID: chat.id) } label: {
+                                    Label(String(localized: "Stop", table: "Chat"), systemImage: "stop.fill")
+                                }
+                            }
+                            Button {
+                                ChatExport.run(chat: chat, container: container, window: WindowManager.shared.window(.chats))
+                            } label: {
+                                Label(String(localized: "Export", table: "Chat"), systemImage: "square.and.arrow.up")
+                            }
+                            Divider()
+                            Button(role: .destructive) { viewModel.delete(chat) } label: {
+                                Label(String(localized: "Delete", table: "Chat"), systemImage: "trash")
+                            }
+                        }
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             if isAnswering {
                                 Button {

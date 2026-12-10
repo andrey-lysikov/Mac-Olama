@@ -136,8 +136,8 @@ class MacOlamaUITestCase: XCTestCase {
     }
 
     func stopChat(_ title: String) {
-        chatRow(title).swipeRight()
-        let stop = app.buttons["Stop"]
+        chatRow(title).rightClick()
+        let stop = app.menuItems["Stop"]
         require(stop, "Stop action is missing")
         stop.click()
         requireEnabled(app.menuButtons["chat.modelPicker"], "Generation did not stop")
@@ -190,8 +190,8 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         search.click()
         search.typeKey("a", modifierFlags: .command)
         search.typeKey(.delete, modifierFlags: [])
-        chatRow("Beta unique chat").swipeLeft()
-        let delete = app.buttons["Delete"]
+        chatRow("Beta unique chat").rightClick()
+        let delete = app.menuItems["Delete"]
         require(delete, "Delete action is missing")
         delete.click()
         // Deletion is immediate: the current UI has no confirmation sheet.
@@ -249,7 +249,7 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         stopChat("Slow answer")
         require(app.staticTexts["Partial answer"], "Stopped answer was not kept")
 
-        let export = chatList.buttons["Export…"]
+        let export = app.menuItems["Export"]
         require(export, "Export action is missing")
         export.click()
         require(app.windows.sheets.firstMatch, "Export panel did not open")
