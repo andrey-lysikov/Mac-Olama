@@ -76,6 +76,7 @@ Guidance for coding agents working on **Mac-Olama** — a macOS app for local (M
 - Animations on list mutations: wrap in `withAnimation(.easeInOut(duration: 0.2))`, one mutation per visual change.
 - Dates in the chat list are plain formatted strings, not ticking relative times.
 - Buttons in toolbars/panels commonly use `.buttonStyle(.glass)`; cards use a custom `.glassCard(radius:)` — but see the token-stats exception above.
+- **Code comments are one line**: terse, substantive, in English. Do not wrap the same thought across 2–4 lines. The only exception is the file header (license block); all other comments — including doc comments on types/views — are single-line `//`.
 
 ## Workflow agreements with the maintainer
 

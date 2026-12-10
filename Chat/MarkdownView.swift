@@ -15,8 +15,7 @@ struct MarkdownView: View {
             let (stable, tail) = MarkdownStreamSplit.split(markdown)
             VStack(alignment: .leading, spacing: 8) {
                 if !stable.isEmpty { blocksView(MarkdownCache.streamingBlocks(for: String(stable))) }
-                // Unfinished markup is not drawn raw: a placeholder stands in until the block
-                // is complete, then it renders formatted. Plain prose keeps streaming as text.
+                // Unfinished markup shows a placeholder until complete; prose streams as text.
                 switch MarkdownStreamSplit.tailKind(of: tail) {
                 case .empty: EmptyView()
                 case .prose:
@@ -284,8 +283,7 @@ enum MarkdownStreamSplit {
 
     enum TailKind { case empty, prose, code, markup }
 
-    // What the unfinished tail is: plain prose keeps streaming as text,
-    // markup waits for its closing line and renders formatted at once.
+    // Prose streams as text; markup waits for its closing line, then renders formatted.
     static func tailKind(of tail: Substring) -> TailKind {
         guard !tail.isEmpty else { return .empty }
         var fence = CodeFence()
@@ -307,7 +305,7 @@ enum MarkdownStreamSplit {
 
 // TailPlaceholder
 
-/// Stands in for an unfinished code block or formatted passage while the model writes it.
+// Stands in for an unfinished code block or formatted passage while the model writes it.
 private struct TailPlaceholder: View {
     let symbol: String
     let title: String

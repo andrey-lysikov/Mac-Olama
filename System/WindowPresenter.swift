@@ -4,9 +4,7 @@
 import AppKit
 import SwiftUI
 
-// Single entry point for showing any app surface and raising it above other windows.
-// Replaces the three separate show paths (WindowManager.open, QuickPanelController.show,
-// the section shortcuts) with one idempotent call.
+// Single idempotent entry point for showing any app surface and raising it above other windows.
 @MainActor
 final class WindowPresenter {
     enum Surface {
@@ -27,9 +25,7 @@ final class WindowPresenter {
         self.panelController = panel
     }
 
-    // Shows the surface and brings it to the front.
-    // A second call on an already-visible, already-key surface does nothing:
-    // no reload, no flicker, no duplicate work.
+    // A second call on an already-visible, already-key surface is a no-op.
     func present(_ surface: Surface, prefill: String? = nil) {
         guard let container else { return }
         // The section surfaces all live in the same chats window.

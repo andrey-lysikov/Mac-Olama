@@ -215,15 +215,14 @@ private final class ContextPermissionMenuTarget: NSObject {
 }
 
 struct CompactionSuggestionView: View {
-    /// Context fill fraction at which compaction is suggested; also shown in the message.
+    // Context fill fraction at which compaction is suggested; also shown in the message.
     static let threshold: Double = 0.4
 
     private var thresholdText: String {
         Self.threshold.formatted(.percent.precision(.fractionLength(0)))
     }
 
-    // True when even a compacted summary would not fit the model's window:
-    // compacting is not offered, only a fresh chat or continuing as-is.
+    // True when even a compacted summary would not fit: compacting is not offered.
     var tooBigToCompact = false
     let onCompact: () -> Void
     let onNewChat: () -> Void

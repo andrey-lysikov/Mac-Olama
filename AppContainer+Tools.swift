@@ -156,8 +156,7 @@ extension AppContainer {
 
     func updateTools() {
         var providers: [any ToolProvider] = []
-        // Skills are always available to search: they are read-only instruction packs
-        // and remote ones still require an explicit approval in the chat.
+        // Skills are always searchable: read-only packs, remote ones still need chat approval.
         providers.append(SkillToolProvider(store: skills, confirmation: NotificationService.shared))
         if settings.toolsEnabled {
             let provider: any SearchProvider = settings.searchProvider == "google" ? GoogleProvider() : DuckDuckGoProvider()
@@ -177,8 +176,7 @@ extension AppContainer {
         for tool in ExtraTool.allCases where isToolEnabled(tool) {
             switch tool {
             case .calculator, .currency:
-                // These are local Spotlight Mode actions now, not model tools.
-                // Their old persisted values remain harmless for downgrade compatibility.
+                // Now local Spotlight actions; old persisted values stay harmless.
                 break
             case .macInfo: providers.append(MacInfoToolProvider())
             case .network: providers.append(NetworkToolProvider())

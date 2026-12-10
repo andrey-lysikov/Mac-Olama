@@ -72,8 +72,7 @@ final class ConversationStreamCoordinator {
     let container: AppContainer
     weak var delegate: (any ConversationStreamDelegate)?
 
-    // The draft of the chat this surface shows. Panel and chats window get the
-    // same ComposerDraft for the same chatID; different chats get different drafts.
+    // Draft of the displayed chat; panel and window share one ComposerDraft per chatID.
     private var draftChatID: UUID?
     private var currentDraft: ComposerDraft {
         draftChatID.map { container.draft(for: $0) } ?? container.activeDraft
@@ -106,8 +105,7 @@ final class ConversationStreamCoordinator {
         var progress: GenerationProgress?
         var errorMessage: String?
         var answerStarted = false
-        // The question is already in the history after a failed run; resending
-        // the composer text must replace that copy, not duplicate it.
+        // After a failed run the question is already in history; resending must replace it.
         var restoredFromHistory = false
     }
 
@@ -149,16 +147,14 @@ final class ConversationStreamCoordinator {
         draftChatID = chatID
     }
 
-    // A chat whose stream task is alive here: covers the whole consume(), including
-    // the gap where the service has not registered the run yet.
+    // Chats with a live stream task here, including the gap before the run is registered.
     var locallyActiveChatIDs: Set<UUID> { Set(streamTasks.keys).union(startingChats) }
 
     private var contextChatID: UUID?
     private var codingContext: String?
     private var codingDynamicContext: String?
 
-    // Token estimate cache: contextEstimate walks the whole history, so it must not run
-    // on every keystroke. The draft's own tokens are estimated separately and added on top.
+    // Cached token estimate: walking the whole history per keystroke is too slow.
     @ObservationIgnored private var contextBaseChatID: UUID?
     @ObservationIgnored private var contextBaseValue = 0
     @ObservationIgnored private var contextBaseDirty = true
@@ -224,16 +220,14 @@ final class ConversationStreamCoordinator {
                 case .chatUnreadChanged(let chatID, let isUnread):
                     onUnreadChanged?(chatID, isUnread)
                 case .messageInserted(let chatID, _), .messageUpdated(let chatID, _), .messageDeleted(let chatID, _):
-                    // The store stamps the chat's updatedAt with every message, but the list
-                    // reloads only on the question and on the final reply — the handler decides.
+                    // updatedAt is stamped per message; the list reloads only on question and final reply.
                     await onMessages(chatID)
                 }
             }
         }
     }
 
-    // Chat-level changes with their details, so a listener can patch its list in place
-    // instead of reloading everything on every event.
+    // Detailed chat-level changes so listeners can patch their list instead of reloading it.
     func observeChatChanges(_ handler: @escaping @MainActor (ChatStoreChange) async -> Void) -> Task<Void, Never> {
         let changes = container.chatStore.changes
         return Task {
@@ -260,8 +254,7 @@ final class ConversationStreamCoordinator {
         queuedQuestions.removeAll { $0.id == id }
     }
 
-    // Sends a queued question right away: the current answer is stopped and the
-    // question goes to the model as soon as the run's task unwinds.
+    // Sends a queued question now: the run is stopped and the question goes next.
     func sendQueuedNow(_ id: UUID) {
         guard let index = queuedQuestions.firstIndex(where: { $0.id == id }) else { return }
         let question = queuedQuestions.remove(at: index)
@@ -450,8 +443,7 @@ final class ConversationStreamCoordinator {
             queuedQuestions.insert(question, at: 0)
             return
         }
-        // A new run starts from a clean slate: the previous run's failure must not
-        // hang over the new answer as a red line while the model is already replying.
+        // A new run clears the previous failure: no red line over a fresh answer.
         runStates[chatID]?.errorMessage = nil
         runStates[chatID] = RunState(progress: GenerationProgress())
         publishProgress(chatID: chatID)
@@ -461,9 +453,7 @@ final class ConversationStreamCoordinator {
 
     private func consume(_ question: QueuedQuestion, chatID: UUID) async {
         var answerCompleted = false
-        // Whatever ends this run — a reply, an error, Stop, a hung engine — the chat
-        // always leaves the generating state. This used to run only on a clean path,
-        // so a stream that ended without a terminal event left the chat "thinking".
+        // Any end of the run clears the generating state, even without a terminal event.
         defer {
             streamTasks[chatID] = nil
             runStates[chatID]?.streamingText = ""
@@ -476,10 +466,7 @@ final class ConversationStreamCoordinator {
                 drainQueue(chatID: chatID)
             }
         }
-        // The question of a failed run is already in the history (send() persists
-        // it before the first engine request). Resending must replace that copy —
-        // deleting it along with the partial answer — not add a duplicate user
-        // turn, which corrupts the context the model sees.
+        // A failed run's question is already persisted; resending replaces it, not duplicates it.
         if runStates[chatID]?.restoredFromHistory == true {
             runStates[chatID]?.restoredFromHistory = false
             let history = await fetchMessages(chatID: chatID)
@@ -502,8 +489,7 @@ final class ConversationStreamCoordinator {
                 case .token(let text):
                     runStates[chatID]?.unshownText += text
                     runStates[chatID]?.unshownTokens += 1
-                    // Show whole lines, not words: an update per finished line is far cheaper
-                    // than 30 per second. A scheduled flush also covers an engine pause after one token.
+                    // Flush whole lines, not words: far cheaper than a per-token redraw.
                     let pending = runStates[chatID]?.unshownText ?? ""
                     let due = (runStates[chatID]?.lastShown.duration(to: .now) ?? .zero) >= .milliseconds(150)
                     if pending.hasSuffix("\n") || (due && !pending.isEmpty) {
@@ -516,13 +502,10 @@ final class ConversationStreamCoordinator {
                     publishProgress(chatID: chatID)
                 case .toolCallStarted(let call):
                     showUnshown(chatID: chatID)
-                    // The step is attached to this round's message, rather than
-                    // collected with all the other tools at the end of the reply.
+                    // The step is attached to this round's message, not collected at the end.
                     runStates[chatID]?.progress?.toolStarted(
                         AnswerText.activity(for: call, searchProvider: container.settings.searchProvider))
-                    // The reply that preceded the calls is persisted by now. Load it into the
-                    // transcript *before* clearing the streaming tail, so the text never blinks:
-                    // in every frame it is visible in exactly one place.
+                    // Load the persisted reply before clearing the tail: no blink between them.
                     await reloadIfDisplayed(chatID)
                     runStates[chatID]?.streamingText = ""
                     runStates[chatID]?.answerStarted = false
@@ -564,10 +547,7 @@ final class ConversationStreamCoordinator {
             runStates[chatID]?.errorMessage = ConversationService.describe(error)
             if !answerCompleted { container.answerFailed() }
             restoreToComposer(question, chatID: chatID)
-            // send() persists the question before the first engine request, so a
-            // failure already leaves it in the history. The text now sits in the
-            // composer: mark the trailing user message, and resending removes
-            // that copy instead of duplicating the question.
+            // send() persisted the question; mark it so resending replaces rather than duplicates it.
             if let last = messages.last, last.role == .user, last.text == question.text {
                 runStates[chatID]?.restoredFromHistory = true
             }
@@ -614,8 +594,7 @@ final class ConversationStreamCoordinator {
     }
 
     private func restoreToComposer(_ question: QueuedQuestion, chatID: UUID? = nil) {
-        // The failed question returns to its own chat's draft, not to whatever the
-        // user happens to be looking at now.
+        // The failed question returns to its own chat's draft, not the displayed one.
         let targetID = question.chatID ?? chatID ?? displayedChatID
         guard let targetID else {
             queuedQuestions.insert(question, at: 0)

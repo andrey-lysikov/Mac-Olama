@@ -6,8 +6,7 @@ import SwiftUI
 
 // SpotlightComposer
 
-/// AppKit draws the grey suffix above the real editor. The suffix is never part
-/// of `text`, so it cannot accidentally be sent to a model or a chat.
+// AppKit draws the grey suffix above the real editor; it is never part of `text` and never reaches a model.
 struct SpotlightComposer: NSViewRepresentable {
     @Binding var text: String
     var completion: String
@@ -70,9 +69,7 @@ struct SpotlightComposer: NSViewRepresentable {
         guard let field = scroll.documentView as? SpotlightComposerTextView else { return }
         context.coordinator.parent = self
         if field.string != text {
-            // External change (voice input, draft restore, clear after send). Assigning
-            // `string` directly would drop the undo stack; go through the undo-aware
-            // edit path instead, and keep the caret at the end.
+            // External change: use the undo-aware edit path (not `string`) to keep undo and caret.
             let range = NSRange(location: 0, length: (field.string as NSString).length)
             if field.shouldChangeText(in: range, replacementString: text) {
                 field.textStorage?.replaceCharacters(in: range, with: text)
@@ -182,8 +179,7 @@ final class SpotlightComposerTextView: NSTextView {
                 y: line.origin.y + textContainerInset.height
             )
         } else {
-            // The insertion point after the last glyph is not itself a glyph.
-            // Using the last glyph's rectangle avoids an out-of-bounds AppKit call.
+            // Use the last glyph's rectangle: the end insertion point is out of glyph bounds.
             let last = layout.boundingRect(
                 forGlyphRange: NSRange(location: layout.numberOfGlyphs - 1, length: 1), in: container)
             point = NSPoint(x: last.maxX + textContainerInset.width, y: last.minY + textContainerInset.height)

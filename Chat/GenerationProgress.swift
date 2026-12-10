@@ -196,8 +196,7 @@ struct GenerationProgressView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // Tool steps are anchored to their own messages in the transcript.
-            // Only the current activity belongs at the bottom of the stream.
+            // Only the current activity belongs here; tool steps live on their own messages.
             if case .loading(_, let fraction) = engineState {
                 HStack(spacing: 8) {
                     WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)
@@ -309,8 +308,7 @@ struct QueuedQuestionsView: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 8) {
-            // Works from the AppKit composer as well: Cmd+S sends the first
-            // waiting question without changing the current draft.
+            // Cmd+S sends the first waiting question, also from the AppKit composer.
             if let first = questions.first {
                 Button(String(localized: "Send Now")) { onSendNow(first.id) }
                     .keyboardShortcut("s", modifiers: .command)

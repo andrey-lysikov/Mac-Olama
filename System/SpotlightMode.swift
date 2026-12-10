@@ -31,8 +31,7 @@ struct SpotlightApplication: Identifiable, Hashable, Sendable {
 }
 
 struct SpotlightInterpreter {
-    // The grammar deliberately excludes JavaScript names, assignments,
-    // comparisons and string literals before code reaches JavaScriptCore.
+    // The grammar excludes names, assignments, comparisons and literals before JSC.
     private static let allowedMath = CharacterSet(charactersIn: "0123456789.+-*/%^()×÷,")
     private static let codeAliases: [String: String] = [
         "₽": "RUB", "РУБ": "RUB", "RUR": "RUB", "$": "USD", "ДОЛ": "USD",
@@ -482,8 +481,7 @@ struct SpotlightInterpreter {
             let name = words.dropFirst().joined(separator: " ")
             return name.count >= 2 ? name : nil
         }
-        // A normal multi-word question belongs to the model. A single app-name
-        // prefix or an explicit launch command never needs a model round trip.
+        // Multi-word questions go to the model; app names and launch commands need no round trip.
         return words.count == 1 ? trimmed : nil
     }
 
@@ -521,8 +519,7 @@ struct SpotlightInterpreter {
     }
 
     static func conversion(_ text: String, target: String) -> SpotlightIntent? {
-        // Compact Spotlight form: 100aed, 100 USD, 100$, 100 €. The longer form
-        // also accepts an explicit destination: 100 usd in eur / 100 usd to rub.
+        // Compact form: 100aed, 100$, 100 €. The longer form also takes a destination.
         let pattern = #"(?i)^([0-9]+(?:[.,][0-9]+)?)\s*([a-z]{3}|[$€£₽¥])(?:\s+(?:in|to|в)\s*([a-z]{3}|[$€£₽¥]))?$"#
         guard let match = text.wholeMatch(of: try! Regex(pattern)),
             let amountText = match.output[1].substring,
@@ -598,8 +595,7 @@ final class SpotlightApplicationIndex {
     }
 
     private func aliases(for name: String) -> [String] {
-        // Bundle display names cover most localized apps. These aliases cover
-        // common English/Russian spellings of the built-in applications.
+        // Aliases for common English/Russian spellings of built-in applications.
         let aliases: [String: [String]] = [
             "Safari": ["сафари"], "Terminal": ["терминал"], "Calculator": ["калькулятор"],
             "Calendar": ["календарь"], "Notes": ["заметки"], "Reminders": ["напоминания"],

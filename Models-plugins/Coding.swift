@@ -702,8 +702,7 @@ extension CodingToolProvider {
     private func createFolder(chatID: UUID, args: ToolArguments) async throws -> String {
         guard let path = args.string("path"), !path.isEmpty else { return toolFailure(missing: "path") }
         let root = try await root(chatID: chatID)
-        // mustExist=false: the folder is being created. resolve() still guarantees
-        // the path stays inside the bound, allowed project directory.
+        // mustExist=false: the folder is being created; resolve() still keeps the path inside the bound.
         let url = try resolve(path, root: root, mustExist: false)
         guard url.path != root.path else { return "error: the project root already exists" }
         var isDirectory: ObjCBool = false
@@ -728,8 +727,7 @@ extension CodingToolProvider {
         }
     }
 
-    // Deletion is never auto-approved: the category `.fileDelete` is not in the
-    // "Routine Automatically" allowlist, so the user always sees the request.
+    // Deletion is never auto-approved: `.fileDelete` is not in the "Routine Automatically" allowlist.
     private func deleteFile(chatID: UUID, args: ToolArguments) async throws -> String {
         guard let path = args.string("path"), !path.isEmpty else { return toolFailure(missing: "path") }
         let root = try await root(chatID: chatID)

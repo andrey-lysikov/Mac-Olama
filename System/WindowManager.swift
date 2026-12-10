@@ -18,8 +18,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
         self.container = container
     }
 
-    // Theme: "system" follows macOS, "light" and "dark" force it everywhere.
-    // `NSApp.appearance` covers every window at once, including the panel.
+    // Theme: "system" follows macOS; NSApp.appearance covers every window at once.
     func applyAppearance() {
         switch container?.settings.appearance {
         case "light": NSApp.appearance = NSAppearance(named: .aqua)
@@ -76,8 +75,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
         }
         hidePanel?()
         if window.isMiniaturized { window.deminiaturize(nil) }
-        // A window left over from a full-screen session would reappear stretched to
-        // the screen without being in full screen; bring it back to a normal frame.
+        // A leftover full-screen frame would reappear stretched; bring it back to normal.
         if window.styleMask.contains(.fullScreen) {
             window.toggleFullScreen(nil)
         }
@@ -101,12 +99,9 @@ final class WindowManager: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         // Normal window level; the status item brings it front.
         window.level = .normal
-        // The green button gives the chat window a real full-screen space:
-        // `.primary` lets it own the space instead of only joining one.
+        // `.primary` lets the green button own a real full-screen space, not just join one.
         window.collectionBehavior = [.fullScreenPrimary, .participatesInCycle, .managed]
-        // Full-screen menu and window-menu entries stay available; the app is
-        // an accessory, so the system needs an explicit hint that this window
-        // supports a full-screen space.
+        // Accessory apps need an explicit hint that this window supports full screen.
         window.tabbingMode = .disallowed
         let hosting = NSHostingView(rootView: root)
         hosting.sceneBridgingOptions = [.toolbars]  // SwiftUI toolbar goes into this window
@@ -132,8 +127,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
         } else {
             let restored = window.setFrameUsingName(name) || window.setFrameUsingName("MacOlama.\(title)")
             if !restored || frameLooksFullScreen(window.frame) {
-                // A frame saved while the window was full screen would come back as a
-                // giant normal window; fall back to the default size, centered.
+                // A full-screen frame would come back as a giant window; use the default size.
                 if restored { window.setContentSize(size) }
                 window.center()
             }
@@ -146,8 +140,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
         return window
     }
 
-    // A restored frame that fills a whole screen almost certainly came from a
-    // full-screen session, not from a deliberately stretched window.
+    // A screen-filling frame almost certainly came from a full-screen session.
     private func frameLooksFullScreen(_ frame: NSRect) -> Bool {
         NSScreen.screens.contains { screen in
             let visible = screen.visibleFrame
@@ -156,9 +149,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
     }
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        // Closing a full-screen window would leave it in its full-screen space with a
-        // screen-sized frame; the next open would show it stretched but not full screen.
-        // Leave full screen first, hide after the animation settles.
+        // Leave full screen first and hide after the animation, or the next open shows a stretched frame.
         if sender.styleMask.contains(.fullScreen) {
             sender.toggleFullScreen(nil)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self, weak sender] in
@@ -181,9 +172,7 @@ final class WindowManager: NSObject, NSWindowDelegate {
         }
     }
 
-    // A window closed while in full screen saves the screen-sized frame under its
-    // autosave name, and the next open restores that giant frame as a *normal*
-    // window. Suspend autosaving while full screen so the last normal frame survives.
+    // Suspend autosaving while full screen so the screen-sized frame is not restored later.
     func windowWillEnterFullScreen(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
         let name = window.frameAutosaveName

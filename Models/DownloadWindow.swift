@@ -385,9 +385,7 @@ final class DownloadViewModel {
 
 // APIConnectionForm
 
-// The API section's connection form: name, server link and token in one row,
-// with a single Connect button. The first connect creates the draft, later
-// edits update it in place.
+// The API connection form: name, link and token in one row with one Connect button; edits update in place.
 struct APIConnectionForm: View {
     @Bindable var viewModel: DownloadViewModel
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -545,8 +543,7 @@ struct ModelLibraryView: View {
     @State private var drafterTarget: String?
     @State private var drafterCandidates: [String: [String]] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    // The API section lists only remote models and connection drafts; the local
-    // library keeps everything else.
+    // The API section lists only remote models and connection drafts.
     var apiOnly = false
 
     var body: some View {
@@ -722,8 +719,7 @@ struct ModelLibraryView: View {
                 if index > 0 || !downloads.isEmpty { Divider() }
                 installedRow(model)
             }
-            // A broken model being downloaded again already has its download row above.
-            // The API section lists neither broken downloads nor drafters.
+            // A broken model being downloaded again already has its row above.
             let broken = apiOnly ? [] : container.brokenModels.filter { model in
                 let repoID = ModelReference(directoryName: model.id)?.repoID.lowercased()
                 return !downloads.contains { $0.repoID.lowercased() == repoID }

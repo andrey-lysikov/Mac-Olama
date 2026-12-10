@@ -103,9 +103,7 @@ extension AppContainer {
 
     func chooseModel(_ model: ModelDescriptor, chatID: UUID? = nil) {
         setActiveModel(model)
-        // Explicit model choice always updates the chat: the picker shows it at once.
-        // The context banner (suggestCompaction / needsNewChat) warns on overflow;
-        // the user decides there whether to compact or start fresh.
+        // Explicit model choice updates the chat at once; overflow stays the banner's call.
         let chatIDs = chatID.map { Set([$0]) } ?? Set([session.currentChatID].compactMap { $0 })
         Task {
             for id in chatIDs {

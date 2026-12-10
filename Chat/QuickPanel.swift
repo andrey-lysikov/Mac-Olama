@@ -74,8 +74,7 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
 
     // Lift tooltips and popovers above the panel's level as they appear.
     private func observeOverlays() {
-        // There is no "window became visible" notification; didUpdate fires on every window
-        // flush, which reliably catches a tooltip the moment it shows. `lift` is cheap and idempotent.
+        // No visibility notification exists; didUpdate on every flush catches overlays cheaply.
         for name in [NSWindow.didUpdateNotification, NSWindow.didChangeOcclusionStateNotification] {
             overlayObservers.append(
                 NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { note in
@@ -433,8 +432,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
 
     func evaluateContextSuggestion(chatID: UUID?) async {
         guard let chatID, !isGenerating else { return }
-        // A compaction started in the chats window is invisible to the panel's own
-        // flag; the shared service state covers both surfaces.
+        // The chats window's compaction is invisible to the panel's own flag; use shared state.
         let compactingElsewhere = await container.conversation.isCompacting(chatID: chatID)
         if compacting || compactingElsewhere {
             guard chatID == chat?.id else { return }
@@ -538,8 +536,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
                 targetCurrency: settings.spotlightCurrency
             )
         )
-        // Natural launch phrases such as "open Safari" keep opening applications;
-        // an unmatched application name may instead be an executable or alias.
+        // "open Safari" opens applications; an unmatched name may be an executable or alias.
         if case .application(let query) = intent, let match = container.spotlightApps.match(query) {
             spotlightIntent = intent
             spotlightApplication = match.application
@@ -663,8 +660,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             guard settings.spotlightAppsEnabled else { refreshSpotlight(); return false }
             guard !spotlightIsLaunching else { return true }  // Enter twice must not launch twice
             let query = input
-            // Instant feedback: the spinner shows and the panel hides right away,
-            // instead of waiting for the system launch callback.
+            // Instant feedback: spinner and hide right away, not after the launch callback.
             spotlightIsLaunching = true
             onSpotlightLaunch?()
             container.spotlightApps.launch(spotlightApplication) { [weak self] success in
@@ -1041,8 +1037,7 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             dismissSpotlightCommand()
             return
         }
-        // Local actions do not need a selected or downloaded model. While rates
-        // load or an action has failed, Enter must not send its input to a model.
+        // Local actions need no model; while rates load or fail, Enter must not reach the model.
         if hasSpotlightResult { _ = performSpotlight(); return }
         if performSpotlight() { return }
         guard !quotaBlocked, !compacting else { return }

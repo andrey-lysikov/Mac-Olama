@@ -192,8 +192,7 @@ actor RemoteEngine: InferenceEngine {
         let capabilities = props?["chat_template_caps"] as? [String: Any]
         let modalities = props?["modalities"] as? [String: Any]
         let settings = props?["default_generation_settings"] as? [String: Any]
-        // Servers may expose an encoder name instead of the template source (Basalt does).
-        // Their explicit capability is authoritative; keep the template check for llama.cpp.
+        // Servers may expose an encoder name instead of the template source; capability wins.
         let supportsTools = capabilities?["supports_tool_calls"] as? Bool ?? template.contains("tools")
         return Probe(
             model: name, supportsTools: supportsTools, supportsVision: modalities?["vision"] as? Bool ?? false,
@@ -340,8 +339,7 @@ actor RemoteEngine: InferenceEngine {
     private static func stream(
         _ url: URL, token: String?, body: some Encodable, headers: [String: String]? = nil
     ) async throws -> URLSession.AsyncBytes {
-        // For SSE the timeout is the gap between chunks, not the total time.
-        // 120 s covers a long "thinking" pause; the stall watchdog is below.
+        // For SSE the timeout is the gap between chunks; 120 s covers long "thinking" pauses.
         var request = HTTPJSON.request(
             url, token: token, jsonBody: try JSONCoding.plainEncoder.encode(body), timeout: 120, accept: nil, userAgent: nil)
         headers?.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }

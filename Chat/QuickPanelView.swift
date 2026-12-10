@@ -118,8 +118,7 @@ struct QuickPanelView: View {
     }
 
     private var hasTranscript: Bool {
-        // Only coarse state: reading the streaming text here would re-render the whole
-        // panel on every stream tick. The live tail inside the transcript covers the rest.
+        // Coarse state only: reading the streaming text here would re-render the whole panel.
         !viewModel.messages.isEmpty || viewModel.isGenerating || viewModel.errorMessage != nil
     }
 
@@ -424,8 +423,7 @@ private struct SpotlightCommandRunView: View {
 
 // PanelTranscript
 
-/// The panel's transcript, split out of `QuickPanelView` so that typing in the field
-/// (which changes the observed `input`) never re-renders the heavy message list.
+// The panel's transcript, split out of `QuickPanelView` so typing never re-renders the message list.
 private struct PanelTranscript: View {
     @Bindable var viewModel: QuickPanelViewModel
     var controlsHeight: CGFloat
@@ -510,8 +508,7 @@ private struct PanelTranscript: View {
 
 // PanelStreamTail
 
-/// The live part of the panel transcript: progress, approvals, errors and the streaming reply.
-/// Streaming ticks invalidate this view alone — the message list above stays untouched.
+// The panel's live tail: progress, approvals, errors and the streaming reply; ticks touch it alone.
 private struct PanelStreamTail: View {
     @Bindable var viewModel: QuickPanelViewModel
     @Environment(AppContainer.self) private var container

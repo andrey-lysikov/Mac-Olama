@@ -128,8 +128,7 @@ public enum PermissionMode: String, CaseIterable, Codable, Sendable, Identifiabl
         }
     }
 
-    // "Routine Automatically": routine edits and commands run without asking; risky actions still do.
-    // Deletion is never routine: only the explicit "bypass" mode auto-approves it.
+    // "Routine Automatically": routine actions run silently; deletion needs the explicit bypass mode.
     public func allowsAutomatically(_ category: ToolApprovalCategory) -> Bool {
         switch self {
         case .ask: false

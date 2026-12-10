@@ -38,8 +38,7 @@ final class AppContainer {
     var tokenPromptRequested = false
     private(set) var answersFinished = 0
     private(set) var unreadChatIDs: Set<UUID> = []
-    // Chats with a pending tool approval: the request needs the user's attention,
-    // so the chat is shown in the list the same way as an unread one.
+    // Chats awaiting a tool approval: marked in the list like unread ones.
     private(set) var approvalChatIDs: Set<UUID> = []
     var attentionChatIDs: Set<UUID> { unreadChatIDs.union(approvalChatIDs) }
     var panelIsVisible: () -> Bool = { false }
@@ -48,9 +47,7 @@ final class AppContainer {
 
     var liveProgress: [UUID: GenerationProgress] = [:]
     var toolSpecs: [ToolSpec] = []
-    // One composer draft per chat; the panel and the chats window share the draft
-    // of the chat they both look at. A draft for a chat that no longer exists is
-    // dropped on the next store reload.
+    // One draft per chat, shared by panel and window; drafts of deleted chats are dropped.
     private var drafts: [UUID: ComposerDraft] = [:]
     // Panel with no chat yet: a scratch draft, not tied to any history.
     let activeDraft = ComposerDraft()
@@ -307,8 +304,7 @@ final class AppContainer {
         }
     }
 
-    // A tool approval is pending in this chat: it needs the user's attention even
-    // while generation is still running, so the row is marked like an unread one.
+    // A pending approval needs attention even mid-generation: the row reads like unread.
     func markChatAwaitingApproval(_ chatID: UUID) {
         guard !isChatVisible(chatID) else { return }
         approvalChatIDs.insert(chatID)

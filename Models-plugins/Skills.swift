@@ -3,10 +3,8 @@
 
 import Foundation
 
-// Skills: SKILL.md instruction packs a model may use. Skills never carry new
-// permissions of their own — they only guide the model through the tools the
-// user already allows. Remote skills are fetched over https and installed or
-// enabled for a chat only after an explicit user approval.
+// Skills: SKILL.md packs guiding the model through already-allowed tools; remote ones install only
+// after explicit https approval.
 
 public struct InstalledSkill: Identifiable, Sendable, Equatable {
     public let id: String  // directory name
@@ -83,8 +81,7 @@ public actor SkillStore {
     @discardableResult
     public func installRemote(url: URL) async throws -> InstalledSkill {
         let text = try await Self.fetch(url: url)
-        // Walk up from SKILL.md past uninformative segments like "skills" or "main",
-        // so the folder name still says what the skill is about.
+        // Walk up past uninformative segments like "skills" or "main" to a meaningful folder name.
         let generic: Set<String> = ["skills", "skill", "main", "master", "refs", "heads", "tree", "blob", "raw"]
         let segments = url.pathComponents.dropLast()  // drop the file name
         let suggested = segments.reversed().first { part in

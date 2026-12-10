@@ -286,8 +286,7 @@ struct SettingsSectionView: View {
 
     private var apiAccess: some View { api }
 
-    // Skills: user-managed SKILL.md packs. The model finds them with search_skills;
-    // a skill is text guidance, never new permissions or executable code.
+    // Skills: user-managed SKILL.md packs; text guidance only, never permissions or code.
     private var skills: some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(installedSkills) { skill in

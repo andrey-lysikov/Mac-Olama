@@ -96,8 +96,7 @@ public actor ConversationService {
     // One run per chat owns the answer's task, its cancellation and its terminal event.
     private var runs: [UUID: GenerationRun] = [:]
     private var startingChats: Set<UUID> = []
-    // Compaction runs through this service from either surface (window or panel);
-    // both must see it so a compaction suggestion does not reappear mid-run.
+    // Compaction state is shared by both surfaces so a suggestion does not reappear mid-run.
     private var compactingChats: Set<UUID> = []
 
     public func isCompacting(chatID: UUID) -> Bool { compactingChats.contains(chatID) }
@@ -159,8 +158,7 @@ public actor ConversationService {
     public var generatingChatIDs: Set<UUID> { Set(runs.keys).union(startingChats) }
 
     public func cancel(chatID: UUID) async {
-        // One cancel call cancels the run's own task — including a retry's sleep —
-        // and the run tears the engine request down from inside that same task.
+        // One cancel call cancels the run's task and tears the engine request down from it.
         await runs[chatID]?.cancel()
     }
 
@@ -168,8 +166,7 @@ public actor ConversationService {
 
     // Summarize the chat into its system prompt; the transcript keeps the full history for the reader.
     public func compact(chatID: UUID, modelID requestedModelID: String? = nil) async throws {
-        // A second compact while one is running would summarize a half-summarized
-        // history and lose context; the caller's UI already guards, this is the backstop.
+        // A second concurrent compact would summarize half-summarized history; UI guards, this backstops.
         guard !compactingChats.contains(chatID) else { return }
         compactingChats.insert(chatID)
         defer { compactingChats.remove(chatID) }
@@ -232,8 +229,7 @@ public actor ConversationService {
             guard let failed = history.last, failed.role == .assistant, failed.failure != nil,
                 let question = history.last(where: { $0.role == .user }), question.text == text
             else { throw ConversationError.failedRunNotFound }
-            // Keep the question and every completed tool round; only the failed,
-            // partial assistant turn is replaced by the new attempt.
+            // Keep the question and completed tool rounds; only the failed partial turn is replaced.
             try await store.deleteMessage(id: failed.id)
         } else {
             let attachments =
@@ -286,8 +282,7 @@ public actor ConversationService {
         var totalCompletionTokens = 0
         var totalCachedTokens = 0
         var requestRounds = 0
-        // Cancellation tears down the engine's request from inside this same task:
-        // no second, independently cancelled task to get out of sync with.
+        // Cancellation tears the engine request down from this same task, staying in sync.
         defer {
             if Task.isCancelled {
                 Task { await engineManager.cancel(chatID: chat.id) }
@@ -356,9 +351,7 @@ public actor ConversationService {
                                 finish = reason
                             }
                         }
-                        // The request went through: the retry counter starts over, so a
-                        // failure in the next round (after tool calls) is retried from
-                        // scratch, not from where this round's failures left off.
+                        // The request went through: the retry counter resets, next round starts fresh.
                         transientRetries = 0
                         break
                     } catch {
@@ -444,8 +437,7 @@ public actor ConversationService {
                 try await store.update(assistant)
                 assistant = Message(chatID: chat.id, role: .assistant, text: "", isPartial: true, modelID: model.id)
                 try await store.insert(assistant)
-                // Every round has its own message. Live tool steps use this ID
-                // to remain between the text that preceded and followed them.
+                // Every round gets its own message ID; live tool steps anchor to it.
                 continuation.yield(.started(messageID: assistant.id))
             }
             assistant.isPartial = (finish == .cancelled)
@@ -735,8 +727,7 @@ public actor ConversationService {
     }
 
     static func activeHistory(chat: Chat?, history: [Message]) -> [Message] {
-        // New compactions mark the exact last summarized message. In particular,
-        // .now must not leak messages written while the summary was being generated.
+        // The boundary marks the exact last summarized message; .now would leak concurrent writes.
         if let boundary = chat?.compactedThrough {
             guard let index = history.firstIndex(where: { $0.id == boundary }) else { return [] }
             return Array(history[history.index(after: index)...])
@@ -790,8 +781,7 @@ public actor ConversationService {
                 + message.attachments.filter { $0.kind == .image }.count * 512
             items.append((message, content, cost, inCurrentTurn))
         }
-        // The current turn always goes in whole; earlier turns fill what is left.
-        // Skipped empty turns shift positions, so the turn's start is found in the filtered list.
+        // The current turn goes in whole; earlier turns fill the rest of the budget.
         let turnFirst = items.firstIndex(where: \.inCurrentTurn) ?? items.endIndex
         let turnCost = items[turnFirst...].reduce(0) { $0 + $1.cost }
         let first = Self.firstKeptMessage(

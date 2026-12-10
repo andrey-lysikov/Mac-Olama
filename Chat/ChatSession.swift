@@ -3,8 +3,7 @@
 
 import Foundation
 
-// Single source of truth for "which chat is active and what to do with it".
-// Opening a surface never creates a chat; only an explicit user action does.
+// Single source of truth for the active chat; opening a surface never creates one.
 @MainActor
 @Observable
 final class ChatSession {
@@ -70,21 +69,18 @@ final class ChatSession {
         return chat
     }
 
-    // The model shown in the composer is also the model stored on the chat and
-    // used to compact it. Never estimate against one model and send with another.
+    // The composer's model is also stored on the chat and used to compact it: never mix models.
     func model(for chat: Chat) -> ModelDescriptor? {
         chat.modelID.flatMap { id in container.models.first { $0.id == id } } ?? container.activeModel
     }
 
-    // Opening calls this too, but only to present an inline choice. Nothing is
-    // compacted or created until the user presses the corresponding button.
+    // Opening calls this too, but only to present a choice; nothing runs without a button press.
     func contextAction(chatID: UUID?, messageCount: Int, shownModel: ModelDescriptor? = nil) async -> ContextAction? {
         guard let chatID, messageCount > 0,
             !container.settings.compactionPromptDisabled(for: chatID),
             let chat = try? await container.chatStore.chat(id: chatID)
         else { return nil }
-        // Check against the model the user actually sees in the composer. The caller
-        // passes it explicitly so the banner and the send path agree.
+        // Check against the model the user sees in the composer, so banner and send agree.
         let model = shownModel ?? container.activeModel ?? model(for: chat)
         guard let model, let limit = container.contextTokens(for: model), limit > 0 else { return nil }
         let messages = (try? await container.chatStore.messages(chatID: chatID)) ?? []
@@ -95,8 +91,7 @@ final class ChatSession {
             preferredLanguage: container.settings.preferredLanguage,
             codingDynamicContext: await container.conversation.codingDynamicContext(for: chatID))
         guard Double(used) >= Double(limit) * CompactionSuggestionView.threshold else { return nil }
-        // If the request already does not fit, compaction (which needs one more
-        // model request over the same history) cannot rescue it.
+        // A request that already does not fit cannot be rescued by compaction.
         return used > limit ? .needsNewChat : .suggestCompaction
     }
 

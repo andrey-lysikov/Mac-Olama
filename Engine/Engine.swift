@@ -336,9 +336,7 @@ public actor EngineManager {
     }
 
     public func ensureLoaded(_ model: ModelDescriptor) async throws {
-        // Only an established local generation owns the model. Its queued successor
-        // sets localGenerating before loading, but must still be allowed to swap it.
-        // Until the previous request releases the engine, unloading it would crash Metal.
+        // Only an established local generation owns the model; unloading it mid-request crashes Metal.
         if activeLocalGeneration != nil, await engine.loadedModel?.id != model.id {
             throw EngineError.busy
         }
@@ -497,8 +495,7 @@ public actor EngineManager {
         do {
             for try await event in await engine.generate(request, model: model) {
                 if Task.isCancelled {
-                    // Propagate cancellation as an error, not a normal finish: the run
-                    // above must see that the answer was stopped, not completed.
+                    // Cancellation propagates as an error, so the run sees stopped, not completed.
                     await engine.cancelCurrent()
                     continuation.finish(throwing: CancellationError())
                     break
@@ -520,8 +517,7 @@ public actor EngineManager {
                 }
                 continuation.yield(event)
             }
-            // A cancelled task can leave the loop without throwing: finish with an
-            // error anyway, so the run never sees a silent, eventless end of stream.
+            // A cancelled loop may not throw; finish with an error to avoid a silent end.
             if Task.isCancelled {
                 await engine.cancelCurrent()
                 continuation.finish(throwing: CancellationError())
@@ -583,9 +579,7 @@ public actor EngineManager {
     }
 
     public func cancel(chatID: UUID) async {
-        // Only the engine's own request is cancelled here. The run's task (owned by
-        // GenerationRun) is what unwinds and ends the conversation stream; cancelling
-        // this manager's internal task too would end the stream without an event.
+        // Only the engine request is cancelled; the run's own task unwinds the stream.
         await engine.cancel(chatID: chatID)
     }
 

@@ -43,8 +43,7 @@ struct TranscriptTail<Streaming: View>: View {
 
     var body: some View {
         streaming()
-        // Normally every step has a message anchor; do not lose one if an
-        // unusual restored stream did not provide its initial message event.
+        // Keep the anchor even if an unusual restored stream lacked its initial message event.
         if let progress, !progress.unplacedSteps.isEmpty {
             GenerationProgressStepsView(steps: progress.unplacedSteps)
         }
@@ -55,8 +54,7 @@ struct TranscriptTail<Streaming: View>: View {
         ForEach(approvals) { request in
             ToolApprovalCard(request: request)
         }
-        // A running answer replaces the previous failure: never show a stale error
-        // above a live reply. It reappears only if the new run fails too.
+        // A running answer replaces a stale failure; it returns only if the new run fails.
         if let errorMessage, progress == nil {
             HStack(alignment: .top, spacing: 8) {
                 ErrorLine(text: errorMessage)
@@ -73,9 +71,8 @@ struct TranscriptTail<Streaming: View>: View {
 
 // LiveToolSteps
 
-/// A small independent view: tool updates do not re-render the message body.
-/// Empty tool-only messages are folded by `TranscriptRow`, but their live steps
-/// still appear here in exactly the same chronological position.
+// A small independent view: tool updates do not re-render the message body; folded tool-only messages
+// still show their live steps here.
 struct LiveToolSteps: View {
     @Environment(AppContainer.self) private var container
     let chatID: UUID
@@ -121,8 +118,7 @@ struct ToolApprovalCard: View {
                     .buttonStyle(.glass)
                     .accessibilityIdentifier("approval.allow")
                 if request.category == .remoteSkill {
-                    // Keep the skill in the user's library, so it shows up in Settings
-                    // and is searchable in every chat, not just this one.
+                    // Keep the skill in the user's library: searchable in every chat.
                     Button(String(localized: "Save & Allow")) { saveSkillAndAllow() }
                         .buttonStyle(.glass)
                         .disabled(savingSkill)
@@ -151,8 +147,7 @@ struct ToolApprovalCard: View {
         savingSkill = true
         skillSaveError = nil
         Task {
-            // Retry once: a flaky network must not produce a half-saved skill that the
-            // model then trusts. Only a fully installed skill is allowed to proceed.
+            // Retry once: a flaky network must not leave a half-saved skill for the model.
             var lastError: String?
             for attempt in 0..<2 {
                 do {
@@ -179,8 +174,7 @@ struct ToolApprovalHistoryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                // String interpolation keeps the status colored without the
-                // deprecated Text + Text concatenation.
+                // String interpolation keeps the status colored without deprecated Text + Text.
                 let statusText: String = switch (record.allowed, record.automatic) {
                 case (true, true): String(localized: "Allowed Automatically")
                 case (true, false): String(localized: "Allowed")

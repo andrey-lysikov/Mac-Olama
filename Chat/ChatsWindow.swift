@@ -70,8 +70,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     }
 
     var quotaBlocked: Bool { activeModel.map { container.isQuotaExhausted($0) } ?? false }
-    // The chat being compacted, not just a flag: the banner must keep working for
-    // other chats while this one is compacted in the background.
+    // Not just a flag: the banner must keep working for other chats during a background compaction.
     private(set) var compactingChatID: UUID?
     var compacting: Bool { compactingChatID != nil }
     private(set) var compactionSuggestionChatID: UUID?
@@ -130,8 +129,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     // Data
 
-    // Full list load: once when the window opens. Afterwards the list is patched in
-    // place from store events (see `apply(_:)`), not rebuilt from scratch.
+    // Full list load, once on open; afterwards store events patch the list in place.
     func reload() async {
         chats = (try? await container.chatStore.allChats(includeArchived: false)) ?? []
         if let id = selectedChatID, !chats.contains(where: { $0.id == id }) { selectedChatID = chats.first?.id }
@@ -140,9 +138,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     }
 
     private(set) var answerStarts: [UUID: String] = [:]
-    // Messages do not change on chat-level updates; reloading every chat's history each time
-    // a title or a token count is written stalls the window after every reply.
-    // nil until the first load, so the very first reload always fills the previews.
+    // Reloading every history on chat-level writes would stall the window; nil forces the first load.
     @ObservationIgnored private var answerStartsLoadedAt: ContinuousClock.Instant?
 
     private func loadAnswerStarts(force: Bool = false) async {
@@ -205,9 +201,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard WindowManager.shared.window(.chats)?.isKeyWindow == true else { return }
-                // No transcript jump here: regaining focus (or a click into the window)
-                // must not yank the scroll to the bottom while the user reads history.
-                // A chat switch still jumps via loadMessages.
+                // No jump on focus regain; only a chat switch scrolls (via loadMessages).
                 self?.focusToken += 1
                 Task { await self?.followActiveChat() }
             }
@@ -237,8 +231,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         }
     }
 
-    // Incremental list maintenance: the full list is loaded once on open, afterwards
-    // single rows are inserted, replaced or removed as store events arrive.
+    // Incremental list maintenance: loaded once on open, then patched row by row.
     private func apply(_ change: ChatStoreChange) async {
         switch change {
         case .chatInserted(let chatID):
@@ -264,8 +257,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         }
         if let index = chats.firstIndex(where: { $0.id == chatID }) {
             guard chats[index] != chat else { return }
-            // One animated move to the sorted position instead of replace + resort:
-            // two separate mutations made the List jump.
+            // One animated move to the sorted position: separate mutations made the List jump.
             withAnimation(.easeInOut(duration: 0.2)) {
                 chats[index] = chat
                 let others = chats.enumerated().filter { $0.offset != index }.map(\.element)
@@ -298,9 +290,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         if chatID == selectedChatID, !streamsHere {
             await loadMessagesThrottled()
         }
-        // The chat list updates twice per exchange: when the question lands and when
-        // the reply ends. Intermediate partial writes (several per second while two
-        // models generate) would only stall the sidebar, so they are skipped.
+        // List reloads only when the question lands and when the reply ends; partial writes are skipped.
         let generating = await container.conversation.generatingChatIDs
         if generating.contains(chatID) {
             if !reloadedOnQuestion.contains(chatID) {
@@ -324,9 +314,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     private func refreshGeneratingChats() async {
         let ids = await container.conversation.generatingChatIDs
-        // Between "the reply ended" and "the next queued question reached the engine" the service
-        // reports nothing running; queued questions and local stream tasks keep the spinner
-        // honest through that gap (a dequeued question is no longer in queuedQuestions).
+        // Queued questions and local stream tasks keep the spinner honest in the service's blind gap.
         let active = ids
             .union(stream.queuedQuestions.compactMap(\.chatID))
             .union(stream.locallyActiveChatIDs)
@@ -419,9 +407,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
 
     func evaluateContextSuggestion(chatID: UUID?) async {
         guard let chatID, !isGenerating else { return }
-        // While this chat is being compacted (here or in the panel) the history is
-        // not compacted yet, so the estimate still says "over the threshold" and the
-        // banner would reappear on every focus return. Hide it until the run ends.
+        // Hide the banner while compacting: the estimate is stale and the banner would reappear.
         let compactingElsewhere = await container.conversation.isCompacting(chatID: chatID)
         if compactingChatID == chatID || compactingElsewhere {
             guard chatID == selectedChatID else { return }
@@ -489,8 +475,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
                 stream.errorMessage = ConversationService.describe(error)
             }
             compactingChatID = nil
-            // Re-evaluate on the compacted history: the banner is gone if it fit,
-            // and stays (or appears) if the context is still over the threshold.
+            // Re-evaluate on the compacted history: the banner goes away only if it now fits.
             await evaluateContextSuggestion(chatID: chatID)
             if sendAfter, succeeded { sendNow() }
         }
@@ -588,8 +573,7 @@ private struct ChatActivityIcon: View {
 
     var body: some View {
         Group {
-            // A pending approval outranks the spinner: generation is paused on the
-            // user's decision, so the row shows a bold icon instead of activity.
+            // A pending approval outranks the spinner: generation waits on the user's decision.
             if isAnswering && !awaitsApproval {
                 WindowsSpinner(
                     dotSize: 2.4, diameter: 16, color: isChosen ? .white : .accentColor, still: reduceMotion)
@@ -619,8 +603,7 @@ private struct ChatsSplitView: View {
     @State private var composerHeight: CGFloat = 24
     @State private var models: DownloadViewModel?
     @State private var columnVisibility: NavigationSplitViewVisibility = .all
-    /// Height of the title bar with the toolbar, measured on the window. The default is the usual one, so the
-    /// plate under the title exists from the first frame rather than after the first measurement.
+    // Height of the title bar with the toolbar, measured on the window.
     @State private var toolbarHeight: CGFloat = 52
     @State private var previewedImage: ConversationStreamCoordinator.PendingImage?
     @State private var previewedDocument: DocumentInput?
@@ -689,8 +672,7 @@ private struct ChatsSplitView: View {
             FieldCaret.moveToEnd()
         }
         .frame(minWidth: 560, minHeight: 400)
-        // At the first `onChange` the window may not exist yet, and the system title would show up
-        // beside ours; this applies the chrome the moment the view gets its window.
+        // Apply the chrome as soon as the view gets its window; it may not exist on the first onChange.
         .background(WindowReader { window in
             applyWindowChrome(to: window)
             measureToolbar(of: window)
@@ -701,8 +683,7 @@ private struct ChatsSplitView: View {
         applyWindowChrome(to: WindowManager.shared.window(.chats))
     }
 
-    /// The toolbar's height from the window itself: SwiftUI's own safe area inset for it arrives late
-    /// and, until something forces a layout (a mouse move), reads as zero.
+    // The toolbar's height from the window itself; SwiftUI's safe-area inset arrives late and reads zero.
     private func measureToolbar(of window: NSWindow) {
         guard let content = window.contentView else { return }
         let height = (content.frame.maxY - window.contentLayoutRect.maxY).rounded()
@@ -751,8 +732,7 @@ private struct ChatsSplitView: View {
             }
         }
         .background(Color(nsColor: .textBackgroundColor))
-        // The same plate as in the chat, for the other sections: their scroll views are in other files
-        // and have glass cards, so it is drawn over them rather than as a mask on them.
+        // The other sections' scroll views are elsewhere, so the plate is drawn over them, not masked.
         .overlay {
             if container.section != .chat { TitleBarPlate(height: toolbarHeight) }
         }
@@ -767,7 +747,7 @@ private struct ChatsSplitView: View {
         .scrollEdgeEffectHidden(true, for: .top)
     }
 
-    /// The section's icon and name; in the chat, the chat's name and the start of its last answer.
+    // The section's icon and name; in the chat, the chat's name and the start of its last answer.
     private var windowTitleContent: some View {
         HStack(spacing: 8) {
             windowTitleIcon
@@ -830,8 +810,7 @@ private struct ChatsSplitView: View {
     // Sidebar
 
     private var sidebar: some View {
-        // A separate sibling gives the chat scroll view its own bounded height.
-        // safeAreaInset would let AppKit draw chat rows beneath the transparent footer.
+        // A sibling, not safeAreaInset: AppKit would draw chat rows beneath the transparent footer.
         VStack(spacing: 0) {
             chatList
             modelsEntry
@@ -886,8 +865,6 @@ private struct ChatsSplitView: View {
         .accessibilityIdentifier("chat.list")
         // Picking a chat always leaves the model library.
         .onChange(of: viewModel.selectedChatID) { _, id in if id != nil { container.section = .chat } }
-        // The model and settings footer sits outside the list in the sidebar's VStack,
-        // so scrolling rows can never overlap it.
         // Scroll the open chat's row into view minimally.
         .onChange(of: viewModel.selectedChatID, initial: true) { _, _ in reveal(viewModel.selectedChatID, with: proxy) }
         .onChange(of: viewModel.focusToken) { _, _ in reveal(viewModel.selectedChatID, with: proxy) }
@@ -1200,8 +1177,7 @@ private struct ChatsSplitView: View {
         VStack(spacing: 0) {
             if !viewModel.pendingImages.isEmpty || !viewModel.pendingDocuments.isEmpty { pendingAttachments }
             HStack(alignment: .center, spacing: 10) {
-                // The same icon as in the quick panel and the sidebar toolbar,
-                // only when the sidebar's own New Chat button is hidden with it.
+                // Same icon as the quick panel and the toolbar, only when the sidebar is hidden.
                 if columnVisibility != .all {
                     Button(action: { viewModel.newChat() }) {
                         Image(systemName: "square.and.pencil")
@@ -1349,8 +1325,7 @@ private struct ChatsSplitView: View {
         panel.begin { [weak viewModel] response in
             guard response == .OK, let viewModel else { return }
             for url in panel.urls { viewModel.attach(fileURL: url) }
-            // Hand the keyboard back to the composer once the dialog is gone,
-            // so typing continues right where the attachments landed.
+            // Hand the keyboard back to the composer once the dialog is gone.
             viewModel.focusComposer()
         }
     }
@@ -1358,8 +1333,7 @@ private struct ChatsSplitView: View {
 
 // ChatStreamTail
 
-/// The live part of the chats-window transcript: progress, approvals, errors and the streaming
-/// reply. Streaming ticks invalidate this view alone — the message list above stays untouched.
+// The live part of the chats-window transcript; streaming ticks invalidate this view alone.
 private struct ChatStreamTail: View {
     @Bindable var viewModel: ChatsViewModel
     @Environment(AppContainer.self) private var container
@@ -1486,14 +1460,12 @@ struct ChatMessageView: View {
 
 // TitleBarPlateMask
 
-/// A flat plate under the title bar: the scroll view's content is nearly hidden over the toolbar's height,
-/// so the window background shows through, and is fully visible below it. No gradient.
-/// A mask is part of what the scroll view itself draws, unlike an overlay, which is a separate layer
-/// that can end up beneath the scroll view's AppKit content until something redraws it.
+// A flat plate under the title bar: the scroll view's content is nearly hidden over the toolbar, so the
+// window background shows through; a mask, not an overlay, so AppKit cannot draw beneath it. No gradient.
 private struct TitleBarPlateMask: ViewModifier {
-    /// The title bar with the toolbar, measured on the window.
+    // The title bar with the toolbar, measured on the window.
     let height: CGFloat
-    /// How much of the content still shows through the plate: 0 is fully opaque, 1 is no plate at all.
+    // How much of the content still shows through the plate: 0 is fully opaque, 1 is no plate at all.
     var transparency: CGFloat = 0.08
 
     func body(content: Content) -> some View {
@@ -1512,12 +1484,11 @@ extension View {
     fileprivate func titleBarPlateMask(height: CGFloat) -> some View { modifier(TitleBarPlateMask(height: height)) }
 }
 
-/// The same flat plate as `TitleBarPlateMask`, drawn over the content instead of cut out of it,
-/// for screens whose scroll views cannot be reached from here.
+// The same flat plate as `TitleBarPlateMask`, drawn over the content instead of cut out of it.
 private struct TitleBarPlate: View {
-    /// The title bar with the toolbar, measured on the window.
+    // The title bar with the toolbar, measured on the window.
     let height: CGFloat
-    /// How much of the content still shows through the plate: 0 is fully opaque.
+    // How much of the content still shows through the plate: 0 is fully opaque.
     var transparency: CGFloat = 0.08
 
     var body: some View {
@@ -1535,9 +1506,8 @@ private struct TitleBarPlate: View {
 
 // WindowReader
 
-/// Hands over the view's window as soon as it has one, after every SwiftUI update, and whenever the window's
-/// content area changes (the toolbar is installed after the window shows), so title bar settings survive
-/// SwiftUI resetting them and the toolbar's height is always known.
+// Hands over the view's window once it has one and after every SwiftUI update, so chrome and toolbar
+// height survive resets and are always known.
 private struct WindowReader: NSViewRepresentable {
     let onWindow: (NSWindow) -> Void
 
@@ -1573,7 +1543,7 @@ private struct WindowReader: NSViewRepresentable {
 
 private struct SidebarWidthKeeper: NSViewRepresentable {
     let initial: CGFloat
-    /// Whether the sidebar may be collapsed (by the divider, the toggle button or the menu).
+    // Whether the sidebar may be collapsed (by the divider, the toggle button or the menu).
     var canCollapse = true
     let save: (CGFloat) -> Void
 

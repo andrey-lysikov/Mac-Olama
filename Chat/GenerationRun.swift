@@ -3,9 +3,7 @@
 
 import Foundation
 
-// One owner of a single answer's lifecycle per chat.
-// Replaces the four independent task maps (coordinator, service, manager, engine)
-// with a single task and a single, guaranteed terminal event.
+// One owner of a single answer's lifecycle per chat: one task, one guaranteed terminal event.
 actor GenerationRun {
     enum State: Equatable {
         case running
@@ -46,8 +44,7 @@ actor GenerationRun {
         if state == .running { state = .failed(message) }
     }
 
-    // Emits the terminal event if the run's own body did not already do so.
-    // Called from a defer, so it fires on normal exit, on error and on cancellation.
+    // Emits the terminal event from a defer if the run's body did not already do so.
     func emitTerminalIfNeeded(continuation: AsyncStream<ConversationEvent>.Continuation) {
         guard !terminalEmitted else { return }
         terminalEmitted = true

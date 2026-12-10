@@ -80,8 +80,7 @@ final class GlobalHotkey {
     private static let callback: EventHandlerUPP = { _, event, _ in
         guard let event else { return OSStatus(eventNotHandledErr) }
         var hotKeyID = EventHotKeyID()
-        // Имя параметра — kEventParamDirectObject ('----'),
-        // а 'hkid' (typeEventHotKeyID) — это его ТИП.
+        // The param name is kEventParamDirectObject ('----'); 'hkid' is its type.
         let status = GetEventParameter(
             event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
             MemoryLayout<EventHotKeyID>.size, nil, &hotKeyID)

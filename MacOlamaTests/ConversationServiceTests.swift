@@ -164,8 +164,7 @@ final class ConversationServiceTests: XCTestCase {
         XCTAssertEqual(updated.compactedThrough, oldMessages.last?.id)
         XCTAssertTrue(updated.systemPrompt?.contains("A short summary") == true)
 
-        // This can be a late write from another surface: its timestamp is newer than
-        // the old history, but it was not part of the summary and must be retained.
+        // A late write from another surface: newer timestamp, not in the summary, must be kept.
         let current = Message(
             chatID: chat.id, role: .user, text: "Only this belongs in the next request",
             createdAt: timestamp.addingTimeInterval(1))
