@@ -131,7 +131,7 @@ enum OpenAIResponses {
         continuation.yield(.finished(finish))
     }
 
-    private static func messages(_ messages: [EngineMessage]) -> [JSON] {
+    static func messages(_ messages: [EngineMessage]) -> [JSON] {
         var result: [JSON] = []
         for message in messages {
             if message.role == .tool {
@@ -146,7 +146,7 @@ enum OpenAIResponses {
             let role = message.role == .system ? "developer" : message.role.rawValue
             let textType = message.role == .assistant ? "output_text" : "input_text"
             var content: [JSON] = []
-            if !message.content.isEmpty || message.toolCalls.isEmpty {
+            if !message.content.isEmpty {
                 content.append(.object(["type": .string(textType), "text": .string(message.content)]))
             }
             if message.role == .user {

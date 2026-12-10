@@ -111,4 +111,34 @@ final class APIModelsTests: XCTestCase {
         XCTAssertEqual(sampling.seed, 0)
         XCTAssertEqual(sampling.topK, 0)
     }
+
+    func testRemoteMessagesOmitEmptyTextContent() throws {
+        let input = [
+            EngineMessage(role: .user, content: "", images: [ImageInput(data: Data([0]))]),
+            EngineMessage(role: .assistant, content: ""),
+            EngineMessage(role: .user, content: "Question"),
+        ]
+        let responses = OpenAIResponses.messages(input)
+        XCTAssertEqual(responses, [
+            .object([
+                "type": .string("message"), "role": .string("user"),
+                "content": .array([
+                    .object(["type": .string("input_image"), "image_url": .string("data:image/png;base64,AA==")])
+                ]),
+            ]),
+            .object([
+                "type": .string("message"), "role": .string("user"),
+                "content": .array([.object(["type": .string("input_text"), "text": .string("Question")])]),
+            ]),
+        ])
+
+        let chat = RemoteEngine.openAIMessages(input)
+        XCTAssertEqual(chat.count, 2)
+        let parts = try XCTUnwrap(chat.first?.content?.second)
+        XCTAssertEqual(parts.count, 1)
+        XCTAssertEqual(parts[0].type, "image_url")
+        XCTAssertNil(parts[0].text)
+        XCTAssertEqual(parts[0].image_url?.url, "data:image/png;base64,AA==")
+        XCTAssertEqual(chat[1].content?.first, "Question")
+    }
 }

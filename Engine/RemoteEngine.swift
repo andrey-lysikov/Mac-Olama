@@ -280,21 +280,26 @@ actor RemoteEngine: InferenceEngine {
 
     // Engine → wire conversion (the reverse of `APIServer.convert`)
 
-    private static func openAIMessages(_ messages: [EngineMessage]) -> [OpenAIMessage] {
-        messages.map { message in
-            let content: OpenAIContent? =
+    static func openAIMessages(_ messages: [EngineMessage]) -> [OpenAIMessage] {
+        messages.compactMap { message in
+            if message.content.isEmpty && message.images.isEmpty && message.toolCalls.isEmpty && message.toolCallID == nil {
+                return nil
+            }
+            let content: OpenAIContent?
+            if !message.images.isEmpty {
+                var parts = message.content.isEmpty
+                    ? []
+                    : [OpenAIContent.Part(type: "text", text: message.content, image_url: nil)]
+                parts += message.images.map { image in
+                    OpenAIContent.Part(
+                        type: "image_url", text: nil,
+                        image_url: .init(url: "data:\(image.mimeType);base64,\(image.data.base64EncodedString())"))
+                }
+                content = .parts(parts)
+            } else {
                 // A tool-asking turn has no text: send null, not an empty string (Kimi rejects the latter).
-                message.content.isEmpty && message.images.isEmpty && !message.toolCalls.isEmpty
-                ? nil
-                : message.images.isEmpty
-                ? .text(message.content)
-                : .parts(
-                    [OpenAIContent.Part(type: "text", text: message.content, image_url: nil)]
-                        + message.images.map { image in
-                            OpenAIContent.Part(
-                                type: "image_url", text: nil,
-                                image_url: .init(url: "data:\(image.mimeType);base64,\(image.data.base64EncodedString())"))
-                        })
+                content = message.content.isEmpty && !message.toolCalls.isEmpty ? nil : .text(message.content)
+            }
             return OpenAIMessage(
                 role: message.role.rawValue, content: content,
                 tool_calls: message.toolCalls.isEmpty
