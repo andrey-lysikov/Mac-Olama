@@ -189,10 +189,14 @@ actor RemoteEngine: InferenceEngine {
         }
         let props = try? await json(baseURL.appending(path: "props"), token: token, headers: headers)
         let template = props?["chat_template"] as? String ?? ""
+        let capabilities = props?["chat_template_caps"] as? [String: Any]
         let modalities = props?["modalities"] as? [String: Any]
         let settings = props?["default_generation_settings"] as? [String: Any]
+        // Servers may expose an encoder name instead of the template source (Basalt does).
+        // Their explicit capability is authoritative; keep the template check for llama.cpp.
+        let supportsTools = capabilities?["supports_tool_calls"] as? Bool ?? template.contains("tools")
         return Probe(
-            model: name, supportsTools: template.contains("tools"), supportsVision: modalities?["vision"] as? Bool ?? false,
+            model: name, supportsTools: supportsTools, supportsVision: modalities?["vision"] as? Bool ?? false,
             contextLength: settings?["n_ctx"] as? Int)
     }
 

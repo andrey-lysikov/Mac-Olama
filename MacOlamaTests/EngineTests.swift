@@ -54,6 +54,65 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(events, [.cancelled])
     }
 
+    func testRemoteProbeUsesDeclaredToolCapabilities() async throws {
+        let port = try freePort()
+        let server = HTTPServer(configuration: .init(port: port, keepAliveTimeoutSeconds: 2))
+        server.route("GET", "/v1/models") { _ in
+            HTTPResponse(contentType: "application/json", data: try JSONSerialization.data(withJSONObject: ["data": [["id": "Qwen4-35B-A3B"]]]))
+        }
+        server.route("GET", "/props") { _ in
+            HTTPResponse(contentType: "application/json", data: try JSONSerialization.data(withJSONObject: [
+                "chat_template": "qwen4 encoder (serve/models/qwen4_encoding.py)",
+                "chat_template_caps": ["supports_tool_calls": true],
+                "modalities": ["vision": true],
+                "default_generation_settings": ["n_ctx": 1_048_576],
+            ]))
+        }
+        try server.start()
+        defer { server.stop() }
+
+        let probe = try await RemoteEngine.probe(baseURL: URL(string: "http://127.0.0.1:\(port)")!, model: "Qwen4-35B-A3B", token: nil)
+        XCTAssertEqual(probe.model, "Qwen4-35B-A3B")
+        XCTAssertTrue(probe.supportsTools)
+        XCTAssertTrue(probe.supportsVision)
+        XCTAssertEqual(probe.contextLength, 1_048_576)
+    }
+
+    func testRemoteProbeFallsBackToTemplateAndHonorsNegativeCapability() async throws {
+        let (legacyServer, legacyPort) = try makeProbeServer(template: "{% if tools %}tools{% endif %}")
+        defer { legacyServer.stop() }
+        let legacy = try await RemoteEngine.probe(
+            baseURL: URL(string: "http://127.0.0.1:\(legacyPort)")!, model: "model", token: nil)
+        XCTAssertTrue(legacy.supportsTools)
+
+        let (explicitServer, explicitPort) = try makeProbeServer(
+            template: "{% if tools %}tools{% endif %}", capabilities: ["supports_tool_calls": false])
+        defer { explicitServer.stop() }
+        let explicit = try await RemoteEngine.probe(
+            baseURL: URL(string: "http://127.0.0.1:\(explicitPort)")!, model: "model", token: nil)
+        XCTAssertFalse(explicit.supportsTools)
+    }
+
+    private func makeProbeServer(template: String, capabilities: [String: Bool] = [:]) throws -> (HTTPServer, Int) {
+        let port = try freePort()
+        let server = HTTPServer(configuration: .init(port: port, keepAliveTimeoutSeconds: 2))
+        server.route("GET", "/v1/models") { _ in
+            HTTPResponse(
+                contentType: "application/json",
+                data: try JSONSerialization.data(withJSONObject: ["data": [["id": "model"]]]))
+        }
+        server.route("GET", "/props") { _ in
+            HTTPResponse(
+                contentType: "application/json",
+                data: try JSONSerialization.data(withJSONObject: [
+                    "chat_template": template,
+                    "chat_template_caps": capabilities,
+                ]))
+        }
+        try server.start()
+        return (server, port)
+    }
+
     func testEngineManagerLoadsAndGeneratesWithStableFinalState() async throws {
         let engine = ManagerEngine(events: [.token("A"), .token("B"), .finished(.stop)])
         let manager = EngineManager(engine: engine, configuration: .init(idleUnloadSeconds: 0))
@@ -131,6 +190,14 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(ReplyAssembler.pendingStopLength("abcST", ["STOP"]), 2)
         XCTAssertEqual(ReplyAssembler.withoutOpenMarker("answer<think"), "answer")
         XCTAssertEqual(ReplyAssembler.jsonValue(in: "prefix {\"ok\":true} suffix"), "{\"ok\":true}")
+    }
+
+    private func freePort() throws -> Int {
+        for _ in 0..<100 {
+            let port = Int.random(in: 20_000..<60_000)
+            if HTTPServer.portIsFree(host: "127.0.0.1", port: port) { return port }
+        }
+        throw XCTSkip("No free local port")
     }
 
     private func makeModel() -> ModelDescriptor {
