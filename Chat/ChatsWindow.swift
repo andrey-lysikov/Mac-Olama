@@ -853,33 +853,10 @@ private struct ChatsSplitView: View {
                         .foregroundStyle(isChosen ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                         .contentShape(Rectangle())
                         .onTapGesture { viewModel.selectedChatID = chat.id }
-                        .padding(.leading, 8).padding(.trailing, 4).padding(.vertical, 10)
+                        .padding(.horizontal, 10).padding(.vertical, 10)
                         .background(ChatRowBackground(isChosen: isChosen))
-                        .listRowInsets(EdgeInsets(top: 1, leading: 0, bottom: 1, trailing: 0))
                         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
                         .accessibilityIdentifier("chat.row.\(chat.id.uuidString)")
-                        .focusEffectDisabled()
-                        .contextMenu {
-                            if isAnswering {
-                                Button { viewModel.stop(chatID: chat.id) } label: {
-                                    Label(String(localized: "Stop"), systemImage: "stop.fill")
-                                        .labelStyle(.titleAndIcon)
-                                }
-                            }
-                            Button {
-                                ChatExport.run(chat: chat, container: container, window: WindowManager.shared.window(.chats))
-                            } label: {
-                                Label(String(localized: "Export"), systemImage: "square.and.arrow.up")
-                                    .labelStyle(.titleAndIcon)
-                            }
-                            Divider()
-                            Button(role: .destructive) { viewModel.delete(chat) } label: {
-                                Label(String(localized: "Delete"), systemImage: "trash")
-                                    .labelStyle(.titleAndIcon)
-                            }
-                        }
-                        // Rows run one under another; the only lines in the list are the ones between dates.
-                        .listRowSeparator(.hidden)
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             if isAnswering {
                                 Button {
