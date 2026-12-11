@@ -291,7 +291,7 @@ struct CloudSectionView: View {
 
     private var tokenUsageCard: some View {
         TokenUsageCard(
-            stats: store.tokenStatistics, intervals: store.tokenUsageIntervals,
+            stats: store.tokenStatistics, intervals: store.tokenUsageIntervals, showsCache: true,
             totals: { store.tokenTotals(for: $0) }, onReset: { store.resetTokenUsage() })
     }
 

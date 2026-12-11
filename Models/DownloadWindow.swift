@@ -586,7 +586,6 @@ struct ModelLibraryView: View {
         TokenUsageCard(
             stats: apiOnly ? container.apiTokenStatistics : container.localTokenStatistics,
             intervals: [.day, .week, .month],
-            showsCache: apiOnly,
             totals: { (apiOnly ? container.apiTokenStatistics : container.localTokenStatistics).totals(for: $0) },
             onReset: { apiOnly ? container.resetAPIUsage() : container.resetLocalTokenUsage() })
             .padding(.horizontal, 16).padding(.top, 8)
