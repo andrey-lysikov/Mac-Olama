@@ -1,11 +1,12 @@
 name: Release
 
-# A tag push runs the tests, builds the app and publishes that exact tag. Re-pushing a tag replaces its release assets.
+# A tag push requires a successful Tests run for its commit, then builds and publishes that tag; re-pushing replaces assets.
 on:
   push:
     tags: ['[0-9]*']
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
@@ -13,6 +14,18 @@ jobs:
     runs-on: xcode-27
 
     steps:
+      - name: Verify successful tests for tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test_run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?event=push&head_sha=$GITHUB_SHA&per_page=100" \
+            --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")] | .[0].id // empty')
+          if [ -z "$test_run" ]; then
+            echo "No successful Tests run found for commit $GITHUB_SHA. Push main and wait for Tests before tagging." >&2
+            exit 1
+          fi
+          echo "Verified successful Tests run: $test_run"
+
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
@@ -21,13 +34,6 @@ jobs:
         run: |
           xcodebuild -version
           xcodebuild -downloadComponent MetalToolchain || true
-
-      - name: Run unit and UI tests
-        run: |
-          xcodebuild -skipMacroValidation -skipPackagePluginValidation \
-                     -project MacOlama.xcodeproj -scheme MacOlama -configuration Debug \
-                     -destination 'platform=macOS,arch=arm64' -derivedDataPath build/TestDerivedData \
-                     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= test
 
       - name: Resolve and verify tag version
         id: version
