@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "%1$@ error %2$lld: %3$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка %1$@ %2$lld: %3$@"
+          }
         }
       }
     },

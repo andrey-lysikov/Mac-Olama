@@ -20,10 +20,24 @@
       }
     },
     "%@ requests" : {
-
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ запросов"
+          }
+        }
+      }
     },
     "%@ used" : {
-
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ использовано"
+          }
+        }
+      }
     },
     "%lld days" : {
       "localizations" : {

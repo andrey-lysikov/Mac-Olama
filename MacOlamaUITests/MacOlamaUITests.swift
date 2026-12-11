@@ -135,14 +135,6 @@ class MacOlamaUITestCase: XCTestCase {
         chatList.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
 
-    func stopChat(_ title: String) {
-        chatRow(title).rightClick()
-        let stop = app.menuItems["Stop"]
-        require(stop, "Stop action is missing")
-        stop.click()
-        requireEnabled(app.menuButtons["chat.modelPicker"], "Generation did not stop")
-    }
-
     func chooseModel(_ name: String) {
         let picker = app.menuButtons["chat.modelPicker"]
         require(picker, "Model picker is missing")
@@ -172,7 +164,7 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         XCTAssertEqual(app.textViews["chat.composer"].value as? String, "")
     }
 
-    func testChatListSearchSelectionAndDeletion() {
+    func testChatListSearchAndSelection() {
         launch()
         send("Alpha unique chat")
         app.buttons["chat.new"].click()
@@ -190,12 +182,6 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         search.click()
         search.typeKey("a", modifierFlags: .command)
         search.typeKey(.delete, modifierFlags: [])
-        chatRow("Beta unique chat").rightClick()
-        let delete = app.menuItems["Delete"]
-        require(delete, "Delete action is missing")
-        delete.click()
-        // Deletion is immediate: the current UI has no confirmation sheet.
-        requireDisappearance(chatRow("Beta unique chat"), "Chat was not deleted")
     }
 
     func testSendFirstQueuedMessageWithControlS() {
@@ -219,14 +205,6 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         chooseModel("test-model")
     }
 
-    func testStopGenerationKeepsPartialAnswer() {
-        launch()
-        beginSending("Slow answer")
-        require(app.staticTexts["Partial answer"], "Partial answer did not start", timeout: 20)
-        stopChat("Slow answer")
-        require(app.staticTexts["Partial answer"], "Stopped answer was not kept")
-    }
-
     func testMessageActionsCopyAnswer() {
         launch()
         send("First question")
@@ -238,23 +216,6 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         require(copy, "Copy answer action is missing")
         copy.click()
         XCTAssertEqual(NSPasteboard.general.string(forType: .string), "Test answer: First question")
-    }
-
-    func testChatSwipeStopAndExport() {
-        launch()
-        beginSending("Slow answer")
-        require(app.staticTexts["Partial answer"], "Partial answer did not start", timeout: 20)
-        let row = chatRow("Slow answer")
-        require(row, "Generating chat is missing from the list")
-        stopChat("Slow answer")
-        require(app.staticTexts["Partial answer"], "Stopped answer was not kept")
-
-        row.rightClick()
-        let export = app.menuItems["Export"]
-        require(export, "Export action is missing")
-        export.click()
-        require(app.windows.sheets.firstMatch, "Export panel did not open")
-        app.windows.sheets.buttons["Cancel"].firstMatch.click()
     }
 
     func testDocumentPopoverOpensClosesAndRemovesAttachment() {

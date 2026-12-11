@@ -100,6 +100,7 @@ struct QuickPanelView: View {
         .onChange(of: container.settings.spotlightAppsEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightCommandsEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightCalculatorEnabled) { _, _ in viewModel.refreshSpotlight() }
+        .onChange(of: container.settings.spotlightConvertersEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightCurrencyEnabled) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.settings.spotlightCurrency) { _, _ in viewModel.refreshSpotlight() }
         .onChange(of: container.spotlightApps.applications) { _, _ in viewModel.refreshSpotlight() }

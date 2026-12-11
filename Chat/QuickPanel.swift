@@ -123,6 +123,17 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         panel.onEscape = { [weak self] in self?.hide() }
         panel.onPasteAttachment = { [weak self] in self?.viewModel.pasteFromClipboard() ?? false }
         panel.onNewChat = { [weak self] in self?.viewModel.clear() }
+        panel.onClear = { [weak self] in
+            guard let self else { return false }
+            guard !self.viewModel.messages.isEmpty || self.viewModel.isGenerating || !self.viewModel.input.isEmpty else { return false }
+            self.viewModel.clear()
+            return true
+        }
+        panel.onSendFirstQueued = { [weak self] in
+            guard let first = self?.viewModel.queuedQuestions.first else { return false }
+            self?.viewModel.sendQueuedNow(first.id)
+            return true
+        }
 
         let root = QuickPanelView(
             viewModel: viewModel, onClose: { [weak self] in self?.hide() },
@@ -331,6 +342,8 @@ final class QuickPanel: NSPanel {
     var onEscape: (() -> Void)?
     var onPasteAttachment: (() -> Bool)?
     var onNewChat: (() -> Void)?
+    var onClear: (() -> Bool)?
+    var onSendFirstQueued: (() -> Bool)?
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
@@ -344,6 +357,9 @@ final class QuickPanel: NSPanel {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if super.performKeyEquivalent(with: event) { return true }
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        // SwiftUI handles its own layout first; these key codes cover the other layouts.
+        if event.keyCode == 40, flags == .command { return onClear?() ?? false }  // K
+        if event.keyCode == 1, flags == .control { return onSendFirstQueued?() ?? false }  // S
         guard flags.subtracting(.shift) == .command else { return false }
         let action: Selector? =
             switch event.keyCode {
@@ -571,8 +587,8 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
                 }
             }
         case .unitConversion(let amount, let from, let to, let value):
-            spotlightAmount = Self.spotlightNumber(amount) + " " + from
-            spotlightResult = Self.spotlightNumber(value) + " " + to
+            spotlightAmount = Self.spotlightUnitNumber(amount) + " " + from
+            spotlightResult = Self.spotlightUnitNumber(value) + " " + to
         case .worldClock(let zone):
             spotlightAmount = String(localized: "Time in \(zone)", table: "Chat")
             spotlightResult = Self.worldClockString(zone: zone)
@@ -711,7 +727,14 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
             }
         }
         guard let value = spotlightResult else { return false }
-        let featureEnabled = spotlightSource == nil ? settings.spotlightCalculatorEnabled : settings.spotlightCurrencyEnabled
+        let featureEnabled: Bool
+        switch spotlightIntent {
+        case .calculation: featureEnabled = settings.spotlightCalculatorEnabled
+        case .conversion: featureEnabled = settings.spotlightConvertersEnabled && settings.spotlightCurrencyEnabled
+        case .unitConversion: featureEnabled = settings.spotlightConvertersEnabled
+        case .worldClock, .dateAnswer: featureEnabled = settings.spotlightTimeEnabled
+        default: featureEnabled = true
+        }
         guard featureEnabled else { refreshSpotlight(); return false }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(value, forType: .string)
@@ -903,6 +926,14 @@ final class QuickPanelViewModel: ConversationStreamDelegate, ConversationStreamH
         formatter.locale = .current
         formatter.maximumFractionDigits = 2
         formatter.minimumFractionDigits = 2
+        return formatter.string(from: NSNumber(value: value)) ?? String(value)
+    }
+
+    private static func spotlightUnitNumber(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.locale = .current
+        formatter.maximumFractionDigits = 12
         return formatter.string(from: NSNumber(value: value)) ?? String(value)
     }
 

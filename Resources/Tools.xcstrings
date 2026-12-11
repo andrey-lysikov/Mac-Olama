@@ -146,6 +146,12 @@
             "state" : "translated",
             "value" : "Contains %1$lld item(s): %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Содержит %1$lld элемент(ов): %2$@"
+          }
         }
       }
     },

@@ -968,7 +968,15 @@
       }
     },
     "Export" : {
-
+      "extractionState" : "stale",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Экспорт"
+          }
+        }
+      }
     },
     "Export…" : {
       "localizations" : {

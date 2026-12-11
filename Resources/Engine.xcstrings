@@ -46,6 +46,12 @@
             "state" : "translated",
             "value" : "Server error %1$lld: %2$@"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка сервера %1$lld: %2$@"
+          }
         }
       }
     },

@@ -41,7 +41,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
     private var contentMatches: Set<UUID> = []
     @ObservationIgnored private var searchTask: Task<Void, Never>?
     @ObservationIgnored nonisolated(unsafe) private var changesTask: Task<Void, Never>?
-    @ObservationIgnored nonisolated(unsafe) private var pasteMonitor: Any?
+    @ObservationIgnored nonisolated(unsafe) private var keyboardMonitor: Any?
     @ObservationIgnored nonisolated(unsafe) private var activationObserver: Any?
 
     // Window-specific overrides of the shared coordinator state.
@@ -81,7 +81,7 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         self.stream = ConversationStreamCoordinator(container: container)
         stream.delegate = self
         observe()
-        installPasteMonitor()
+        installKeyboardMonitor()
         observeWindowActivation()
         Task {
             await reload()
@@ -96,10 +96,10 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         changesTask?.cancel()
         trailingMessagesTask?.cancel()
         generatingPoll?.cancel()
-        nonisolated(unsafe) let pasteMonitor = pasteMonitor
+        nonisolated(unsafe) let keyboardMonitor = keyboardMonitor
         nonisolated(unsafe) let activationObserver = activationObserver
         DispatchQueue.main.async {
-            if let pasteMonitor { NSEvent.removeMonitor(pasteMonitor) }
+            if let keyboardMonitor { NSEvent.removeMonitor(keyboardMonitor) }
             if let activationObserver { NotificationCenter.default.removeObserver(activationObserver) }
         }
     }
@@ -497,14 +497,25 @@ final class ChatsViewModel: ConversationStreamDelegate, ConversationStreamHostin
         Task { await container.conversation.cancel(chatID: chatID) }
     }
 
-    private func installPasteMonitor() {
-        pasteMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+    private func installKeyboardMonitor() {
+        keyboardMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
-            guard event.keyCode == 9, flags == .command else { return event }  // V, in any keyboard layout
             let handled = MainActor.assumeIsolated { () -> Bool in
                 guard let self, NSApp.keyWindow?.identifier?.rawValue == WindowManager.ID.chats.rawValue,
                     self.container.section == .chat
                 else { return false }
+                // SwiftUI matches shortcut characters; use physical keys when another layout is active.
+                if event.keyCode == 45, flags == .command, event.charactersIgnoringModifiers?.lowercased() != "n" {
+                    self.newChat()
+                    return true
+                }
+                if event.keyCode == 1, flags == .control, event.charactersIgnoringModifiers?.lowercased() != "s",
+                    let first = self.queuedHere.first
+                {
+                    self.sendQueuedNow(first.id)
+                    return true
+                }
+                guard event.keyCode == 9, flags == .command else { return false }  // V, in any keyboard layout
                 return self.pasteFromClipboard()
             }
             return handled ? nil : event
@@ -838,22 +849,6 @@ private struct ChatsSplitView: View {
                         .background(ChatRowBackground(isChosen: isChosen))
                         .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
                         .accessibilityIdentifier("chat.row.\(chat.id.uuidString)")
-                        .contextMenu {
-                            if isAnswering {
-                                Button { viewModel.stop(chatID: chat.id) } label: {
-                                    Label(String(localized: "Stop", table: "Chat"), systemImage: "stop.fill")
-                                }
-                            }
-                            Button {
-                                ChatExport.run(chat: chat, container: container, window: WindowManager.shared.window(.chats))
-                            } label: {
-                                Label(String(localized: "Export", table: "Chat"), systemImage: "square.and.arrow.up")
-                            }
-                            Divider()
-                            Button(role: .destructive) { viewModel.delete(chat) } label: {
-                                Label(String(localized: "Delete", table: "Chat"), systemImage: "trash")
-                            }
-                        }
                         .swipeActions(edge: .leading, allowsFullSwipe: true) {
                             if isAnswering {
                                 Button {
