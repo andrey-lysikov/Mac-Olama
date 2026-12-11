@@ -51,8 +51,8 @@ struct SpotlightInterpreter {
     static func interpret(_ input: String, features: Features) -> SpotlightIntent? {
         let text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return nil }
-        if features.converters, let request = conversion(text, target: features.targetCurrency) { return request }
         if features.converters, let request = unitConversion(text) { return request }
+        if features.converters, let request = conversion(text, target: features.targetCurrency) { return request }
         if features.time, let request = timeRequest(text) { return request }
         if features.files, let request = fileRequest(text) { return request }
         if features.actions, let request = actionRequest(text) { return request }
@@ -70,53 +70,137 @@ struct SpotlightInterpreter {
 
     // Units
 
-    // Foundation's Measurement covers length, mass, temperature, volume, data…
+    private static let unitDays = UnitDuration(symbol: "d", converter: UnitConverterLinear(coefficient: 86_400))
+    private static let unitWeeks = UnitDuration(symbol: "wk", converter: UnitConverterLinear(coefficient: 604_800))
+
     private static let unitAliases: [String: Dimension] = [
         // Length
         "мм": UnitLength.millimeters, "mm": UnitLength.millimeters,
+        "миллиметр": UnitLength.millimeters, "миллиметра": UnitLength.millimeters, "миллиметров": UnitLength.millimeters, "миллиметры": UnitLength.millimeters,
+        "millimeter": UnitLength.millimeters, "millimeters": UnitLength.millimeters,
         "см": UnitLength.centimeters, "cm": UnitLength.centimeters,
+        "сантиметр": UnitLength.centimeters, "сантиметра": UnitLength.centimeters, "сантиметров": UnitLength.centimeters, "сантиметры": UnitLength.centimeters,
+        "centimeter": UnitLength.centimeters, "centimeters": UnitLength.centimeters,
         "м": UnitLength.meters, "m": UnitLength.meters,
+        "метр": UnitLength.meters, "метра": UnitLength.meters, "метров": UnitLength.meters, "метры": UnitLength.meters,
+        "meter": UnitLength.meters, "meters": UnitLength.meters, "metre": UnitLength.meters, "metres": UnitLength.meters,
         "км": UnitLength.kilometers, "km": UnitLength.kilometers,
-        "мили": UnitLength.miles, "миль": UnitLength.miles, "мили.": UnitLength.miles, "mi": UnitLength.miles, "mile": UnitLength.miles, "miles": UnitLength.miles,
-        "ярд": UnitLength.yards, "ярдов": UnitLength.yards, "yd": UnitLength.yards,
-        "фт": UnitLength.feet, "фут": UnitLength.feet, "футов": UnitLength.feet, "ft": UnitLength.feet, "feet": UnitLength.feet,
-        "дюйм": UnitLength.inches, "дюймов": UnitLength.inches, "in": UnitLength.inches, "inch": UnitLength.inches,
-        "морск": UnitLength.nauticalMiles, "nm": UnitLength.nauticalMiles,
+        "километр": UnitLength.kilometers, "километра": UnitLength.kilometers, "километров": UnitLength.kilometers, "километры": UnitLength.kilometers,
+        "kilometer": UnitLength.kilometers, "kilometers": UnitLength.kilometers, "kilometre": UnitLength.kilometers, "kilometres": UnitLength.kilometers,
+        "мили": UnitLength.miles, "миль": UnitLength.miles, "миля": UnitLength.miles, "mi": UnitLength.miles, "mile": UnitLength.miles, "miles": UnitLength.miles,
+        "ярд": UnitLength.yards, "ярда": UnitLength.yards, "ярдов": UnitLength.yards, "ярды": UnitLength.yards, "yd": UnitLength.yards, "yard": UnitLength.yards, "yards": UnitLength.yards,
+        "фт": UnitLength.feet, "фут": UnitLength.feet, "фута": UnitLength.feet, "футов": UnitLength.feet, "футы": UnitLength.feet,
+        "ft": UnitLength.feet, "foot": UnitLength.feet, "feet": UnitLength.feet,
+        "дюйм": UnitLength.inches, "дюйма": UnitLength.inches, "дюймов": UnitLength.inches, "дюймы": UnitLength.inches,
+        "in": UnitLength.inches, "inch": UnitLength.inches, "inches": UnitLength.inches,
+        "морск": UnitLength.nauticalMiles, "nm": UnitLength.nauticalMiles, "nmi": UnitLength.nauticalMiles,
         // Mass
-        "г": UnitMass.grams, "гр": UnitMass.grams, "g": UnitMass.grams, "gram": UnitMass.grams, "grams": UnitMass.grams,
+        "мг": UnitMass.milligrams, "mg": UnitMass.milligrams,
+        "миллиграмм": UnitMass.milligrams, "миллиграмма": UnitMass.milligrams, "миллиграммов": UnitMass.milligrams, "миллиграммы": UnitMass.milligrams,
+        "milligram": UnitMass.milligrams, "milligrams": UnitMass.milligrams,
+        "г": UnitMass.grams, "гр": UnitMass.grams, "g": UnitMass.grams,
+        "грамм": UnitMass.grams, "грамма": UnitMass.grams, "граммов": UnitMass.grams, "граммы": UnitMass.grams, "gram": UnitMass.grams, "grams": UnitMass.grams,
         "кг": UnitMass.kilograms, "kg": UnitMass.kilograms,
-        "т": UnitMass.metricTons, "тонн": UnitMass.metricTons, "t": UnitMass.metricTons,
-        "фунт": UnitMass.pounds, "фунтов": UnitMass.pounds, "lb": UnitMass.pounds, "lbs": UnitMass.pounds,
-        "унция": UnitMass.ounces, "унций": UnitMass.ounces, "oz": UnitMass.ounces,
-        "стоун": UnitMass.stones, "st": UnitMass.stones,
+        "килограмм": UnitMass.kilograms, "килограмма": UnitMass.kilograms, "килограммов": UnitMass.kilograms, "килограммы": UnitMass.kilograms,
+        "kilogram": UnitMass.kilograms, "kilograms": UnitMass.kilograms,
+        "т": UnitMass.metricTons, "тонна": UnitMass.metricTons, "тонны": UnitMass.metricTons, "тонн": UnitMass.metricTons, "t": UnitMass.metricTons,
+        "ton": UnitMass.metricTons, "tons": UnitMass.metricTons, "tonne": UnitMass.metricTons, "tonnes": UnitMass.metricTons,
+        "фунт": UnitMass.pounds, "фунта": UnitMass.pounds, "фунтов": UnitMass.pounds, "фунты": UnitMass.pounds,
+        "lb": UnitMass.pounds, "lbs": UnitMass.pounds, "pound": UnitMass.pounds, "pounds": UnitMass.pounds,
+        "унция": UnitMass.ounces, "унции": UnitMass.ounces, "унций": UnitMass.ounces, "oz": UnitMass.ounces, "ounce": UnitMass.ounces, "ounces": UnitMass.ounces,
+        "стоун": UnitMass.stones, "ст": UnitMass.stones, "st": UnitMass.stones, "stone": UnitMass.stones, "stones": UnitMass.stones,
+        // Duration
+        "мс": UnitDuration.milliseconds, "ms": UnitDuration.milliseconds,
+        "миллисекунда": UnitDuration.milliseconds, "миллисекунды": UnitDuration.milliseconds, "миллисекунд": UnitDuration.milliseconds,
+        "millisecond": UnitDuration.milliseconds, "milliseconds": UnitDuration.milliseconds,
+        "с": UnitDuration.seconds, "сек": UnitDuration.seconds, "s": UnitDuration.seconds, "sec": UnitDuration.seconds, "secs": UnitDuration.seconds,
+        "секунда": UnitDuration.seconds, "секунды": UnitDuration.seconds, "секунд": UnitDuration.seconds, "second": UnitDuration.seconds, "seconds": UnitDuration.seconds,
+        "мин": UnitDuration.minutes, "min": UnitDuration.minutes, "mins": UnitDuration.minutes,
+        "минута": UnitDuration.minutes, "минуты": UnitDuration.minutes, "минут": UnitDuration.minutes, "minute": UnitDuration.minutes, "minutes": UnitDuration.minutes,
+        "ч": UnitDuration.hours, "час": UnitDuration.hours, "часа": UnitDuration.hours, "часов": UnitDuration.hours,
+        "h": UnitDuration.hours, "hr": UnitDuration.hours, "hrs": UnitDuration.hours, "hour": UnitDuration.hours, "hours": UnitDuration.hours,
+        "д": unitDays, "день": unitDays, "дня": unitDays, "дней": unitDays, "day": unitDays, "days": unitDays,
+        "нед": unitWeeks, "неделя": unitWeeks, "недели": unitWeeks, "недель": unitWeeks, "wk": unitWeeks, "week": unitWeeks, "weeks": unitWeeks,
         // Temperature
-        "°c": UnitTemperature.celsius, "c": UnitTemperature.celsius, "°с": UnitTemperature.celsius, "с": UnitTemperature.celsius,
+        "°c": UnitTemperature.celsius, "c": UnitTemperature.celsius, "°с": UnitTemperature.celsius,
+        "цельсий": UnitTemperature.celsius, "цельсия": UnitTemperature.celsius, "celsius": UnitTemperature.celsius,
         "°f": UnitTemperature.fahrenheit, "f": UnitTemperature.fahrenheit,
-        "k": UnitTemperature.kelvin, "к": UnitTemperature.kelvin,
+        "фаренгейт": UnitTemperature.fahrenheit, "фаренгейта": UnitTemperature.fahrenheit, "fahrenheit": UnitTemperature.fahrenheit,
+        "k": UnitTemperature.kelvin, "к": UnitTemperature.kelvin, "кельвин": UnitTemperature.kelvin, "кельвинов": UnitTemperature.kelvin, "kelvin": UnitTemperature.kelvin,
         // Volume
         "мл": UnitVolume.milliliters, "ml": UnitVolume.milliliters,
-        "л": UnitVolume.liters, "l": UnitVolume.liters, "литр": UnitVolume.liters, "литров": UnitVolume.liters,
-        "галлон": UnitVolume.gallons, "галлонов": UnitVolume.gallons, "gal": UnitVolume.gallons,
-        "пинт": UnitVolume.pints, "pt": UnitVolume.pints,
-        "чаш": UnitVolume.cups, "cup": UnitVolume.cups, "cups": UnitVolume.cups,
+        "миллилитр": UnitVolume.milliliters, "миллилитра": UnitVolume.milliliters, "миллилитров": UnitVolume.milliliters, "миллилитры": UnitVolume.milliliters,
+        "milliliter": UnitVolume.milliliters, "milliliters": UnitVolume.milliliters, "millilitre": UnitVolume.milliliters, "millilitres": UnitVolume.milliliters,
+        "л": UnitVolume.liters, "l": UnitVolume.liters,
+        "литр": UnitVolume.liters, "литра": UnitVolume.liters, "литров": UnitVolume.liters, "литры": UnitVolume.liters,
+        "liter": UnitVolume.liters, "liters": UnitVolume.liters, "litre": UnitVolume.liters, "litres": UnitVolume.liters,
+        "галлон": UnitVolume.gallons, "галлона": UnitVolume.gallons, "галлонов": UnitVolume.gallons, "галлоны": UnitVolume.gallons,
+        "gal": UnitVolume.gallons, "gallon": UnitVolume.gallons, "gallons": UnitVolume.gallons,
+        "пинт": UnitVolume.pints, "пинта": UnitVolume.pints, "пинты": UnitVolume.pints, "pt": UnitVolume.pints, "pint": UnitVolume.pints, "pints": UnitVolume.pints,
+        "чаш": UnitVolume.cups, "чашка": UnitVolume.cups, "чашки": UnitVolume.cups, "чашек": UnitVolume.cups, "cup": UnitVolume.cups, "cups": UnitVolume.cups,
+        "стл": UnitVolume.tablespoons, "tbsp": UnitVolume.tablespoons, "tablespoon": UnitVolume.tablespoons, "tablespoons": UnitVolume.tablespoons,
+        "чл": UnitVolume.teaspoons, "tsp": UnitVolume.teaspoons, "teaspoon": UnitVolume.teaspoons, "teaspoons": UnitVolume.teaspoons,
+        "floz": UnitVolume.fluidOunces, "fl.oz": UnitVolume.fluidOunces, "fluidounce": UnitVolume.fluidOunces, "fluidounces": UnitVolume.fluidOunces,
         // Data
-        "б": UnitInformationStorage.bytes, "b": UnitInformationStorage.bytes, "байт": UnitInformationStorage.bytes,
+        "б": UnitInformationStorage.bytes, "b": UnitInformationStorage.bytes,
+        "байт": UnitInformationStorage.bytes, "байта": UnitInformationStorage.bytes, "байтов": UnitInformationStorage.bytes, "byte": UnitInformationStorage.bytes, "bytes": UnitInformationStorage.bytes,
+        "бит": UnitInformationStorage.bits, "bit": UnitInformationStorage.bits, "bits": UnitInformationStorage.bits,
         "кб": UnitInformationStorage.kilobytes, "kb": UnitInformationStorage.kilobytes,
+        "килобайт": UnitInformationStorage.kilobytes, "килобайта": UnitInformationStorage.kilobytes, "килобайтов": UnitInformationStorage.kilobytes,
+        "kilobyte": UnitInformationStorage.kilobytes, "kilobytes": UnitInformationStorage.kilobytes,
         "мб": UnitInformationStorage.megabytes, "mb": UnitInformationStorage.megabytes,
+        "мегабайт": UnitInformationStorage.megabytes, "мегабайта": UnitInformationStorage.megabytes, "мегабайтов": UnitInformationStorage.megabytes,
+        "megabyte": UnitInformationStorage.megabytes, "megabytes": UnitInformationStorage.megabytes,
         "гб": UnitInformationStorage.gigabytes, "gb": UnitInformationStorage.gigabytes,
+        "гигабайт": UnitInformationStorage.gigabytes, "гигабайта": UnitInformationStorage.gigabytes, "гигабайтов": UnitInformationStorage.gigabytes,
+        "gigabyte": UnitInformationStorage.gigabytes, "gigabytes": UnitInformationStorage.gigabytes,
         "тб": UnitInformationStorage.terabytes, "tb": UnitInformationStorage.terabytes,
+        "терабайт": UnitInformationStorage.terabytes, "терабайта": UnitInformationStorage.terabytes, "терабайтов": UnitInformationStorage.terabytes,
+        "terabyte": UnitInformationStorage.terabytes, "terabytes": UnitInformationStorage.terabytes,
         // Speed
-        "км/ч": UnitSpeed.kilometersPerHour, "km/h": UnitSpeed.kilometersPerHour, "kmh": UnitSpeed.kilometersPerHour,
-        "м/с": UnitSpeed.metersPerSecond, "m/s": UnitSpeed.metersPerSecond,
+        "км/ч": UnitSpeed.kilometersPerHour, "km/h": UnitSpeed.kilometersPerHour, "kmh": UnitSpeed.kilometersPerHour, "kph": UnitSpeed.kilometersPerHour,
+        "м/с": UnitSpeed.metersPerSecond, "m/s": UnitSpeed.metersPerSecond, "mps": UnitSpeed.metersPerSecond,
         "миль/ч": UnitSpeed.milesPerHour, "mph": UnitSpeed.milesPerHour,
+        "узел": UnitSpeed.knots, "узла": UnitSpeed.knots, "узлов": UnitSpeed.knots, "kn": UnitSpeed.knots, "kt": UnitSpeed.knots, "knot": UnitSpeed.knots, "knots": UnitSpeed.knots,
         // Area
+        "мм²": UnitArea.squareMillimeters, "mm2": UnitArea.squareMillimeters, "мм2": UnitArea.squareMillimeters,
+        "см²": UnitArea.squareCentimeters, "cm2": UnitArea.squareCentimeters, "см2": UnitArea.squareCentimeters,
         "м²": UnitArea.squareMeters, "m2": UnitArea.squareMeters, "м2": UnitArea.squareMeters,
         "км²": UnitArea.squareKilometers, "km2": UnitArea.squareKilometers, "км2": UnitArea.squareKilometers,
-        "га": UnitArea.hectares, "ha": UnitArea.hectares,
+        "га": UnitArea.hectares, "ha": UnitArea.hectares, "гектар": UnitArea.hectares, "гектара": UnitArea.hectares, "гектаров": UnitArea.hectares,
+        "hectare": UnitArea.hectares, "hectares": UnitArea.hectares,
+        "акр": UnitArea.acres, "акра": UnitArea.acres, "акров": UnitArea.acres, "acre": UnitArea.acres, "acres": UnitArea.acres,
+        "фт²": UnitArea.squareFeet, "ft2": UnitArea.squareFeet, "sqft": UnitArea.squareFeet,
+        // Pressure
+        "па": UnitPressure.newtonsPerMetersSquared, "pa": UnitPressure.newtonsPerMetersSquared,
+        "паскаль": UnitPressure.newtonsPerMetersSquared, "паскаля": UnitPressure.newtonsPerMetersSquared, "паскалей": UnitPressure.newtonsPerMetersSquared,
+        "pascal": UnitPressure.newtonsPerMetersSquared, "pascals": UnitPressure.newtonsPerMetersSquared,
+        "кпа": UnitPressure.kilopascals, "kpa": UnitPressure.kilopascals, "kilopascal": UnitPressure.kilopascals, "kilopascals": UnitPressure.kilopascals,
+        "мпа": UnitPressure.megapascals, "mpa": UnitPressure.megapascals, "megapascal": UnitPressure.megapascals, "megapascals": UnitPressure.megapascals,
+        "бар": UnitPressure.bars, "bar": UnitPressure.bars, "bars": UnitPressure.bars,
+        "мбар": UnitPressure.millibars, "mbar": UnitPressure.millibars, "millibar": UnitPressure.millibars, "millibars": UnitPressure.millibars,
+        "psi": UnitPressure.poundsForcePerSquareInch, "ммрт": UnitPressure.millimetersOfMercury, "mmhg": UnitPressure.millimetersOfMercury,
+        // Energy
+        "дж": UnitEnergy.joules, "j": UnitEnergy.joules, "джоуль": UnitEnergy.joules, "джоуля": UnitEnergy.joules, "джоулей": UnitEnergy.joules,
+        "joule": UnitEnergy.joules, "joules": UnitEnergy.joules,
+        "кдж": UnitEnergy.kilojoules, "kj": UnitEnergy.kilojoules,
+        "килоджоуль": UnitEnergy.kilojoules, "килоджоуля": UnitEnergy.kilojoules, "килоджоулей": UnitEnergy.kilojoules,
+        "kilojoule": UnitEnergy.kilojoules, "kilojoules": UnitEnergy.kilojoules,
+        "кал": UnitEnergy.calories, "cal": UnitEnergy.calories, "калория": UnitEnergy.calories, "калории": UnitEnergy.calories, "калорий": UnitEnergy.calories,
+        "calorie": UnitEnergy.calories, "calories": UnitEnergy.calories,
+        "ккал": UnitEnergy.kilocalories, "kcal": UnitEnergy.kilocalories,
+        "килокалория": UnitEnergy.kilocalories, "килокалории": UnitEnergy.kilocalories, "килокалорий": UnitEnergy.kilocalories,
+        "kilocalorie": UnitEnergy.kilocalories, "kilocalories": UnitEnergy.kilocalories,
+        "квтч": UnitEnergy.kilowattHours, "kwh": UnitEnergy.kilowattHours, "kilowatthour": UnitEnergy.kilowattHours, "kilowatthours": UnitEnergy.kilowattHours,
+        // Power
+        "вт": UnitPower.watts, "w": UnitPower.watts, "ватт": UnitPower.watts, "ватта": UnitPower.watts, "ваттов": UnitPower.watts, "watt": UnitPower.watts, "watts": UnitPower.watts,
+        "квт": UnitPower.kilowatts, "kw": UnitPower.kilowatts, "киловатт": UnitPower.kilowatts, "киловатта": UnitPower.kilowatts, "киловаттов": UnitPower.kilowatts,
+        "kilowatt": UnitPower.kilowatts, "kilowatts": UnitPower.kilowatts,
+        "лс": UnitPower.horsepower, "hp": UnitPower.horsepower,
     ]
 
     static func unitConversion(_ text: String) -> SpotlightIntent? {
-        let pattern = #"^([0-9]+(?:[.,][0-9]+)?)\s*([^\s0-9]+)(?:\s+(?:in|to|в)\s+([^\s0-9]+))?$"#
+        let pattern = #"^([+-]?(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+))\s*([^\s0-9]+)(?:\s+(?:in|to|в)\s+([^\s0-9]+))?$"#
         guard let match = text.wholeMatch(of: try! Regex(pattern)),
             let amountText = match.output[1].substring,
             let amount = Double(amountText.replacingOccurrences(of: ",", with: ".")),
@@ -132,26 +216,58 @@ struct SpotlightInterpreter {
             guard let fallback = defaultUnit(for: from) else { return nil }
             target = fallback
         }
-        guard type(of: from) == type(of: target) else { return nil }
+        guard compatibleUnits(from, target) else { return nil }
         let value = Measurement(value: amount, unit: from).converted(to: target).value
-        return .unitConversion(amount: amount, from: fromText, to: unitName(target), value: value)
+        return .unitConversion(amount: amount, from: fromText, to: target.symbol, value: value)
+    }
+
+    private static func compatibleUnits(_ from: Dimension, _ to: Dimension) -> Bool {
+        switch (from, to) {
+        case (is UnitLength, is UnitLength), (is UnitMass, is UnitMass), (is UnitDuration, is UnitDuration),
+            (is UnitTemperature, is UnitTemperature), (is UnitVolume, is UnitVolume),
+            (is UnitInformationStorage, is UnitInformationStorage), (is UnitSpeed, is UnitSpeed),
+            (is UnitArea, is UnitArea), (is UnitPressure, is UnitPressure), (is UnitEnergy, is UnitEnergy),
+            (is UnitPower, is UnitPower):
+            true
+        default: false
+        }
     }
 
     private static func defaultUnit(for dimension: Dimension) -> Dimension? {
         switch dimension {
-        case is UnitLength: dimension == UnitLength.kilometers ? UnitLength.miles : UnitLength.kilometers
-        case is UnitMass: dimension == UnitMass.kilograms ? UnitMass.pounds : UnitMass.kilograms
-        case is UnitTemperature: dimension == UnitTemperature.celsius ? UnitTemperature.fahrenheit : UnitTemperature.celsius
-        case is UnitVolume: dimension == UnitVolume.liters ? UnitVolume.gallons : UnitVolume.liters
-        case is UnitInformationStorage: dimension == UnitInformationStorage.gigabytes ? UnitInformationStorage.megabytes : UnitInformationStorage.gigabytes
-        case is UnitSpeed: dimension == UnitSpeed.kilometersPerHour ? UnitSpeed.milesPerHour : UnitSpeed.kilometersPerHour
-        case is UnitArea: dimension == UnitArea.squareMeters ? UnitArea.hectares : UnitArea.squareMeters
-        default: nil
+        case is UnitLength:
+            if dimension == UnitLength.kilometers { return UnitLength.miles }
+            if dimension == UnitLength.miles { return UnitLength.kilometers }
+            if dimension == UnitLength.centimeters { return UnitLength.inches }
+            if dimension == UnitLength.inches { return UnitLength.centimeters }
+            if dimension == UnitLength.meters { return UnitLength.feet }
+            if dimension == UnitLength.feet { return UnitLength.meters }
+            return UnitLength.kilometers
+        case is UnitMass:
+            if dimension == UnitMass.kilograms { return UnitMass.pounds }
+            if dimension == UnitMass.pounds { return UnitMass.kilograms }
+            if dimension == UnitMass.grams { return UnitMass.kilograms }
+            if dimension == UnitMass.milligrams { return UnitMass.grams }
+            if dimension == UnitMass.ounces { return UnitMass.grams }
+            return UnitMass.kilograms
+        case is UnitDuration:
+            if dimension == UnitDuration.milliseconds { return UnitDuration.seconds }
+            if dimension == UnitDuration.seconds { return UnitDuration.milliseconds }
+            if dimension == UnitDuration.minutes { return UnitDuration.seconds }
+            if dimension == UnitDuration.hours { return UnitDuration.minutes }
+            if dimension == unitDays { return UnitDuration.hours }
+            if dimension == unitWeeks { return unitDays }
+            return UnitDuration.seconds
+        case is UnitTemperature: return dimension == UnitTemperature.celsius ? UnitTemperature.fahrenheit : UnitTemperature.celsius
+        case is UnitVolume: return dimension == UnitVolume.liters ? UnitVolume.gallons : UnitVolume.liters
+        case is UnitInformationStorage: return dimension == UnitInformationStorage.gigabytes ? UnitInformationStorage.megabytes : UnitInformationStorage.gigabytes
+        case is UnitSpeed: return dimension == UnitSpeed.kilometersPerHour ? UnitSpeed.milesPerHour : UnitSpeed.kilometersPerHour
+        case is UnitArea: return dimension == UnitArea.squareMeters ? UnitArea.hectares : UnitArea.squareMeters
+        case is UnitPressure: return dimension == UnitPressure.bars ? UnitPressure.kilopascals : UnitPressure.bars
+        case is UnitEnergy: return dimension == UnitEnergy.kilocalories ? UnitEnergy.kilojoules : UnitEnergy.kilocalories
+        case is UnitPower: return dimension == UnitPower.horsepower ? UnitPower.kilowatts : UnitPower.horsepower
+        default: return nil
         }
-    }
-
-    private static func unitName(_ dimension: Dimension) -> String {
-        unitAliases.first { $0.value == dimension && $0.key.count <= 4 }?.key ?? dimension.symbol
     }
 
     // Time and dates

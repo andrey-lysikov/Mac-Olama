@@ -85,6 +85,21 @@ final class ModelTests: XCTestCase {
         XCTAssertTrue(models[2].supportsImages)
     }
 
+    func testTokenStatisticsCalculateTodayWeekMonthAndAllTime() throws {
+        let calendar = Calendar.current
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 6, day: 15, hour: 12)))
+        var stats = CloudTokenStatistics()
+        stats.record(GenerationUsage(promptTokens: 100, completionTokens: 10, tokensPerSecond: 1), at: now)
+        stats.record(GenerationUsage(promptTokens: 200, completionTokens: 20, tokensPerSecond: 1), at: now.addingTimeInterval(-2 * 86_400))
+        stats.record(GenerationUsage(promptTokens: 400, completionTokens: 40, tokensPerSecond: 1), at: now.addingTimeInterval(-10 * 86_400))
+        stats.record(GenerationUsage(promptTokens: 800, completionTokens: 80, tokensPerSecond: 1), at: now.addingTimeInterval(-45 * 86_400))
+
+        XCTAssertEqual(stats.totals(for: .day, now: now), CloudTokenTotals(input: 100, output: 10))
+        XCTAssertEqual(stats.totals(for: .week, now: now), CloudTokenTotals(input: 300, output: 30))
+        XCTAssertEqual(stats.totals(for: .month, now: now), CloudTokenTotals(input: 700, output: 70))
+        XCTAssertEqual(stats.total, CloudTokenTotals(input: 1_500, output: 150))
+    }
+
     private func makeModel(name: String) -> ModelDescriptor {
         ModelDescriptor(
             id: name, name: name, repoID: "org/\(name)", kind: .llm,

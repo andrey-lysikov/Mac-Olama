@@ -8,6 +8,7 @@ struct TokenUsageCard: View {
     var title = String(localized: "Token Usage", table: "System")
     let stats: CloudTokenStatistics
     let intervals: [CloudUsageInterval]
+    var showsCache = true
     let totals: (CloudUsageInterval) -> CloudTokenTotals
     let onReset: () -> Void
 
@@ -25,7 +26,7 @@ struct TokenUsageCard: View {
                 Color.clear.frame(width: 100, height: 0)
                 header(String(localized: "Input", table: "System"))
                 header(String(localized: "Output", table: "System"))
-                header(String(localized: "From cache", table: "System"))
+                if showsCache { header(String(localized: "From cache", table: "System")) }
             }
             ForEach(intervals, id: \.self) { interval in
                 row(interval.title, totals: totals(interval))
@@ -51,7 +52,7 @@ struct TokenUsageCard: View {
                 .frame(width: 100, alignment: .leading)
             cell(totals.input)
             cell(totals.output)
-            cell(totals.cached)
+            if showsCache { cell(totals.cached) }
         }
     }
 

@@ -19,18 +19,48 @@ final class SpotlightTests: XCTestCase {
     }
 
     func testUnitConversionAndCurrencyIntents() {
-        guard case .unitConversion(let amount, _, let to, let value)? = SpotlightInterpreter.interpret("10 km in miles", features: .init()) else {
-            return XCTFail("Expected unit conversion")
-        }
-        XCTAssertEqual(amount, 10)
-        XCTAssertFalse(to.isEmpty)
-        XCTAssertEqual(value, 6.213711922373339, accuracy: 0.0001)
+        assertUnitConversion("10 km in miles", amount: 10, symbol: UnitLength.miles.symbol, value: 6.213711922373339)
         guard case .conversion(let currencyAmount, let from, let target)? = SpotlightInterpreter.interpret("100usd in eur", features: .init()) else {
             return XCTFail("Expected currency conversion")
         }
         XCTAssertEqual(currencyAmount, 100)
         XCTAssertEqual(from, "USD")
         XCTAssertEqual(target, "EUR")
+    }
+
+    func testMassAndDurationConversionsInBothDirections() {
+        assertUnitConversion("2,5 кг в граммы", amount: 2.5, symbol: "g", value: 2_500)
+        assertUnitConversion("1500 g in kg", amount: 1_500, symbol: "kg", value: 1.5)
+        assertUnitConversion("2 секунды в миллисекунды", amount: 2, symbol: "ms", value: 2_000)
+        assertUnitConversion("2500 ms in s", amount: 2_500, symbol: "s", value: 2.5)
+        assertUnitConversion("90 min in hours", amount: 90, symbol: UnitDuration.hours.symbol, value: 1.5)
+        assertUnitConversion("2 days in hours", amount: 2, symbol: UnitDuration.hours.symbol, value: 48)
+    }
+
+    func testAdditionalConversionsDefaultsAndValidation() {
+        assertUnitConversion("5 miles in km", amount: 5, symbol: "km", value: 8.04672)
+        assertUnitConversion("1 g in kg", amount: 1, symbol: "kg", value: 0.001)
+        assertUnitConversion("2 с", amount: 2, symbol: "ms", value: 2_000)
+        assertUnitConversion("2500 мс", amount: 2_500, symbol: "s", value: 2.5)
+        assertUnitConversion("-40 c in f", amount: -40, symbol: "°F", value: -40)
+        assertUnitConversion("1 bar in kpa", amount: 1, symbol: "kPa", value: 100)
+        assertUnitConversion("1 kwh in kj", amount: 1, symbol: "kJ", value: 3_600)
+        assertUnitConversion("1 hp in kw", amount: 1, symbol: "kW", value: 0.7457)
+        XCTAssertNil(SpotlightInterpreter.interpret("1 kg in km", features: .init()))
+        XCTAssertNil(SpotlightInterpreter.interpret("1 second in kg", features: .init()))
+    }
+
+    private func assertUnitConversion(
+        _ input: String, amount: Double, symbol: String, value: Double,
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let intent = SpotlightInterpreter.interpret(input, features: .init())
+        guard case .unitConversion(let actualAmount, _, let actualSymbol, let actualValue)? = intent else {
+            return XCTFail("Expected unit conversion for \(input), got \(String(describing: intent))", file: file, line: line)
+        }
+        XCTAssertEqual(actualAmount, amount, accuracy: 0.000000001, file: file, line: line)
+        XCTAssertEqual(actualSymbol, symbol, file: file, line: line)
+        XCTAssertEqual(actualValue, value, accuracy: 0.000000001, file: file, line: line)
     }
 
     func testApplicationAndActionIntents() {
@@ -51,8 +81,10 @@ final class SpotlightTests: XCTestCase {
         features.calculator = false
         features.applications = false
         features.actions = false
+        features.converters = false
         XCTAssertNil(SpotlightInterpreter.interpret("2+2", features: features))
         XCTAssertNil(SpotlightInterpreter.interpret("copy hello", features: features))
+        XCTAssertNil(SpotlightInterpreter.interpret("1 kg in g", features: features))
     }
 
     func testMathGrammarRejectsCodeAndIncompleteExpressions() {

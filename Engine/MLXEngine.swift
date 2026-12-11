@@ -190,7 +190,6 @@ public actor MLXEngine: InferenceEngine {
                                 GenerationUsage(
                                     promptTokens: info.promptTokenCount,
                                     completionTokens: info.generationTokenCount,
-                                    cachedTokens: info.cachedPromptTokenCount,
                                     tokensPerSecond: info.tokensPerSecond,
                                     promptSeconds: info.promptTime,
                                     generationSeconds: info.generateTime
