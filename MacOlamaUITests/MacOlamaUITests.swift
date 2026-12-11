@@ -249,6 +249,7 @@ final class ChatWindowUITests: MacOlamaUITestCase {
         stopChat("Slow answer")
         require(app.staticTexts["Partial answer"], "Stopped answer was not kept")
 
+        row.rightClick()
         let export = app.menuItems["Export"]
         require(export, "Export action is missing")
         export.click()
