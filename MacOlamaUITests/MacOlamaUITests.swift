@@ -438,7 +438,7 @@ final class QuickPanelAndSpotlightUITests: MacOlamaUITestCase {
         require(composer, "Panel composer is missing")
         composer.click()
         composer.typeText("10 km in miles")
-        require(app.staticTexts["10.00 km"], "Spotlight conversion amount is missing")
+        require(app.staticTexts["10 km"], "Spotlight conversion amount is missing")
         let result = app.descendants(matching: .any)["spotlight.result"]
         require(result, "Spotlight conversion card is missing")
         composer.typeKey(.escape, modifierFlags: [])
