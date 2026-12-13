@@ -1,4 +1,14 @@
 # Changelog
+## 2.0
+
+- Improved token usage statistics: cache column shown only for cloud models, numbers aligned to the right
+- Expanded unit conversion in Spotlight mode: mass, duration, pressure, energy, power, speed, area, volume, data, time
+- Physical keyboard shortcuts for Command+V, Ctrl+S, Command+N, Command+K regardless of layout
+- Chat row context menu restored for Stop, Export and Delete on macOS
+- Fixed double terminal window when running commands from the quick panel
+- Release workflow now requires a successful Tests run on the tagged commit
+- Russian localization improvements
+- Bug fixes
 ## 1.9
 
 - Token usage statistics for local and API models, with cached tokens counted from the local KV cache
