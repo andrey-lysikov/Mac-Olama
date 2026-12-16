@@ -164,6 +164,7 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
     }
 
     func show(prefill: String? = nil) {
+        container.checkModelAvailability(force: true)
         if let prefill { viewModel.input = prefill }
         // Already on screen: stay where it is, just take the keyboard again (no hide-and-show).
         if panel.isVisible {
