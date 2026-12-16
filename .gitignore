@@ -7,7 +7,6 @@
 *.xcodeproj/xcuserdata/
 xcuserdata/
 DerivedData/
-Package.resolved
 # macOS
 .DS_Store
 # build products
