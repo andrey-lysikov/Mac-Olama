@@ -84,5 +84,6 @@ Guidance for coding agents working on **Mac-Olama** — a macOS app for local (M
 - Commit only when explicitly asked; never push without being asked.
 - Keep commit messages to one concise line unless asked otherwise.
 - `Changelog.md` is written in English, newest version on top (`## 1.4`, `## 1.3`, …), bullet points, terse phrasing. **Every app version bump must include the matching `## <version>` section in the same commit**; the release workflow fails without it. Ordinary code fixes may update it separately when asked.
+- Version numbers use exactly two numeric components (e.g. `1.4`, `2.0`, `2.1`). Patch versions like `2.0.1` are not used.
 - For a versioned release, commit the version bump and changelog and push `main`, then wait for a successful `Tests` run on that exact commit. Create the numeric tag on the tested commit and push only the tag with `git push origin <tag>`. The tag-triggered release workflow first verifies that successful test run and stops if it is missing; otherwise it builds the app and publishes the release.
 - Always verify with a build (`xcodebuild -scheme MacOlama -configuration Debug build`) after edits.

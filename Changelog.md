@@ -1,4 +1,8 @@
 # Changelog
+## 2.1
+
+- Bug fixes
+- Updated dependencies
 ## 2.0
 
 - Improved token usage statistics: cache column shown only for cloud models, numbers aligned to the right
