@@ -185,6 +185,7 @@ public enum EngineError: DescribedError, Equatable, Sendable {
     case generationFailed(String)
     case busy
     case promptTooLong(tokens: Int, limit: Int)
+    case outOfMemory
 }
 
 // "\(error)" is what the UI shows, so the cases read as sentences instead of enum dumps.
@@ -212,6 +213,7 @@ extension EngineError {
                     table: "Engine"
                 )
                 : String(localized: "The model could not be loaded: \(detail)", table: "Engine")
+        case .outOfMemory: String(localized: "Generation stopped: not enough GPU memory. Try a smaller model, shorter context, or close other apps.", table: "Engine")
         }
     }
 }

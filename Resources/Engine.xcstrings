@@ -154,6 +154,16 @@
           }
         }
       }
+    },
+    "Generation stopped: not enough GPU memory. Try a smaller model, shorter context, or close other apps." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Генерация остановлена: недостаточно памяти GPU. Попробуйте модель поменьше, короче контекст или закройте другие приложения."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

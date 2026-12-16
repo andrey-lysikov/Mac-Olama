@@ -8,6 +8,7 @@ import MLX
 import MLXLLM
 import MLXLMCommon
 import MLXVLM
+import Synchronization
 import Tokenizers
 
 public actor MLXEngine: InferenceEngine {
@@ -25,6 +26,7 @@ public actor MLXEngine: InferenceEngine {
     private var drafterState: DrafterState = .unknown
     private let cacheLimitBytes: Int?
     private let generationCacheLimit: Int
+    private static let oomThresholdBytes: UInt64 = 200 * 1024 * 1024  // 200 MB free memory triggers cancellation
 
     public init(cacheLimitBytes: Int? = 512 * 1024 * 1024) {
         self.cacheLimitBytes = cacheLimitBytes
@@ -133,6 +135,7 @@ public actor MLXEngine: InferenceEngine {
         let task = Task {
             self.setGenerating(true)
             defer { self.setGenerating(false) }
+            let oomDetected = Mutex(false)
             do {
                 let userInput = try Self.makeUserInput(request)
                 let input = try await container.prepare(input: userInput)
@@ -160,7 +163,7 @@ public actor MLXEngine: InferenceEngine {
                         context: context, drafter: start.drafter?.model)
                 }
                 let generation = run.stream
-                // Token count from the loop, four times a second.
+                // Token count from the loop, four times a second; also checks memory for OOM.
                 let reporter = Task {
                     var reported = 0
                     while !Task.isCancelled {
@@ -169,6 +172,11 @@ public actor MLXEngine: InferenceEngine {
                         if count != reported {
                             reported = count
                             continuation.yield(.generated(count))
+                        }
+                        if HardwareProfile.availableMemoryBytes() < Self.oomThresholdBytes {
+                            oomDetected.withLock { $0 = true }
+                            self.current.cancel()
+                            return
                         }
                     }
                 }
@@ -213,8 +221,12 @@ public actor MLXEngine: InferenceEngine {
                 continuation.yield(.finished(finish))
                 continuation.finish()
             } catch is CancellationError {
-                continuation.yield(.finished(.cancelled))
-                continuation.finish()
+                if oomDetected.withLock({ $0 }) {
+                    continuation.finish(throwing: EngineError.outOfMemory)
+                } else {
+                    continuation.yield(.finished(.cancelled))
+                    continuation.finish()
+                }
             } catch {
                 continuation.finish(throwing: EngineError.generationFailed(String(describing: error)))
             }
