@@ -86,7 +86,7 @@ final class RenderingTests: XCTestCase {
     func testDocumentExtractorReadsTextAndClipsLargeInput() throws {
         let extracted = DocumentExtractor.extract(data: Data("hello".utf8), name: "note.txt", type: nil)
         guard case .document(let document)? = extracted else { return XCTFail("Expected document") }
-        XCTAssertEqual(document, DocumentInput(name: "note.txt", text: "hello"))
+        XCTAssertEqual([document.name, document.text], ["note.txt", "hello"])
         let clipped = DocumentExtractor.clip(String(repeating: "x", count: DocumentExtractor.maxCharacters + 10))
         XCTAssertTrue(clipped.hasSuffix("…[truncated]"))
         XCTAssertGreaterThan(clipped.count, DocumentExtractor.maxCharacters)

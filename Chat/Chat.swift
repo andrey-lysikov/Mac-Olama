@@ -68,7 +68,8 @@ public struct Attachment: Codable, Sendable, Hashable, Identifiable {
     }
 }
 
-public struct DocumentInput: Sendable, Equatable {
+public struct DocumentInput: Identifiable, Sendable, Equatable {
+    public let id = UUID()
     public var name: String
     public var text: String
     public init(name: String, text: String) {

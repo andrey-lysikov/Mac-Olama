@@ -243,11 +243,11 @@ struct QuickPanelView: View {
                         ImagePreviewPopover(image: img.thumbnail, isPresented: AttachmentPreviewBindings.image(img, selection: $previewedImage))
                     }
                 }
-                ForEach(viewModel.pendingDocuments, id: \.name) { doc in
+                ForEach(viewModel.pendingDocuments) { doc in
                     DocumentChip(
                         name: doc.name,
                         onPreview: { previewedDocument = doc },
-                        onRemove: { viewModel.removeDocument(doc.name) }
+                        onRemove: { viewModel.removeDocument(doc.id) }
                     )
                     .popover(isPresented: AttachmentPreviewBindings.document(doc, selection: $previewedDocument)) {
                         DocumentPreviewPopover(document: doc, isPresented: AttachmentPreviewBindings.document(doc, selection: $previewedDocument))

@@ -6,6 +6,27 @@ import XCTest
 @testable import MacOlama
 
 final class InfrastructureTests: XCTestCase {
+    @MainActor
+    func testRemoveDocumentKeepsOtherDocumentsWithSameName() {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let suite = "MacOlamaTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        let container = AppContainer(paths: AppPaths(root: root), defaults: defaults, chatStore: InMemoryChatStore())
+        defer {
+            container.shutdown()
+            try? FileManager.default.removeItem(at: root)
+            defaults.removePersistentDomain(forName: suite)
+        }
+        let coordinator = ConversationStreamCoordinator(container: container)
+        let first = DocumentInput(name: "Pasted text", text: "first")
+        let second = DocumentInput(name: "Pasted text", text: "second")
+        container.activeDraft.documents = [first, second]
+
+        coordinator.removeDocument(first.id)
+
+        XCTAssertEqual(container.activeDraft.documents.map(\.id), [second.id])
+    }
+
     func testCORSPolicyParsingAndAllowedOrigins() {
         XCTAssertEqual(CORSPolicy.parse(mode: "off", origins: ""), .disabled)
         XCTAssertEqual(CORSPolicy.parse(mode: "unknown", origins: ""), .localhost)

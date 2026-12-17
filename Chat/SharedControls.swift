@@ -540,8 +540,8 @@ enum AttachmentPreviewBindings {
 
     static func document(_ document: DocumentInput, selection: Binding<DocumentInput?>) -> Binding<Bool> {
         Binding(
-            get: { selection.wrappedValue?.name == document.name },
-            set: { if !$0, selection.wrappedValue?.name == document.name { selection.wrappedValue = nil } })
+            get: { selection.wrappedValue?.id == document.id },
+            set: { if !$0, selection.wrappedValue?.id == document.id { selection.wrappedValue = nil } })
     }
 }
 

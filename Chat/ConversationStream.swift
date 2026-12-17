@@ -48,7 +48,7 @@ extension ConversationStreamHosting {
     func attach(fileURL: URL) { stream.attach(fileURL: fileURL) }
     func attach(webURL url: URL) { stream.attach(webURL: url) }
     func removeImage(_ id: UUID) { stream.removeImage(id) }
-    func removeDocument(_ name: String) { stream.removeDocument(name) }
+    func removeDocument(_ id: UUID) { stream.removeDocument(id) }
 }
 
 @MainActor
@@ -386,8 +386,8 @@ final class ConversationStreamCoordinator {
         pendingImages.removeAll { $0.id == id }
     }
 
-    func removeDocument(_ name: String) {
-        pendingDocuments.removeAll { $0.name == name }
+    func removeDocument(_ id: UUID) {
+        pendingDocuments.removeAll { $0.id == id }
     }
 
     // Long pastes become a document, as in other chat clients; short ones go into the field as usual.
