@@ -37,7 +37,7 @@ struct CloudSectionView: View {
         .onAppear {
             baseDraft = provider == store.provider ? store.baseAPI.absoluteString : provider.defaultBaseAPI
             keyDraft = store.isSignedIn && !provider.usesOAuth ? keyDraft : ""
-            Task { await store.refresh() }
+            Task { await container.refreshCloudModels(provider, includeProperties: true) }
         }
     }
 
@@ -175,7 +175,7 @@ struct CloudSectionView: View {
             HStack(spacing: 12) {
                 Spacer()
                 Button {
-                    Task { await store.refresh() }
+                    Task { await container.refreshCloudModels(provider, includeProperties: true) }
                 } label: {
                     if store.isRefreshing {
                         WindowsSpinner(dotSize: 2.4, diameter: 16, still: reduceMotion)

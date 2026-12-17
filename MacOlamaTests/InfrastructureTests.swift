@@ -1,6 +1,7 @@
 //  Copyright © AndreyLysikov
 //  SPDX-License-Identifier: Apache-2.0
 
+import Synchronization
 import XCTest
 @testable import MacOlama
 
@@ -139,6 +140,97 @@ final class InfrastructureTests: XCTestCase {
         let remaining = await catalog.models
         XCTAssertEqual(remaining, [])
         XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+    }
+
+    @MainActor
+    func testCloudCatalogControlsAvailabilityAndPropertiesRefreshSeparately() async throws {
+        let port = try freePort()
+        let server = HTTPServer(configuration: .init(port: port, keepAliveTimeoutSeconds: 2))
+        let modelID = "test-model"
+        let catalog = Mutex([modelID])
+        let propertiesRequests = Mutex(0)
+        server.route("GET", "/models") { _ in
+            let ids = catalog.withLock { $0 }
+            let data = try JSONSerialization.data(withJSONObject: [
+                "data": ids.map { ["id": $0, "context_window": 128_000] },
+            ])
+            return HTTPResponse(contentType: "application/json", data: data)
+        }
+        server.route("GET", "/props") { _ in
+            propertiesRequests.withLock { $0 += 1 }
+            let data = try JSONSerialization.data(withJSONObject: [
+                "chat_template_caps": ["supports_tool_calls": true],
+                "modalities": ["vision": false],
+                "default_generation_settings": ["n_ctx": 64_000],
+            ])
+            return HTTPResponse(contentType: "application/json", data: data)
+        }
+        try server.start()
+        defer { server.stop() }
+
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let suite = "MacOlamaTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let container = AppContainer(paths: AppPaths(root: root), defaults: defaults, chatStore: InMemoryChatStore())
+        var account = CloudAccountConfiguration()
+        account.apiKey = "test-key"
+        account.baseAPI = "http://127.0.0.1:\(port)"
+        account.enabledModels = [modelID]
+        container.settings.setCloudAccount(account, for: .deepSeek)
+        defer {
+            container.cloudStore(for: .deepSeek).signOut()
+            try? FileManager.default.removeItem(at: root)
+            defaults.removePersistentDomain(forName: suite)
+        }
+
+        XCTAssertTrue(container.models.isEmpty)
+        var refreshed = await container.refreshCloudModels(.deepSeek)
+        XCTAssertTrue(refreshed)
+        let model = try XCTUnwrap(container.models.first)
+        XCTAssertTrue(container.isAvailable(model))
+        XCTAssertEqual(propertiesRequests.withLock { $0 }, 0)
+
+        refreshed = await container.refreshCloudModels(.deepSeek, includeProperties: true)
+        XCTAssertTrue(refreshed)
+        XCTAssertEqual(propertiesRequests.withLock { $0 }, 1)
+        XCTAssertEqual(container.models.first?.contextLength, 64_000)
+
+        catalog.withLock { $0 = [] }
+        refreshed = await container.refreshCloudModels(.deepSeek)
+        XCTAssertTrue(refreshed)
+        XCTAssertFalse(container.isAvailable(model))
+        XCTAssertEqual(propertiesRequests.withLock { $0 }, 1)
+        container.checkModelAvailability(force: true)
+        XCTAssertFalse(container.isAvailable(model))
+
+        catalog.withLock { $0 = [modelID] }
+        refreshed = await container.refreshCloudModels(.deepSeek)
+        XCTAssertTrue(refreshed)
+        XCTAssertTrue(container.isAvailable(model))
+        XCTAssertEqual(propertiesRequests.withLock { $0 }, 1)
+    }
+
+    @MainActor
+    func testNetworkChangeDebouncerCoalescesAndCancelsRefreshes() async throws {
+        let runs = Mutex(0)
+        let finished = expectation(description: "debounced refresh")
+        let debouncer = NetworkChangeDebouncer(delay: .milliseconds(30)) {
+            runs.withLock { $0 += 1 }
+            finished.fulfill()
+        }
+        debouncer.schedule()
+        debouncer.schedule()
+        debouncer.schedule()
+        try await Task.sleep(for: .milliseconds(10))
+        XCTAssertEqual(runs.withLock { $0 }, 0)
+        await fulfillment(of: [finished], timeout: 1)
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(runs.withLock { $0 }, 1)
+
+        debouncer.schedule()
+        debouncer.stop()
+        try await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(runs.withLock { $0 }, 1)
     }
 
     private func freePort() throws -> Int {

@@ -55,9 +55,16 @@ actor RemoteEngine: InferenceEngine {
         var contextLength: Int?
     }
 
+    struct Properties: Sendable {
+        var supportsTools: Bool?
+        var supportsVision: Bool?
+        var contextLength: Int?
+    }
+
     private(set) var loadedModel: ModelDescriptor?
     private var tokenRefreshers: [ModelSource: @Sendable () async throws -> String] = [:]
     private var quotaExhaustedHandlers: [ModelSource: @Sendable () async -> Void] = [:]
+    private var modelUnavailableHandlers: [ModelSource: @Sendable (ModelDescriptor) async -> Void] = [:]
     private var usageHandlers: [ModelSource: @Sendable (GenerationUsage) async -> Void] = [:]
     private var currents: [UUID: GenerationTaskBox] = [:]
 
@@ -69,6 +76,10 @@ actor RemoteEngine: InferenceEngine {
         quotaExhaustedHandlers[source] = handler
     }
 
+    func setModelUnavailableHandler(_ handler: @escaping @Sendable (ModelDescriptor) async -> Void, for source: ModelSource) {
+        modelUnavailableHandlers[source] = handler
+    }
+
     func setUsageHandler(_ handler: @escaping @Sendable (GenerationUsage) async -> Void, for source: ModelSource) {
         usageHandlers[source] = handler
     }
@@ -77,7 +88,7 @@ actor RemoteEngine: InferenceEngine {
         let endpoint = try RemoteEndpoint.load(from: model.directory)
         let token = RemoteTokens.token(for: model.id)
         progress(0.3)
-        if CloudProvider(source: model.source)?.checksAvailability != false {
+        if model.source == .remote {
             _ = try await Self.probe(baseURL: endpoint.baseURL, model: endpoint.model, token: token, headers: endpoint.headers)
         }
         loadedModel = model
@@ -117,6 +128,7 @@ actor RemoteEngine: InferenceEngine {
                 try await Self.stream(endpoint, token: token, request: request, source: source, into: continuation, onUsage: usageHandler)
             } catch let error as RemoteError {
                 await self.reportQuotaIfNeeded(error, source: source)
+                await self.reportModelUnavailableIfNeeded(error, model: model)
                 guard case .http(let status, _) = error, status == 401, let refresher else { throw error }
                 // The OAuth token expired: refresh it once and retry the request.
                 let fresh = try await refresher()
@@ -124,6 +136,7 @@ actor RemoteEngine: InferenceEngine {
                     try await Self.stream(endpoint, token: fresh, request: request, source: source, into: continuation, onUsage: usageHandler)
                 } catch let retryError as RemoteError {
                     await self.reportQuotaIfNeeded(retryError, source: source)
+                    await self.reportModelUnavailableIfNeeded(retryError, model: model)
                     throw retryError
                 }
             }
@@ -154,6 +167,24 @@ actor RemoteEngine: InferenceEngine {
         guard let provider = CloudProvider(source: source), case .http(let status, _) = error else { return }
         guard provider.quotaHTTPStatuses.contains(status) else { return }
         await quotaExhaustedHandlers[source]?()
+    }
+
+    private func reportModelUnavailableIfNeeded(_ error: RemoteError, model: ModelDescriptor) async {
+        guard model.source.isCloud, Self.isModelUnavailable(error) else { return }
+        await modelUnavailableHandlers[model.source]?(model)
+    }
+
+    static func isModelUnavailable(_ error: RemoteError) -> Bool {
+        switch error {
+        case .modelNotFound: return true
+        case .http(let status, let message):
+            if status == 404 { return true }
+            let text = message.lowercased().replacingOccurrences(of: "_", with: " ")
+            guard text.contains("model") else { return false }
+            return ["not found", "unavailable", "not available", "does not exist", "no longer supported", "deprecated", "not supported"]
+                .contains { text.contains($0) }
+        default: return false
+        }
     }
 
     // Probe
@@ -187,16 +218,22 @@ actor RemoteEngine: InferenceEngine {
         guard let name = match(model, in: names) ?? (names.count == 1 ? names[0] : nil) else {
             throw RemoteError.modelNotFound(model, available: names)
         }
-        let props = try? await json(baseURL.appending(path: "props"), token: token, headers: headers)
-        let template = props?["chat_template"] as? String ?? ""
-        let capabilities = props?["chat_template_caps"] as? [String: Any]
-        let modalities = props?["modalities"] as? [String: Any]
-        let settings = props?["default_generation_settings"] as? [String: Any]
-        // Servers may expose an encoder name instead of the template source; capability wins.
-        let supportsTools = capabilities?["supports_tool_calls"] as? Bool ?? template.contains("tools")
+        let properties = await properties(baseURL: baseURL, token: token, headers: headers)
         return Probe(
-            model: name, supportsTools: supportsTools, supportsVision: modalities?["vision"] as? Bool ?? false,
-            contextLength: settings?["n_ctx"] as? Int)
+            model: name, supportsTools: properties?.supportsTools ?? false, supportsVision: properties?.supportsVision ?? false,
+            contextLength: properties?.contextLength)
+    }
+
+    static func properties(baseURL: URL, token: String?, headers: [String: String]? = nil) async -> Properties? {
+        guard let props = try? await json(baseURL.appending(path: "props"), token: token, headers: headers) else { return nil }
+        let template = props["chat_template"] as? String ?? ""
+        let capabilities = props["chat_template_caps"] as? [String: Any]
+        let modalities = props["modalities"] as? [String: Any]
+        let settings = props["default_generation_settings"] as? [String: Any]
+        // Servers may expose an encoder name instead of the template source; capability wins.
+        return Properties(
+            supportsTools: capabilities?["supports_tool_calls"] as? Bool ?? template.contains("tools"),
+            supportsVision: modalities?["vision"] as? Bool, contextLength: settings?["n_ctx"] as? Int)
     }
 
     private static func match(_ wanted: String, in names: [String]) -> String? {

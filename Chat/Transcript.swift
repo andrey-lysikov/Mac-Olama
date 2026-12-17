@@ -101,7 +101,7 @@ struct ToolApprovalCard: View {
                 .font(.callout.weight(.semibold))
             if request.isDiff {
                 ScrollView {
-                    Text(request.detail)
+                    Text(CodeHighlighter.highlight(request.detail, language: "diff"))
                         .font(.system(size: 12, design: .monospaced))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -190,7 +190,7 @@ struct ToolApprovalHistoryCard: View {
             }
             if record.request.isDiff {
                 ScrollView {
-                    Text(record.request.detail)
+                    Text(CodeHighlighter.highlight(record.request.detail, language: "diff"))
                         .font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(8)
                 }

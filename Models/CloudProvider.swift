@@ -89,7 +89,6 @@ public enum CloudProvider: String, CaseIterable, Codable, Sendable, Identifiable
     var showsBalance: Bool { self == .deepSeek }
     var showsPayPerToken: Bool { showsBalance || self == .gigaChat }
     var supportsCustomBaseAPI: Bool { self != .openAI && self != .gigaChat }
-    var checksAvailability: Bool { self == .kimi || self == .deepSeek }
     var usesResponsesAPI: Bool { self == .openAI }
     var chatCompletionsPath: String { self == .zAI ? "chat/completions" : "v1/chat/completions" }
     var quotaHTTPStatuses: Set<Int> { self == .deepSeek ? [402] : [402, 429] }

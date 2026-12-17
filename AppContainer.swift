@@ -70,6 +70,7 @@ final class AppContainer {
     var unavailableModelIDs: Set<String> = []
     var lastAvailabilityCheck: ContinuousClock.Instant?
     var availabilityTask: Task<Void, Never>?
+    var cloudPropertiesTasks: [String: Task<RemoteEngine.Properties?, Never>] = [:]
     var activeModel: ModelDescriptor? { models.first { $0.id == settings.activeModelID } }
     var modelsBySource: [(source: ModelSource, models: [ModelDescriptor])] {
         ModelSource.allCases.compactMap { src in
@@ -114,6 +115,8 @@ final class AppContainer {
     var apiGeneration = 0
     var apiPortBusy = false
     private var stateTask: Task<Void, Never>?
+    private var networkPathMonitor: NetworkPathMonitor?
+    private var networkChangeDebouncer: NetworkChangeDebouncer?
     private var watcher: DirectoryWatcher?
     var downloadTasks: [String: Task<Void, Never>] = [:]
     var downloaderNeedsRebuild = false
@@ -204,6 +207,7 @@ final class AppContainer {
         }
         for store in cloudStores.values {
             store.onChange = { [weak self] in Task { await self?.refreshModels() } }
+            store.onRefresh = { [weak self] in self?.updateCloudAvailability(for: store.provider) }
         }
     }
 
@@ -262,6 +266,9 @@ final class AppContainer {
                 await remoteEngine.setQuotaExhaustedHandler({ [store] in
                     await MainActor.run { store.markQuotaExhausted() }
                 }, for: store.provider.source)
+                await remoteEngine.setModelUnavailableHandler({ [weak self] model in
+                    await self?.refreshCloudModels(store.provider, includeProperties: true, modelID: model.id)
+                }, for: store.provider.source)
                 await remoteEngine.setUsageHandler({ [store] usage in
                     await MainActor.run { store.recordTokenUsage(usage) }
                 }, for: store.provider.source)
@@ -296,13 +303,22 @@ final class AppContainer {
             MainActor.assumeIsolated {
                 self?.checkModelAvailability(force: true)
                 self?.spotlightIndexes.refresh()
+                Task { await self?.refreshCloudCatalogs() }
             }
         }
+        let debouncer = NetworkChangeDebouncer { [weak self] in await self?.refreshCloudCatalogs() }
+        networkChangeDebouncer = debouncer
+        networkPathMonitor = NetworkPathMonitor { [weak self] in self?.networkChangeDebouncer?.schedule() }
+        networkPathMonitor?.start()
     }
 
     func shutdown() {
         stateTask?.cancel()
         chatStoreTask?.cancel()
+        networkPathMonitor?.stop()
+        networkChangeDebouncer?.stop()
+        for task in cloudPropertiesTasks.values { task.cancel() }
+        cloudPropertiesTasks = [:]
         watcher = nil
         apiServer?.stop()
         for store in cloudStores.values { store.stop() }

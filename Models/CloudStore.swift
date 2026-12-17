@@ -12,6 +12,7 @@ final class CloudStore {
     private let settings: AppSettings
     private let modelsDirectory: URL
     var onChange: () -> Void = {}
+    var onRefresh: () -> Void = {}
 
     private(set) var catalog: [CloudModel]
     private(set) var usage: CloudQuota?
@@ -27,6 +28,8 @@ final class CloudStore {
     private var signInTask: Task<Void, Never>?
     private var tokenTask: Task<Void, Never>?
     private var accessTokenTask: Task<String, Error>?
+    private var refreshTask: Task<Bool, Never>?
+    private var refreshGeneration = 0
     private var quotaTask: Task<Void, Never>?
     var isSigningIn: Bool { signInTask != nil }
 
@@ -157,6 +160,7 @@ final class CloudStore {
 
     func signOut() {
         quotaTask?.cancel()
+        refreshTask?.cancel()
         tokenTask?.cancel()
         cancelSignIn()
         var updated = configuration
@@ -174,6 +178,7 @@ final class CloudStore {
 
     func setAPIKey(_ value: String) {
         quotaTask?.cancel()
+        refreshTask?.cancel()
         serverExhausted = false
         var updated = configuration
         let key = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -189,6 +194,7 @@ final class CloudStore {
     func setBaseAPI(_ value: String) {
         guard provider.supportsCustomBaseAPI else { return }
         quotaTask?.cancel()
+        refreshTask?.cancel()
         serverExhausted = false
         var updated = configuration
         updated.baseAPI = value
@@ -270,8 +276,21 @@ final class CloudStore {
         return String(localized: "The \(provider.title) quota is exhausted. Resets \(reset.formatted(date: .abbreviated, time: .shortened)).", table: "Models")
     }
 
-    func refresh() async {
-        guard !isRefreshing, isSignedIn else { return }
+    @discardableResult
+    func refresh() async -> Bool {
+        if let refreshTask, !refreshTask.isCancelled { return await refreshTask.value }
+        guard isSignedIn else { return false }
+        refreshGeneration += 1
+        let generation = refreshGeneration
+        let task = Task { await performRefresh() }
+        refreshTask = task
+        defer {
+            if refreshGeneration == generation { refreshTask = nil }
+        }
+        return await task.value
+    }
+
+    private func performRefresh() async -> Bool {
         isRefreshing = true
         defer {
             isRefreshing = false
@@ -307,16 +326,20 @@ final class CloudStore {
                     profile = currentProfile
                 }
             }
+            try Task.checkCancellation()
             errorMessage = nil
             syncModels()
             onChange()
+            onRefresh()
+            return true
         } catch CloudError.unauthorized(_) {
             if provider.usesOAuth { tokens = nil }
             errorMessage = CloudError.unauthorized(provider).description
             onChange()
         } catch {
-            errorMessage = error.localizedDescription
+            if !Task.isCancelled { errorMessage = error.localizedDescription }
         }
+        return false
     }
 
     func start() {
@@ -335,6 +358,7 @@ final class CloudStore {
 
     func stop() {
         tokenTask?.cancel()
+        refreshTask?.cancel()
         quotaTask?.cancel()
         cancelSignIn()
     }

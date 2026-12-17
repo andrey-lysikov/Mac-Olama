@@ -13,7 +13,9 @@ enum CodeHighlighter {
     }
 
     static func highlight(_ code: String, language: String?) -> AttributedString {
-        let syntax = syntax(for: language?.lowercased() ?? "")
+        let language = language?.lowercased() ?? ""
+        if language == "diff" || language == "patch" { return highlightDiff(code) }
+        let syntax = syntax(for: language)
         var out = AttributedString()
         let c = Array(code)
         var i = 0
@@ -95,6 +97,22 @@ enum CodeHighlighter {
             i += 1
         }
         flush()
+        return out
+    }
+
+    private static func highlightDiff(_ code: String) -> AttributedString {
+        var out = AttributedString()
+        let lines = code.components(separatedBy: "\n")
+        for (index, line) in lines.enumerated() {
+            var piece = AttributedString(line + (index < lines.count - 1 ? "\n" : ""))
+            let fileHeader = line.hasPrefix("--- ") || line.hasPrefix("---\t") || line.hasPrefix("+++ ") || line.hasPrefix("+++\t")
+            if !fileHeader, line.hasPrefix("-") {
+                piece.foregroundColor = Color(nsColor: .systemRed)
+            } else if !fileHeader, line.hasPrefix("+") {
+                piece.foregroundColor = Color(nsColor: .systemGreen)
+            }
+            out.append(piece)
+        }
         return out
     }
 

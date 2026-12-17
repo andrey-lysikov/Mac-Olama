@@ -1,6 +1,8 @@
 //  Copyright © AndreyLysikov
 //  SPDX-License-Identifier: Apache-2.0
 
+import AppKit
+import SwiftUI
 import XCTest
 @testable import MacOlama
 
@@ -101,6 +103,21 @@ final class ParserTests: XCTestCase {
         XCTAssertTrue(pieces.contains("// comment"))
         let multiline = "/* comment */ \"text\""
         XCTAssertEqual(String(CodeHighlighter.highlight(multiline, language: "javascript").characters), multiline)
+    }
+
+    func testDiffHighlighterColorsChangedLinesAndPreservesHeaders() throws {
+        let source = "--- a/file.swift\n+++ b/file.swift\n-let old = 1\n+let new = 2\n let unchanged = 3\n"
+        let highlighted = CodeHighlighter.highlight(source, language: "diff")
+        XCTAssertEqual(String(highlighted.characters), source)
+        func color(of line: String) throws -> NSColor? {
+            let run = try XCTUnwrap(highlighted.runs.first { String(highlighted[$0.range].characters).contains(line) })
+            return run.foregroundColor.map(NSColor.init)
+        }
+        XCTAssertEqual(try color(of: "-let old = 1\n"), .systemRed)
+        XCTAssertEqual(try color(of: "+let new = 2\n"), .systemGreen)
+        XCTAssertNil(try color(of: "--- a/file.swift\n"))
+        XCTAssertNil(try color(of: "+++ b/file.swift\n"))
+        XCTAssertNil(try color(of: " let unchanged = 3\n"))
     }
 
     func testWeatherPlaceParserReadsCoordinatesAndMetadata() throws {

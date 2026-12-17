@@ -13,6 +13,7 @@ extension AppContainer {
         strayDrafters = strays
         list = list.filter { model in !strays.contains { $0.id == model.id } }
         models = list
+        unavailableModelIDs.formIntersection(list.map(\.id))
         checkpointSampling = Dictionary(
             uniqueKeysWithValues: list.compactMap { model in
                 let sampling = ModelDefaults.sampling(in: model.directory)
@@ -30,9 +31,12 @@ extension AppContainer {
 #if DEBUG
         guard !ProcessInfo.processInfo.arguments.contains("--ui-testing") else { return }
 #endif
-        let remotes = models.filter { $0.source.isRemote && CloudProvider(source: $0.source)?.checksAvailability != false }
+        let remotes = models.filter { $0.source == .remote }
         guard availabilityTask == nil else { return }
-        guard !remotes.isEmpty else { return unavailableModelIDs = [] }
+        guard !remotes.isEmpty else {
+            unavailableModelIDs = unavailableModelIDs.filter { id in models.contains { $0.id == id && $0.source != .remote } }
+            return
+        }
         if !force, let last = lastAvailabilityCheck, last.duration(to: .now) < .seconds(30) { return }
         let targets = remotes.compactMap { model in (try? RemoteEndpoint.load(from: model.directory)).map { (model, $0) } }
         availabilityTask = Task {
@@ -62,7 +66,8 @@ extension AppContainer {
                 for await result in group { all.append(result) }
                 return all
             }
-            unavailableModelIDs = Set(results.filter { !$0.up }.map(\.0.id))
+            unavailableModelIDs.subtract(remotes.map(\.id))
+            unavailableModelIDs.formUnion(results.filter { !$0.up }.map(\.0.id))
             var changed = false
             // Only user-added servers are renamed from probe results.
             for (model, endpoint, probe, _) in results where model.source == .remote {
@@ -71,6 +76,90 @@ extension AppContainer {
             if changed { await refreshModels() }
             lastAvailabilityCheck = .now
         }
+    }
+
+    func refreshCloudCatalogs() async {
+        let providers = CloudProvider.allCases.filter { cloudStore(for: $0).isSignedIn }
+        await withTaskGroup(of: Void.self) { group in
+            for provider in providers {
+                group.addTask { await self.refreshCloudModels(provider) }
+            }
+        }
+    }
+
+    @discardableResult
+    func refreshCloudModels(_ provider: CloudProvider, includeProperties: Bool = false, modelID: String? = nil) async -> Bool {
+        let refreshed = await cloudStore(for: provider).refresh()
+        if refreshed {
+            await refreshModels()
+            updateCloudAvailability(for: provider)
+            if includeProperties { await refreshCloudProperties(provider, modelID: modelID) }
+        }
+        return refreshed
+    }
+
+    func updateCloudAvailability(for provider: CloudProvider) {
+        let catalogIDs = Set(cloudStore(for: provider).catalog.map(\.id))
+        var updated = unavailableModelIDs
+        for model in models where model.source == provider.source {
+            guard let endpoint = try? RemoteEndpoint.load(from: model.directory) else { continue }
+            if catalogIDs.contains(endpoint.model) {
+                updated.remove(model.id)
+            } else {
+                updated.insert(model.id)
+            }
+        }
+        unavailableModelIDs = updated
+    }
+
+    private func refreshCloudProperties(_ provider: CloudProvider, modelID: String?) async {
+        let targets = models.filter { $0.source == provider.source && (modelID == nil || $0.id == modelID) }
+        await withTaskGroup(of: Void.self) { group in
+            for model in targets {
+                group.addTask { await self.refreshCloudProperties(for: model) }
+            }
+        }
+    }
+
+    private func refreshCloudProperties(for model: ModelDescriptor) async {
+        guard let properties = await cloudProperties(for: model) else { return }
+        guard var manifest = try? ModelManifest.load(from: model.directory) else { return }
+        var changed = false
+        if let context = properties.contextLength, context > 0, context != manifest.contextLength {
+            manifest.contextLength = context
+            changed = true
+        }
+        if let vision = properties.supportsVision {
+            let kind: ModelKind = vision ? .vlm : .llm
+            if kind != manifest.kind {
+                manifest.kind = kind
+                changed = true
+            }
+        }
+        if properties.supportsTools == true, !manifest.supportsTools {
+            manifest.supportsTools = true
+            changed = true
+        }
+        guard changed else { return }
+        do {
+            try manifest.save(to: model.directory)
+            await refreshModels()
+        } catch {
+            print("Could not update cloud model \(model.repoID): \(error)")
+        }
+    }
+
+    private func cloudProperties(for model: ModelDescriptor) async -> RemoteEngine.Properties? {
+        if let task = cloudPropertiesTasks[model.id] { return await task.value }
+        guard let endpoint = try? RemoteEndpoint.load(from: model.directory) else { return nil }
+        let task = Task {
+            await RemoteEngine.properties(
+                baseURL: endpoint.baseURL, token: RemoteTokens.token(for: model.id), headers: endpoint.headers)
+        }
+        cloudPropertiesTasks[model.id] = task
+        let properties = await task.value
+        cloudPropertiesTasks[model.id] = nil
+        return properties
     }
 
     private func updateRemote(_ model: ModelDescriptor, endpoint: RemoteEndpoint, probe: RemoteEngine.Probe) -> Bool {

@@ -66,7 +66,6 @@ final class ModelTests: XCTestCase {
             "https://api.z.ai/api/coding/paas/v4/chat/completions")
         XCTAssertEqual(CloudProvider.kimi.chatCompletionsPath, "v1/chat/completions")
         XCTAssertFalse(provider.usesOAuth)
-        XCTAssertFalse(provider.checksAvailability)
         XCTAssertEqual(provider.iconName, "CloudZai")
     }
 

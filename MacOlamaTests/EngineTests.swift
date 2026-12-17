@@ -54,6 +54,16 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(events, [.cancelled])
     }
 
+    func testRemoteModelUnavailableErrorsTriggerOnlyExplicitResponses() {
+        XCTAssertTrue(RemoteEngine.isModelUnavailable(.modelNotFound("model", available: [])))
+        XCTAssertTrue(RemoteEngine.isModelUnavailable(.http(404, "not found")))
+        XCTAssertTrue(RemoteEngine.isModelUnavailable(.http(400, "model_not_found")))
+        XCTAssertTrue(RemoteEngine.isModelUnavailable(.http(503, "The model is temporarily unavailable")))
+        XCTAssertFalse(RemoteEngine.isModelUnavailable(.http(503, "upstream unavailable")))
+        XCTAssertFalse(RemoteEngine.isModelUnavailable(.http(400, "bad request")))
+        XCTAssertFalse(RemoteEngine.isModelUnavailable(.timedOut(10)))
+    }
+
     func testRemoteProbeUsesDeclaredToolCapabilities() async throws {
         let port = try freePort()
         let server = HTTPServer(configuration: .init(port: port, keepAliveTimeoutSeconds: 2))

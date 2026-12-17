@@ -2,6 +2,7 @@
 //  SPDX-License-Identifier: Apache-2.0
 
 import Foundation
+import Network
 
 actor DownloadThrottle {
     static let shared = DownloadThrottle()
@@ -45,6 +46,63 @@ public enum NetworkSession {
         protocolClasses.append(contentsOf: configuration.protocolClasses ?? [])
         configuration.protocolClasses = protocolClasses
         return URLSession(configuration: configuration)
+    }
+}
+
+@MainActor
+final class NetworkChangeDebouncer {
+    private let delay: Duration
+    private let action: () async -> Void
+    private var task: Task<Void, Never>?
+
+    init(delay: Duration = .seconds(60), action: @escaping () async -> Void) {
+        self.delay = delay
+        self.action = action
+    }
+
+    func schedule() {
+        task?.cancel()
+        task = Task {
+            do { try await Task.sleep(for: delay) } catch { return }
+            guard !Task.isCancelled else { return }
+            await action()
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        task = nil
+    }
+}
+
+@MainActor
+final class NetworkPathMonitor {
+    private let monitor = NWPathMonitor()
+    private let queue = DispatchQueue(label: "ru.lysnet.Mac-Olama.NetworkPathMonitor")
+    private let onChange: () -> Void
+    private var signature: String?
+
+    init(onChange: @escaping () -> Void) {
+        self.onChange = onChange
+    }
+
+    func start() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            let interfaces = path.availableInterfaces.map { "\($0.name):\($0.type)" }.sorted().joined(separator: ",")
+            let signature = "\(path.status):\(path.isExpensive):\(path.isConstrained):\(interfaces)"
+            Task { @MainActor [weak self] in self?.update(signature) }
+        }
+        monitor.start(queue: queue)
+    }
+
+    func stop() {
+        monitor.pathUpdateHandler = nil
+        monitor.cancel()
+    }
+
+    private func update(_ newSignature: String) {
+        if let signature, signature != newSignature { onChange() }
+        signature = newSignature
     }
 }
 
